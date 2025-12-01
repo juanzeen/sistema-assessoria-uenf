@@ -1,0 +1,57 @@
+# Sistema de Solicitações - Assessoria de Comunicação UENF
+
+## Funcionalidades Principais
+
+### Autenticação e Usuários
+- [x] Sistema de cadastro e login para usuários internos
+- [x] Controle de acesso por perfil (usuário comum e equipe)
+- [x] Gestão de perfis de usuário
+
+### Solicitações de Serviços
+- [x] Formulário de criação de solicitações com 10 tipos de serviços:
+  - [x] 1. Cobertura Jornalística
+  - [x] 2. Cobertura Fotográfica
+  - [x] 3. Gravação Audiovisual
+  - [x] 4. Planejamento estratégico em comunicação e marketing
+  - [x] 5. Criação de logotipos e identidade visual
+  - [x] 6. Divulgação em redes sociais
+  - [x] 7. Produção de vídeos institucionais
+  - [x] 8. Publicação de Chamados, editais e notas no site
+  - [x] 9. Divulgação de serviços prestados na UENF
+  - [x] 10. Divulgação de eventos com apoio institucional
+- [x] Campo de observações para cada solicitação
+- [x] Registro de data e hora de criação
+- [x] Visualização de histórico de solicitações do usuário
+
+### Gestão de Solicitações pela Equipe
+- [x] Painel de solicitações pendentes
+- [x] Sistema de aceitação de solicitação por membro da equipe
+- [x] Atribuição de responsável principal
+- [x] Adição de co-responsáveis
+- [x] Atualização de status (pendente, em andamento, concluída)
+- [x] Registro de ações e comentários da equipe
+- [x] Conclusão de solicitações
+
+### Sistema de Notificações por E-mail
+- [x] Envio de e-mail ao criar nova solicitação (para equipe especializada + assessoria)
+- [x] Envio de e-mail ao aceitar solicitação (para solicitante)
+- [x] Envio de e-mail ao adicionar co-responsável (para todos envolvidos)
+- [x] Envio de e-mail ao atualizar status (para todos envolvidos)
+- [x] Envio de e-mail ao adicionar comentário (para todos envolvidos)
+- [x] Envio de e-mail ao concluir solicitação (para solicitante)
+
+### Relatórios e Estatísticas
+- [x] Painel de estatísticas gerais
+- [x] Relatório por tipo de serviço
+- [x] Relatório por solicitante
+- [x] Relatório por responsável
+- [x] Relatório de tempo médio de atendimento
+- [ ] Filtros por período
+- [ ] Exportação de dados
+
+### Testes
+- [x] Testes de autenticação
+- [x] Testes de criação de solicitações
+- [x] Testes de atribuição e gestão
+- [x] Testes de notificações
+- [x] Testes de relatórios

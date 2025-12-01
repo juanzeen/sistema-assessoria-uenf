@@ -1,11 +1,21 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, 
+  users, 
+  requests, 
+  InsertRequest, 
+  assignments, 
+  InsertAssignment, 
+  activityLog, 
+  InsertActivityLog,
+  emailConfig,
+  InsertEmailConfig
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -35,7 +45,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     };
     const updateSet: Record<string, unknown> = {};
 
-    const textFields = ["name", "email", "loginMethod"] as const;
+    const textFields = ["name", "email", "loginMethod", "department"] as const;
     type TextField = (typeof textFields)[number];
 
     const assignNullable = (field: TextField) => {
@@ -89,4 +99,225 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllTeamMembers() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(users).where(eq(users.role, "team"));
+}
+
+// ============ Requests ============
+
+export async function createRequest(data: InsertRequest) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(requests).values(data);
+  return result[0].insertId;
+}
+
+export async function getRequestById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(requests).where(eq(requests.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getRequestsByRequesterId(requesterId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(requests)
+    .where(eq(requests.requesterId, requesterId))
+    .orderBy(desc(requests.createdAt));
+}
+
+export async function getAllRequests() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(requests).orderBy(desc(requests.createdAt));
+}
+
+export async function updateRequestStatus(id: number, status: string, completedAt?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const updateData: any = {
+    status,
+    updatedAt: Date.now()
+  };
+  
+  if (completedAt !== undefined) {
+    updateData.completedAt = completedAt;
+  }
+  
+  await db.update(requests).set(updateData).where(eq(requests.id, id));
+}
+
+export async function updateRequestAssignedAt(id: number, assignedAt: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(requests).set({ 
+    assignedAt,
+    updatedAt: Date.now()
+  }).where(eq(requests.id, id));
+}
+
+// ============ Assignments ============
+
+export async function createAssignment(data: InsertAssignment) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(assignments).values(data);
+  return result[0].insertId;
+}
+
+export async function getAssignmentsByRequestId(requestId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(assignments).where(eq(assignments.requestId, requestId));
+}
+
+export async function getRequestsByAssignedUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db
+    .select({
+      request: requests,
+      assignment: assignments
+    })
+    .from(assignments)
+    .innerJoin(requests, eq(assignments.requestId, requests.id))
+    .where(eq(assignments.userId, userId))
+    .orderBy(desc(requests.createdAt));
+  
+  return result;
+}
+
+// ============ Activity Log ============
+
+export async function createActivityLog(data: InsertActivityLog) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(activityLog).values(data);
+  return result[0].insertId;
+}
+
+export async function getActivityLogByRequestId(requestId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(activityLog)
+    .where(eq(activityLog.requestId, requestId))
+    .orderBy(desc(activityLog.createdAt));
+}
+
+// ============ Email Config ============
+
+export async function getEmailConfigByServiceType(serviceType: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(emailConfig)
+    .where(eq(emailConfig.serviceType, serviceType as any))
+    .limit(1);
+  
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllEmailConfigs() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(emailConfig);
+}
+
+export async function upsertEmailConfig(data: InsertEmailConfig) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(emailConfig).values(data).onDuplicateKeyUpdate({
+    set: {
+      email: data.email,
+      description: data.description,
+      updatedAt: new Date()
+    }
+  });
+}
+
+// ============ Statistics ============
+
+export async function getRequestStatsByServiceType() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db
+    .select({
+      serviceType: requests.serviceType,
+      count: sql<number>`count(*)`,
+    })
+    .from(requests)
+    .groupBy(requests.serviceType);
+  
+  return result;
+}
+
+export async function getRequestStatsByUser(userId: number) {
+  const db = await getDb();
+  if (!db) return { total: 0, completed: 0, inProgress: 0, pending: 0 };
+  
+  const result = await db
+    .select({
+      status: requests.status,
+      count: sql<number>`count(*)`,
+    })
+    .from(assignments)
+    .innerJoin(requests, eq(assignments.requestId, requests.id))
+    .where(eq(assignments.userId, userId))
+    .groupBy(requests.status);
+  
+  const stats = { total: 0, completed: 0, inProgress: 0, pending: 0 };
+  
+  for (const row of result) {
+    const count = Number(row.count);
+    stats.total += count;
+    
+    if (row.status === 'completed') stats.completed += count;
+    else if (row.status === 'in_progress') stats.inProgress += count;
+    else if (row.status === 'pending' || row.status === 'assigned') stats.pending += count;
+  }
+  
+  return stats;
+}
+
+export async function getAverageCompletionTime() {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db
+    .select({
+      avgTime: sql<number>`AVG(completedAt - createdAt)`,
+    })
+    .from(requests)
+    .where(and(
+      eq(requests.status, 'completed'),
+      sql`completedAt IS NOT NULL`
+    ));
+  
+  return result[0]?.avgTime ? Number(result[0].avgTime) : null;
+}

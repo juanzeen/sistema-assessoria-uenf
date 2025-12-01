@@ -5,14 +5,31 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import NewRequest from "./pages/NewRequest";
+import MyRequests from "./pages/MyRequests";
+import RequestDetail from "./pages/RequestDetail";
+import TeamRequests from "./pages/TeamRequests";
+import TeamRequestDetail from "./pages/TeamRequestDetail";
+import Reports from "./pages/Reports";
+import EmailConfig from "./pages/EmailConfig";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path="/" component={Home} />
+      
+      {/* Rotas para usuários */}
+      <Route path="/nova-solicitacao" component={NewRequest} />
+      <Route path="/minhas-solicitacoes" component={MyRequests} />
+      <Route path="/solicitacao/:id" component={RequestDetail} />
+      
+      {/* Rotas para equipe */}
+      <Route path="/equipe/solicitacoes" component={TeamRequests} />
+      <Route path="/equipe/solicitacao/:id" component={TeamRequestDetail} />
+      <Route path="/equipe/relatorios" component={Reports} />
+      <Route path="/equipe/configuracoes" component={EmailConfig} />
+      
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -26,10 +43,7 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
           <Router />

@@ -1,10 +1,24 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import * as db from "./db";
+import { TRPCError } from "@trpc/server";
+import * as emailService from "./email";
+
+// Procedure para verificar se o usuário é da equipe
+const teamProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== 'team' && ctx.user.role !== 'admin') {
+    throw new TRPCError({ 
+      code: 'FORBIDDEN',
+      message: 'Acesso restrito à equipe da Assessoria de Comunicação' 
+    });
+  }
+  return next({ ctx });
+});
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,12 +31,393 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  requests: router({
+    // Criar nova solicitação
+    create: protectedProcedure
+      .input(z.object({
+        serviceType: z.enum([
+          "cobertura_jornalistica",
+          "cobertura_fotografica",
+          "gravacao_audiovisual",
+          "planejamento_estrategico",
+          "criacao_identidade_visual",
+          "divulgacao_redes_sociais",
+          "producao_videos",
+          "publicacao_site",
+          "divulgacao_servicos",
+          "divulgacao_eventos"
+        ]),
+        description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres"),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+        
+        // Criar solicitação
+        const requestId = await db.createRequest({
+          requesterId: ctx.user.id,
+          serviceType: input.serviceType,
+          description: input.description,
+          status: "pending",
+          createdAt: now,
+          updatedAt: now,
+        });
+
+        // Registrar no log de atividades
+        await db.createActivityLog({
+          requestId: Number(requestId),
+          userId: ctx.user.id,
+          actionType: "created",
+          createdAt: now,
+        });
+
+        // Enviar e-mail de notificação
+        await emailService.sendNewRequestEmail(Number(requestId));
+
+        return { requestId: Number(requestId) };
+      }),
+
+    // Listar solicitações do usuário logado
+    myRequests: protectedProcedure.query(async ({ ctx }) => {
+      const requests = await db.getRequestsByRequesterId(ctx.user.id);
+      
+      // Para cada solicitação, buscar informações adicionais
+      const enrichedRequests = await Promise.all(
+        requests.map(async (request) => {
+          const assignments = await db.getAssignmentsByRequestId(request.id);
+          const assignedUsers = await Promise.all(
+            assignments.map(async (assignment) => {
+              const user = await db.getUserById(assignment.userId);
+              return {
+                ...assignment,
+                user,
+              };
+            })
+          );
+          
+          return {
+            ...request,
+            assignments: assignedUsers,
+          };
+        })
+      );
+      
+      return enrichedRequests;
+    }),
+
+    // Listar todas as solicitações (para equipe)
+    all: teamProcedure.query(async () => {
+      const requests = await db.getAllRequests();
+      
+      const enrichedRequests = await Promise.all(
+        requests.map(async (request) => {
+          const requester = await db.getUserById(request.requesterId);
+          const assignments = await db.getAssignmentsByRequestId(request.id);
+          const assignedUsers = await Promise.all(
+            assignments.map(async (assignment) => {
+              const user = await db.getUserById(assignment.userId);
+              return {
+                ...assignment,
+                user,
+              };
+            })
+          );
+          
+          return {
+            ...request,
+            requester,
+            assignments: assignedUsers,
+          };
+        })
+      );
+      
+      return enrichedRequests;
+    }),
+
+    // Listar solicitações atribuídas ao usuário da equipe
+    myAssignments: teamProcedure.query(async ({ ctx }) => {
+      const result = await db.getRequestsByAssignedUserId(ctx.user.id);
+      
+      const enrichedRequests = await Promise.all(
+        result.map(async (item) => {
+          const requester = await db.getUserById(item.request.requesterId);
+          const allAssignments = await db.getAssignmentsByRequestId(item.request.id);
+          const assignedUsers = await Promise.all(
+            allAssignments.map(async (assignment) => {
+              const user = await db.getUserById(assignment.userId);
+              return {
+                ...assignment,
+                user,
+              };
+            })
+          );
+          
+          return {
+            ...item.request,
+            requester,
+            assignments: assignedUsers,
+            myAssignment: item.assignment,
+          };
+        })
+      );
+      
+      return enrichedRequests;
+    }),
+
+    // Detalhes de uma solicitação
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        const request = await db.getRequestById(input.id);
+        if (!request) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
+        }
+
+        const requester = await db.getUserById(request.requesterId);
+        const assignments = await db.getAssignmentsByRequestId(request.id);
+        const assignedUsers = await Promise.all(
+          assignments.map(async (assignment) => {
+            const user = await db.getUserById(assignment.userId);
+            return {
+              ...assignment,
+              user,
+            };
+          })
+        );
+        const activityLog = await db.getActivityLogByRequestId(request.id);
+        const activityLogWithUsers = await Promise.all(
+          activityLog.map(async (log) => {
+            const user = await db.getUserById(log.userId);
+            return {
+              ...log,
+              user,
+            };
+          })
+        );
+
+        return {
+          ...request,
+          requester,
+          assignments: assignedUsers,
+          activityLog: activityLogWithUsers,
+        };
+      }),
+
+    // Aceitar/atribuir solicitação (equipe)
+    assign: teamProcedure
+      .input(z.object({
+        requestId: z.number(),
+        isPrimary: z.boolean().default(true),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+        
+        // Verificar se já existe um responsável principal
+        const existingAssignments = await db.getAssignmentsByRequestId(input.requestId);
+        const hasPrimary = existingAssignments.some(a => a.isPrimary === 1);
+        
+        if (input.isPrimary && hasPrimary) {
+          throw new TRPCError({ 
+            code: 'BAD_REQUEST', 
+            message: 'Esta solicitação já possui um responsável principal' 
+          });
+        }
+
+        // Criar atribuição
+        await db.createAssignment({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          isPrimary: input.isPrimary ? 1 : 0,
+          assignedAt: now,
+        });
+
+        // Atualizar status da solicitação
+        const newStatus = input.isPrimary ? "assigned" : undefined;
+        if (newStatus) {
+          await db.updateRequestStatus(input.requestId, newStatus);
+          await db.updateRequestAssignedAt(input.requestId, now);
+        }
+
+        // Registrar no log
+        await db.createActivityLog({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          actionType: input.isPrimary ? "assigned" : "co_assigned",
+          createdAt: now,
+        });
+
+        // Enviar e-mail de notificação
+        await emailService.sendAssignmentEmail(input.requestId, input.isPrimary);
+
+        return { success: true };
+      }),
+
+    // Adicionar co-responsável (equipe)
+    addCoResponsible: teamProcedure
+      .input(z.object({
+        requestId: z.number(),
+        userId: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+
+        // Criar atribuição
+        await db.createAssignment({
+          requestId: input.requestId,
+          userId: input.userId,
+          isPrimary: 0,
+          assignedAt: now,
+        });
+
+        // Registrar no log
+        await db.createActivityLog({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          actionType: "co_assigned",
+          comment: `Adicionou ${(await db.getUserById(input.userId))?.name} como co-responsável`,
+          createdAt: now,
+        });
+
+        // Enviar e-mail de notificação
+        await emailService.sendAssignmentEmail(input.requestId, false);
+
+        return { success: true };
+      }),
+
+    // Atualizar status (equipe)
+    updateStatus: teamProcedure
+      .input(z.object({
+        requestId: z.number(),
+        status: z.enum(["pending", "assigned", "in_progress", "completed", "cancelled"]),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+        const request = await db.getRequestById(input.requestId);
+        
+        if (!request) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
+        }
+
+        const previousStatus = request.status;
+        
+        // Atualizar status
+        const completedAt = input.status === "completed" ? now : undefined;
+        await db.updateRequestStatus(input.requestId, input.status, completedAt);
+
+        // Registrar no log
+        await db.createActivityLog({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          actionType: input.status === "completed" ? "completed" : "status_changed",
+          comment: input.comment,
+          previousStatus: previousStatus as any,
+          newStatus: input.status as any,
+          createdAt: now,
+        });
+
+        // Enviar e-mail de notificação
+        await emailService.sendStatusUpdateEmail(input.requestId, input.comment);
+
+        return { success: true };
+      }),
+
+    // Adicionar comentário
+    addComment: protectedProcedure
+      .input(z.object({
+        requestId: z.number(),
+        comment: z.string().min(1),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+
+        await db.createActivityLog({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          actionType: "comment_added",
+          comment: input.comment,
+          createdAt: now,
+        });
+
+        // Enviar e-mail de notificação
+        await emailService.sendCommentEmail(input.requestId, ctx.user.id, input.comment);
+
+        return { success: true };
+      }),
+  }),
+
+  team: router({
+    // Listar membros da equipe
+    members: teamProcedure.query(async () => {
+      return db.getAllTeamMembers();
+    }),
+  }),
+
+  stats: router({
+    // Estatísticas gerais
+    overview: teamProcedure.query(async () => {
+      const allRequests = await db.getAllRequests();
+      const statsByServiceType = await db.getRequestStatsByServiceType();
+      const avgCompletionTime = await db.getAverageCompletionTime();
+
+      const statusCounts = {
+        pending: 0,
+        assigned: 0,
+        in_progress: 0,
+        completed: 0,
+        cancelled: 0,
+      };
+
+      allRequests.forEach(req => {
+        if (req.status in statusCounts) {
+          statusCounts[req.status as keyof typeof statusCounts]++;
+        }
+      });
+
+      return {
+        total: allRequests.length,
+        statusCounts,
+        statsByServiceType,
+        avgCompletionTime,
+      };
+    }),
+
+    // Estatísticas por responsável
+    byUser: teamProcedure
+      .input(z.object({ userId: z.number() }))
+      .query(async ({ input }) => {
+        return db.getRequestStatsByUser(input.userId);
+      }),
+  }),
+
+  emailConfig: router({
+    // Listar configurações de e-mail
+    list: teamProcedure.query(async () => {
+      return db.getAllEmailConfigs();
+    }),
+
+    // Atualizar configuração de e-mail
+    upsert: teamProcedure
+      .input(z.object({
+        serviceType: z.enum([
+          "cobertura_jornalistica",
+          "cobertura_fotografica",
+          "gravacao_audiovisual",
+          "planejamento_estrategico",
+          "criacao_identidade_visual",
+          "divulgacao_redes_sociais",
+          "producao_videos",
+          "publicacao_site",
+          "divulgacao_servicos",
+          "divulgacao_eventos"
+        ]),
+        email: z.string().email(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.upsertEmailConfig(input);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

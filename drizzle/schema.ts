@@ -1,22 +1,16 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, bigint } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "team"]).default("user").notNull(),
+  department: text("department"), // Departamento/setor do usuário
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -25,4 +19,101 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Tipos de serviços oferecidos pela Assessoria de Comunicação
+ */
+export const serviceTypes = mysqlEnum("serviceType", [
+  "cobertura_jornalistica",
+  "cobertura_fotografica",
+  "gravacao_audiovisual",
+  "planejamento_estrategico",
+  "criacao_identidade_visual",
+  "divulgacao_redes_sociais",
+  "producao_videos",
+  "publicacao_site",
+  "divulgacao_servicos",
+  "divulgacao_eventos"
+]);
+
+/**
+ * Status das solicitações
+ */
+export const requestStatus = mysqlEnum("requestStatus", [
+  "pending",      // Aguardando atribuição
+  "assigned",     // Atribuída a um responsável
+  "in_progress",  // Em andamento
+  "completed",    // Concluída
+  "cancelled"     // Cancelada
+]);
+
+/**
+ * Solicitações de serviços
+ */
+export const requests = mysqlTable("requests", {
+  id: int("id").autoincrement().primaryKey(),
+  requesterId: int("requesterId").notNull(), // ID do solicitante
+  serviceType: serviceTypes.notNull(),
+  description: text("description").notNull(), // Observações do solicitante
+  status: requestStatus.default("pending").notNull(),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+  assignedAt: bigint("assignedAt", { mode: "number" }), // Quando foi atribuída
+  completedAt: bigint("completedAt", { mode: "number" }), // Quando foi concluída
+});
+
+export type Request = typeof requests.$inferSelect;
+export type InsertRequest = typeof requests.$inferInsert;
+
+/**
+ * Atribuições de responsáveis às solicitações
+ */
+export const assignments = mysqlTable("assignments", {
+  id: int("id").autoincrement().primaryKey(),
+  requestId: int("requestId").notNull(),
+  userId: int("userId").notNull(), // Membro da equipe
+  isPrimary: int("isPrimary").default(0).notNull(), // Responsável principal (1) ou co-responsável (0)
+  assignedAt: bigint("assignedAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+});
+
+export type Assignment = typeof assignments.$inferSelect;
+export type InsertAssignment = typeof assignments.$inferInsert;
+
+/**
+ * Histórico de ações e comentários nas solicitações
+ */
+export const activityLog = mysqlTable("activityLog", {
+  id: int("id").autoincrement().primaryKey(),
+  requestId: int("requestId").notNull(),
+  userId: int("userId").notNull(), // Quem realizou a ação
+  actionType: mysqlEnum("actionType", [
+    "created",           // Solicitação criada
+    "assigned",          // Atribuída a responsável
+    "co_assigned",       // Co-responsável adicionado
+    "status_changed",    // Status alterado
+    "comment_added",     // Comentário adicionado
+    "completed"          // Concluída
+  ]).notNull(),
+  comment: text("comment"), // Comentário opcional
+  previousStatus: requestStatus, // Status anterior (para mudanças de status)
+  newStatus: requestStatus, // Novo status (para mudanças de status)
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+});
+
+export type ActivityLog = typeof activityLog.$inferSelect;
+export type InsertActivityLog = typeof activityLog.$inferInsert;
+
+/**
+ * Configurações de e-mail para membros da equipe
+ * Mapeia especialidades para e-mails dos responsáveis
+ */
+export const emailConfig = mysqlTable("emailConfig", {
+  id: int("id").autoincrement().primaryKey(),
+  serviceType: serviceTypes.notNull().unique(),
+  email: varchar("email", { length: 320 }).notNull(),
+  description: text("description"), // Descrição da especialidade
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type EmailConfig = typeof emailConfig.$inferSelect;
+export type InsertEmailConfig = typeof emailConfig.$inferInsert;

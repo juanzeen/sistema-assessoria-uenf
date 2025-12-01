@@ -1,0 +1,155 @@
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { trpc } from "@/lib/trpc";
+import { SERVICE_TYPES } from "@shared/serviceTypes";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { toast } from "sonner";
+
+export default function NewRequest() {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+  const [serviceType, setServiceType] = useState<string>("");
+  const [description, setDescription] = useState("");
+
+  const createMutation = trpc.requests.create.useMutation({
+    onSuccess: () => {
+      toast.success("Solicitação criada com sucesso!");
+      setLocation("/minhas-solicitacoes");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao criar solicitação");
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!serviceType) {
+      toast.error("Por favor, selecione um tipo de serviço");
+      return;
+    }
+
+    if (description.length < 10) {
+      toast.error("A descrição deve ter pelo menos 10 caracteres");
+      return;
+    }
+
+    createMutation.mutate({
+      serviceType: serviceType as any,
+      description,
+    });
+  };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Acesso Restrito</CardTitle>
+            <CardDescription>
+              Você precisa estar autenticado para criar uma solicitação.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="container py-8">
+        <div className="max-w-3xl mx-auto">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              Nova Solicitação de Serviço
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400">
+              Preencha o formulário abaixo para solicitar um serviço da Assessoria de Comunicação da UENF
+            </p>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Dados da Solicitação</CardTitle>
+              <CardDescription>
+                Todas as informações são obrigatórias
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="serviceType">Tipo de Serviço *</Label>
+                  <Select value={serviceType} onValueChange={setServiceType}>
+                    <SelectTrigger id="serviceType">
+                      <SelectValue placeholder="Selecione o tipo de serviço" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SERVICE_TYPES.map((type) => (
+                        <SelectItem key={type.value} value={type.value}>
+                          {type.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="description">Descrição / Observações *</Label>
+                  <Textarea
+                    id="description"
+                    placeholder="Descreva detalhadamente sua solicitação, incluindo datas, locais, objetivos e quaisquer informações relevantes..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={8}
+                    className="resize-none"
+                  />
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Mínimo de 10 caracteres ({description.length}/10)
+                  </p>
+                </div>
+
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                  <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
+                    Informações Importantes
+                  </h3>
+                  <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
+                    <li>• Sua solicitação será enviada automaticamente para a equipe especializada</li>
+                    <li>• Você receberá atualizações por e-mail sobre o andamento</li>
+                    <li>• Um responsável será atribuído em breve para atender sua solicitação</li>
+                  </ul>
+                </div>
+
+                <div className="flex gap-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setLocation("/")}
+                    className="flex-1"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={createMutation.isPending}
+                    className="flex-1"
+                  >
+                    {createMutation.isPending && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
+                    Enviar Solicitação
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
