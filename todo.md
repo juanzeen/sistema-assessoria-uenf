@@ -69,3 +69,26 @@
 - [x] Impedir aprovação de cadastros com e-mail não verificado
 - [x] Adicionar indicador visual de e-mail verificado/não verificado
 - [x] Testar fluxo completo de verificação
+
+
+## Melhorias Solicitadas
+
+### 1. Recuperação de Senha
+- [x] Adicionar campo resetToken e resetTokenExpiry no schema
+- [x] Criar rota de solicitação de recuperação de senha
+- [x] Criar rota de redefinição de senha com token
+- [x] Enviar e-mail com link de recuperação
+- [x] Criar página de solicitação de recuperação (ForgotPassword.tsx)
+- [x] Criar página de redefinição de senha (ResetPassword.tsx)
+- [x] Testar fluxo completo de recuperação
+
+### 2. Correção Erro OAuth
+- [x] Tornar campo 'name' opcional no schema para OAuth
+- [x] Atualizar função upsertUser para lidar com name opcional
+- [x] Testar login OAuth de admin/equipe
+
+### 3. Reenvio de E-mail de Verificação
+- [x] Criar rota de reenvio de e-mail de verificação
+- [x] Adicionar botão de reenvio na página de login
+- [ ] Implementar rate limiting para evitar spam
+- [x] Testar reenvio de e-mail

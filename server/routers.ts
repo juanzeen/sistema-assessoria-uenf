@@ -255,6 +255,182 @@ export const appRouter = router({
           message: "E-mail verificado com sucesso! Aguarde a aprovação do administrador.",
         };
       }),
+
+    // Reenviar e-mail de verificação
+    resendVerification: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+      }))
+      .mutation(async ({ input }) => {
+        // Buscar usuário
+        const user = await db.getUserByEmail(input.email);
+        if (!user) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "E-mail não encontrado",
+          });
+        }
+
+        // Verificar se já foi verificado
+        if (user.emailVerified === 1) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "E-mail já foi verificado",
+          });
+        }
+
+        // Gerar novo token
+        const verificationToken = authService.generateVerificationToken(input.email);
+
+        // Atualizar token no banco
+        const database = await db.getDb();
+        if (database) {
+          await database.update(users).set({ verificationToken }).where(eq(users.id, user.id));
+        }
+
+        // Enviar e-mail
+        const verificationLink = `${process.env.VITE_OAUTH_PORTAL_URL || "http://localhost:3000"}/verificar-email?token=${verificationToken}`;
+        await sendEmail({
+          to: input.email,
+          subject: "Verifique seu e-mail - Assessoria UENF",
+          html: `
+            <h2>Verificação de E-mail</h2>
+            <p>Olá, ${user.name}!</p>
+            <p>Clique no link abaixo para verificar seu e-mail:</p>
+            <p><a href="${verificationLink}">${verificationLink}</a></p>
+            <p>Este link é válido por 24 horas.</p>
+          `,
+        });
+
+        return {
+          success: true,
+          message: "E-mail de verificação reenviado com sucesso",
+        };
+      }),
+
+    // Solicitar recuperação de senha
+    forgotPassword: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+      }))
+      .mutation(async ({ input }) => {
+        // Buscar usuário
+        const user = await db.getUserByEmail(input.email);
+        if (!user) {
+          // Não revelar se o e-mail existe ou não (segurança)
+          return {
+            success: true,
+            message: "Se o e-mail existir, você receberá um link de recuperação",
+          };
+        }
+
+        // Verificar se é usuário de e-mail/senha
+        if (user.loginMethod !== "email") {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Este e-mail usa login OAuth. Não é possível recuperar senha.",
+          });
+        }
+
+        // Gerar token de reset
+        const resetToken = authService.generateResetToken(input.email);
+
+        // Salvar token no banco
+        const database = await db.getDb();
+        if (database) {
+          await database.update(users).set({ 
+            resetToken,
+            resetTokenExpiry: new Date(Date.now() + 60 * 60 * 1000) // 1 hora
+          }).where(eq(users.id, user.id));
+        }
+
+        // Enviar e-mail
+        const resetLink = `${process.env.VITE_OAUTH_PORTAL_URL || "http://localhost:3000"}/redefinir-senha?token=${resetToken}`;
+        await sendEmail({
+          to: input.email,
+          subject: "Recuperação de Senha - Assessoria UENF",
+          html: `
+            <h2>Recuperação de Senha</h2>
+            <p>Olá, ${user.name}!</p>
+            <p>Recebemos uma solicitação de recuperação de senha para sua conta.</p>
+            <p>Clique no link abaixo para redefinir sua senha:</p>
+            <p><a href="${resetLink}">${resetLink}</a></p>
+            <p>Este link é válido por 1 hora.</p>
+            <p>Se você não solicitou esta recuperação, ignore este e-mail.</p>
+          `,
+        });
+
+        return {
+          success: true,
+          message: "Se o e-mail existir, você receberá um link de recuperação",
+        };
+      }),
+
+    // Redefinir senha
+    resetPassword: publicProcedure
+      .input(z.object({
+        token: z.string(),
+        newPassword: z.string().min(8),
+      }))
+      .mutation(async ({ input }) => {
+        // Verificar token
+        const decoded = authService.verifyResetToken(input.token);
+        if (!decoded) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Token de recuperação inválido ou expirado",
+          });
+        }
+
+        // Validar força da senha
+        const passwordValidation = authService.validatePasswordStrength(input.newPassword);
+        if (!passwordValidation.valid) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: passwordValidation.message || "Senha inválida",
+          });
+        }
+
+        // Buscar usuário
+        const user = await db.getUserByEmail(decoded.email);
+        if (!user) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Usuário não encontrado",
+          });
+        }
+
+        // Gerar novo hash de senha
+        const newPasswordHash = await authService.hashPassword(input.newPassword);
+
+        // Atualizar senha no banco
+        const database = await db.getDb();
+        if (database) {
+          await database.update(users).set({ 
+            passwordHash: newPasswordHash,
+            resetToken: null,
+            resetTokenExpiry: null
+          }).where(eq(users.id, user.id));
+        }
+
+        // Enviar e-mail de confirmação
+        await sendEmail({
+          to: decoded.email,
+          subject: "Senha Redefinida - Assessoria UENF",
+          html: `
+            <h2>Senha Redefinida com Sucesso</h2>
+            <p>Olá, ${user.name}!</p>
+            <p>Sua senha foi redefinida com sucesso.</p>
+            <p>Você já pode fazer login com sua nova senha.</p>
+            <p>Se você não realizou esta ação, entre em contato com o administrador imediatamente.</p>
+          `,
+        });
+
+        return {
+          success: true,
+          message: "Senha redefinida com sucesso! Você já pode fazer login.",
+        };
+      }),
   }),
 
   requests: router({

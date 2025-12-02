@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, Mail } from "lucide-react";
+import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
 import { getLoginUrl } from "@/const";
 
@@ -16,6 +17,19 @@ export default function Login() {
     password: "",
   });
   const [error, setError] = useState("");
+  const [showResendVerification, setShowResendVerification] = useState(false);
+  const [resendEmail, setResendEmail] = useState("");
+
+  const resendVerificationMutation = trpc.auth.resendVerification.useMutation({
+    onSuccess: () => {
+      toast.success("E-mail de verificação reenviado com sucesso!");
+      setShowResendVerification(false);
+      setResendEmail("");
+    },
+    onError: (err) => {
+      toast.error(err.message);
+    },
+  });
 
   const loginMutation = trpc.auth.login.useMutation({
     onSuccess: () => {
@@ -25,6 +39,11 @@ export default function Login() {
     },
     onError: (err) => {
       setError(err.message);
+      // Se o erro for de e-mail não verificado, mostrar opção de reenvio
+      if (err.message.includes("e-mail ainda não foi verificado")) {
+        setShowResendVerification(true);
+        setResendEmail(formData.email);
+      }
     },
   });
 
@@ -56,6 +75,40 @@ export default function Login() {
               </Alert>
             )}
 
+            {showResendVerification && (
+              <Alert className="border-blue-200 bg-blue-50">
+                <Mail className="h-4 w-4 text-blue-600" />
+                <AlertDescription className="text-blue-800">
+                  <div className="flex flex-col gap-2">
+                    <p>Seu e-mail ainda não foi verificado.</p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (resendEmail) {
+                          resendVerificationMutation.mutate({ email: resendEmail });
+                        }
+                      }}
+                      disabled={resendVerificationMutation.isPending}
+                    >
+                      {resendVerificationMutation.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Reenviando...
+                        </>
+                      ) : (
+                        <>
+                          <Mail className="mr-2 h-4 w-4" />
+                          Reenviar E-mail de Verificação
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
               <Input
@@ -72,7 +125,7 @@ export default function Login() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Senha</Label>
-                <Link href="/recuperar-senha" className="text-sm text-primary hover:underline">
+                <Link href="/esqueci-senha" className="text-sm text-primary hover:underline">
                   Esqueceu a senha?
                 </Link>
               </div>

@@ -46,12 +46,27 @@ export function verifyToken(token: string): { userId: number; email: string } | 
 /**
  * Gera token aleatório para recuperação de senha
  */
-export function generateResetToken(): string {
+export function generateResetToken(email: string): string {
   return jwt.sign(
-    { purpose: "password-reset", timestamp: Date.now() },
+    { purpose: "password-reset", email, timestamp: Date.now() },
     JWT_SECRET,
     { expiresIn: "1h" } // Token de reset expira em 1 hora
   );
+}
+
+/**
+ * Verifica token de recuperação de senha
+ */
+export function verifyResetToken(token: string): { email: string } | null {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as { purpose: string; email: string };
+    if (decoded.purpose === "password-reset") {
+      return { email: decoded.email };
+    }
+    return null;
+  } catch (error) {
+    return null;
+  }
 }
 
 /**

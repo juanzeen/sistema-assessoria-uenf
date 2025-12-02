@@ -8,6 +8,8 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import NewRequest from "./pages/NewRequest";
 import MyRequests from "./pages/MyRequests";
 import RequestDetail from "./pages/RequestDetail";
@@ -26,6 +28,8 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/cadastro" component={Register} />
       <Route path="/verificar-email" component={VerifyEmail} />
+      <Route path="/esqueci-senha" component={ForgotPassword} />
+      <Route path="/redefinir-senha" component={ResetPassword} />
       
       <Route path="/" component={Home} />
       

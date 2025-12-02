@@ -78,6 +78,21 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       values.lastSignedIn = new Date();
     }
 
+    // Garantir valores padrão para campos obrigatórios no insert
+    if (!values.name) {
+      values.name = "Usuário OAuth";
+    }
+    if (!values.email) {
+      values.email = `${user.openId}@oauth.placeholder`;
+    }
+    if (!values.loginMethod) {
+      values.loginMethod = "oauth";
+    }
+
+    // Para OAuth, marcar como aprovado e e-mail verificado
+    values.approved = 1;
+    values.emailVerified = 1;
+
     if (Object.keys(updateSet).length === 0) {
       updateSet.lastSignedIn = new Date();
     }
