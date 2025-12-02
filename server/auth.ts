@@ -55,6 +55,32 @@ export function generateResetToken(): string {
 }
 
 /**
+ * Gera token para verificação de e-mail
+ */
+export function generateVerificationToken(email: string): string {
+  return jwt.sign(
+    { purpose: "email-verification", email, timestamp: Date.now() },
+    JWT_SECRET,
+    { expiresIn: "24h" } // Token de verificação expira em 24 horas
+  );
+}
+
+/**
+ * Verifica token de verificação de e-mail
+ */
+export function verifyVerificationToken(token: string): { email: string } | null {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as { purpose: string; email: string };
+    if (decoded.purpose === "email-verification") {
+      return { email: decoded.email };
+    }
+    return null;
+  } catch (error) {
+    return null;
+  }
+}
+
+/**
  * Valida força da senha
  * - Mínimo 8 caracteres
  * - Pelo menos uma letra

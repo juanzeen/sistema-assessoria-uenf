@@ -473,6 +473,7 @@ export async function createRequestor(data: {
   email: string;
   passwordHash: string;
   department?: string;
+  verificationToken?: string;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -484,6 +485,8 @@ export async function createRequestor(data: {
     loginMethod: "email",
     role: "user",
     department: data.department,
+    verificationToken: data.verificationToken,
+    emailVerified: 0,
     approved: 0, // Pendente de aprovação
     blocked: 0,
   });

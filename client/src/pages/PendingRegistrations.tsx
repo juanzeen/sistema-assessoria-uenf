@@ -116,11 +116,27 @@ export default function PendingRegistrations() {
                     </p>
                   </div>
 
+                  <div>
+                    <p className="text-sm text-muted-foreground">Status do E-mail</p>
+                    {user.emailVerified === 1 ? (
+                      <Badge variant="default" className="bg-green-600">
+                        <CheckCircle className="mr-1 h-3 w-3" />
+                        E-mail Verificado
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary">
+                        <AlertCircle className="mr-1 h-3 w-3" />
+                        E-mail Não Verificado
+                      </Badge>
+                    )}
+                  </div>
+
                   <div className="flex gap-2">
                     <Button
                       onClick={() => handleApprove(user.id)}
-                      disabled={approveMutation.isPending}
+                      disabled={approveMutation.isPending || user.emailVerified === 0}
                       className="flex-1"
+                      title={user.emailVerified === 0 ? "Usuário precisa verificar o e-mail primeiro" : ""}
                     >
                       {approveMutation.isPending ? (
                         <>

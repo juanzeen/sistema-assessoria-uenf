@@ -55,3 +55,17 @@
 - [x] Atualizar validação no frontend (página de cadastro)
 - [x] Adicionar mensagem de erro clara para domínios não permitidos
 - [x] Testar cadastro com e-mails válidos e inválidos
+
+
+## Nova Funcionalidade: Verificação de E-mail
+
+### Sistema de Confirmação de E-mail
+- [x] Adicionar campos emailVerified (boolean) e verificationToken (varchar) no schema
+- [x] Gerar token único de verificação no cadastro
+- [x] Enviar e-mail com link de verificação após cadastro
+- [x] Criar rota pública de verificação de e-mail
+- [x] Criar página de verificação de e-mail (VerifyEmail.tsx)
+- [x] Atualizar painel de aprovação para mostrar status de verificação
+- [x] Impedir aprovação de cadastros com e-mail não verificado
+- [x] Adicionar indicador visual de e-mail verificado/não verificado
+- [x] Testar fluxo completo de verificação

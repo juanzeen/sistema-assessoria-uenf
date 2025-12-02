@@ -86,31 +86,38 @@ export const appRouter = router({
         // Criar hash da senha
         const passwordHash = await authService.hashPassword(input.password);
 
+        // Gerar token de verificação de e-mail
+        const verificationToken = authService.generateVerificationToken(input.email);
+
         // Criar solicitante
         await db.createRequestor({
           name: input.name,
           email: input.email,
           passwordHash,
           department: input.department,
+          verificationToken,
         });
 
-        // Enviar e-mail ao admin notificando novo cadastro
-        const adminEmail = process.env.SMTP_FROM_EMAIL || "assessoria@uenf.br";
+        // Enviar e-mail de verificação ao solicitante
+        const verificationUrl = `${process.env.VITE_FRONTEND_FORGE_API_URL || 'http://localhost:3000'}/verificar-email?token=${verificationToken}`;
         await sendEmail({
-          to: adminEmail,
-          subject: "Novo cadastro pendente de aprovação",
+          to: input.email,
+          subject: "Verifique seu e-mail - Sistema de Solicitações UENF",
           html: `
-            <h2>Novo Cadastro Solicitado</h2>
-            <p><strong>Nome:</strong> ${input.name}</p>
-            <p><strong>E-mail:</strong> ${input.email}</p>
-            <p><strong>Departamento:</strong> ${input.department || "Não informado"}</p>
-            <p>Acesse o sistema para aprovar ou rejeitar este cadastro.</p>
+            <h2>Bem-vindo ao Sistema de Solicitações!</h2>
+            <p>Olá, ${input.name}!</p>
+            <p>Para concluir seu cadastro, por favor verifique seu e-mail clicando no link abaixo:</p>
+            <p><a href="${verificationUrl}" style="display: inline-block; padding: 12px 24px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 6px;">Verificar E-mail</a></p>
+            <p>Ou copie e cole este link no seu navegador:</p>
+            <p>${verificationUrl}</p>
+            <p>Este link é válido por 24 horas.</p>
+            <p>Após a verificação, seu cadastro será analisado pelo administrador.</p>
           `,
         });
 
         return {
           success: true,
-          message: "Cadastro realizado! Aguarde a aprovação do administrador.",
+          message: "Cadastro realizado! Verifique seu e-mail para confirmar o endereço.",
         };
       }),
 
@@ -136,6 +143,14 @@ export const appRouter = router({
           throw new TRPCError({
             code: "UNAUTHORIZED",
             message: "E-mail ou senha inválidos",
+          });
+        }
+
+        // Verificar se e-mail foi verificado
+        if (user.emailVerified === 0) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Por favor, verifique seu e-mail antes de fazer login. Verifique sua caixa de entrada.",
           });
         }
 
@@ -177,6 +192,67 @@ export const appRouter = router({
             role: user.role,
             department: user.department,
           },
+        };
+      }),
+
+    // Verificar e-mail
+    verifyEmail: publicProcedure
+      .input(z.object({
+        token: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        // Verificar token
+        const decoded = authService.verifyVerificationToken(input.token);
+        if (!decoded) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Token de verificação inválido ou expirado",
+          });
+        }
+
+        // Buscar usuário pelo e-mail
+        const user = await db.getUserByEmail(decoded.email);
+        if (!user) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Usuário não encontrado",
+          });
+        }
+
+        // Verificar se já foi verificado
+        if (user.emailVerified === 1) {
+          return {
+            success: true,
+            message: "E-mail já foi verificado anteriormente",
+          };
+        }
+
+        // Atualizar status de verificação
+        const database = await db.getDb();
+        if (database) {
+          await database.update(users).set({ 
+            emailVerified: 1,
+            verificationToken: null 
+          }).where(eq(users.id, user.id));
+        }
+
+        // Enviar e-mail ao admin notificando novo cadastro verificado
+        const adminEmail = process.env.SMTP_FROM_EMAIL || "assessoria@uenf.br";
+        await sendEmail({
+          to: adminEmail,
+          subject: "Novo cadastro pendente de aprovação",
+          html: `
+            <h2>Novo Cadastro Verificado</h2>
+            <p><strong>Nome:</strong> ${user.name}</p>
+            <p><strong>E-mail:</strong> ${user.email}</p>
+            <p><strong>Departamento:</strong> ${user.department || "Não informado"}</p>
+            <p>O usuário verificou o e-mail. Acesse o sistema para aprovar ou rejeitar este cadastro.</p>
+          `,
+        });
+
+        return {
+          success: true,
+          message: "E-mail verificado com sucesso! Aguarde a aprovação do administrador.",
         };
       }),
   }),

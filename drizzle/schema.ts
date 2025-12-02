@@ -14,6 +14,8 @@ export const users = mysqlTable("users", {
   department: text("department"), // Departamento/setor do usuário
   blocked: int("blocked").default(0).notNull(), // 0 = ativo, 1 = bloqueado
   approved: int("approved").default(1).notNull(), // 0 = pendente, 1 = aprovado (OAuth aprovado automaticamente)
+  emailVerified: int("emailVerified").default(0).notNull(), // 0 = não verificado, 1 = verificado
+  verificationToken: varchar("verificationToken", { length: 255 }), // Token para verificação de e-mail
   resetToken: varchar("resetToken", { length: 255 }), // Token para recuperação de senha
   resetTokenExpiry: timestamp("resetTokenExpiry"), // Expiração do token
   createdAt: timestamp("createdAt").defaultNow().notNull(),

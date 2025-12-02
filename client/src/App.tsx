@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import VerifyEmail from "./pages/VerifyEmail";
 import NewRequest from "./pages/NewRequest";
 import MyRequests from "./pages/MyRequests";
 import RequestDetail from "./pages/RequestDetail";
@@ -24,6 +25,7 @@ function Router() {
       {/* Rotas públicas de autenticação */}
       <Route path="/login" component={Login} />
       <Route path="/cadastro" component={Register} />
+      <Route path="/verificar-email" component={VerifyEmail} />
       
       <Route path="/" component={Home} />
       
