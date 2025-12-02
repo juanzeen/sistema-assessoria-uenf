@@ -177,10 +177,26 @@ export default function Home() {
 
               <Card 
                 className="hover:shadow-lg transition-shadow cursor-pointer"
-                onClick={() => setLocation("/equipe/configuracoes")}
+                onClick={() => setLocation("/equipe/templates")}
               >
                 <CardHeader>
                   <Mail className="h-12 w-12 text-purple-500 mb-4" />
+                  <CardTitle>Templates</CardTitle>
+                  <CardDescription>
+                    Gerencie templates de e-mail para comunicação rápida
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button className="w-full">Acessar</Button>
+                </CardContent>
+              </Card>
+
+              <Card 
+                className="hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => setLocation("/equipe/configuracoes")}
+              >
+                <CardHeader>
+                  <Mail className="h-12 w-12 text-orange-500 mb-4" />
                   <CardTitle>Configurações</CardTitle>
                   <CardDescription>
                     Configure e-mails por especialidade de serviço

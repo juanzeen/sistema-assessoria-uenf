@@ -89,3 +89,15 @@
 - [x] Adicionar controle de prioridade no painel da equipe (TeamRequestDetail)
 - [x] Permitir que equipe altere prioridade a qualquer momento
 - [x] Atualizar testes para refletir nova lógica de priorização
+
+## Nova Funcionalidade: Templates de E-mail Personalizáveis
+
+### Sistema de Templates
+- [x] Criar tabela de templates no banco de dados
+- [x] Implementar rotas tRPC para CRUD de templates (criar, listar, editar, excluir)
+- [x] Desenvolver página de gerenciamento de templates para equipe
+- [x] Adicionar seletor de templates no formulário de comentários
+- [x] Implementar variáveis dinâmicas nos templates ({{nome_solicitante}}, {{numero_solicitacao}}, etc)
+- [ ] Criar templates padrão iniciais (confirmação, aguardando informações, em produção, concluída)
+- [ ] Permitir preview do template antes de enviar
+- [x] Testar sistema completo de templates

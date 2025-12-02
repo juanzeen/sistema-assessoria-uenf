@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FileText } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -20,6 +21,9 @@ export default function TeamRequestDetail() {
   const [, params] = useRoute("/equipe/solicitacao/:id");
   const [, setLocation] = useLocation();
   const [comment, setComment] = useState("");
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  
+  const { data: templates } = trpc.templates.list.useQuery();
   const [statusComment, setStatusComment] = useState("");
   const [newStatus, setNewStatus] = useState("");
   const [selectedCoResponsible, setSelectedCoResponsible] = useState("");
@@ -475,13 +479,54 @@ export default function TeamRequestDetail() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleAddComment} className="space-y-4">
-                  <Textarea
-                    placeholder="Digite seu comentário..."
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    rows={4}
-                    className="resize-none"
-                  />
+                  {templates && templates.length > 0 && (
+                    <div>
+                      <Label htmlFor="template-select">Usar Template (opcional)</Label>
+                      <Select 
+                        value={selectedTemplateId} 
+                        onValueChange={(value) => {
+                          setSelectedTemplateId(value);
+                          if (value) {
+                            const template = templates.find(t => t.id.toString() === value);
+                            if (template) {
+                              setComment(template.body);
+                            }
+                          }
+                        }}
+                      >
+                        <SelectTrigger id="template-select">
+                          <SelectValue placeholder="Selecione um template..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">
+                            <span className="text-gray-500">Nenhum template</span>
+                          </SelectItem>
+                          {templates.map((template) => (
+                            <SelectItem key={template.id} value={template.id.toString()}>
+                              <div className="flex items-center gap-2">
+                                <FileText className="h-4 w-4" />
+                                {template.name}
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Selecione um template para preencher automaticamente o comentário
+                      </p>
+                    </div>
+                  )}
+                  <div>
+                    <Label htmlFor="comment-textarea">Comentário</Label>
+                    <Textarea
+                      id="comment-textarea"
+                      placeholder="Digite seu comentário..."
+                      value={comment}
+                      onChange={(e) => setComment(e.target.value)}
+                      rows={4}
+                      className="resize-none"
+                    />
+                  </div>
                   <Button 
                     type="submit" 
                     disabled={addCommentMutation.isPending || comment.trim().length === 0}

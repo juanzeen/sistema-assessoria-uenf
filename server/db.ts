@@ -12,7 +12,9 @@ import {
   emailConfig,
   InsertEmailConfig,
   attachments,
-  InsertAttachment
+  InsertAttachment,
+  emailTemplates,
+  InsertEmailTemplate
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -360,4 +362,48 @@ export async function deleteAttachment(id: number) {
   if (!db) throw new Error("Database not available");
   
   await db.delete(attachments).where(eq(attachments.id, id));
+}
+
+// ============ Email Templates ============
+
+export async function createEmailTemplate(data: InsertEmailTemplate) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(emailTemplates).values(data);
+  return Number(result[0].insertId);
+}
+
+export async function getAllEmailTemplates() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(emailTemplates).orderBy(emailTemplates.name);
+}
+
+export async function getEmailTemplateById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(emailTemplates).where(eq(emailTemplates.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateEmailTemplate(id: number, data: Partial<{name: string, subject: string, body: string}>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const updateData: any = {
+    ...data,
+    updatedAt: Date.now()
+  };
+  
+  await db.update(emailTemplates).set(updateData).where(eq(emailTemplates.id, id));
+}
+
+export async function deleteEmailTemplate(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(emailTemplates).where(eq(emailTemplates.id, id));
 }

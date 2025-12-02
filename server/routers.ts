@@ -444,6 +444,65 @@ export const appRouter = router({
     }),
   }),
 
+  templates: router({
+    // Criar template (apenas equipe)
+    create: teamProcedure
+      .input(z.object({
+        name: z.string().min(3).max(100),
+        subject: z.string().min(5).max(200),
+        body: z.string().min(10),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+        
+        const templateId = await db.createEmailTemplate({
+          name: input.name,
+          subject: input.subject,
+          body: input.body,
+          createdBy: ctx.user.id,
+          createdAt: now,
+          updatedAt: now,
+        });
+        
+        return { templateId };
+      }),
+
+    // Listar todos os templates
+    list: protectedProcedure
+      .query(async () => {
+        return await db.getAllEmailTemplates();
+      }),
+
+    // Buscar template por ID
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getEmailTemplateById(input.id);
+      }),
+
+    // Atualizar template (apenas equipe)
+    update: teamProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().min(3).max(100).optional(),
+        subject: z.string().min(5).max(200).optional(),
+        body: z.string().min(10).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateEmailTemplate(id, data);
+        return { success: true };
+      }),
+
+    // Excluir template (apenas equipe)
+    delete: teamProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteEmailTemplate(input.id);
+        return { success: true };
+      }),
+  }),
+
   attachments: router({
     // Upload de arquivo
     upload: protectedProcedure
