@@ -20,6 +20,7 @@ import EmailConfig from "./pages/EmailConfig";
 import Templates from "./pages/Templates";
 import ManageUsers from "./pages/ManageUsers";
 import PendingRegistrations from "./pages/PendingRegistrations";
+import Profile from "./pages/Profile";
 
 function Router() {
   return (
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/" component={Home} />
       
       {/* Rotas para usuários */}
+      <Route path="/perfil" component={Profile} />
       <Route path="/nova-solicitacao" component={NewRequest} />
       <Route path="/minhas-solicitacoes" component={MyRequests} />
       <Route path="/solicitacao/:id" component={RequestDetail} />

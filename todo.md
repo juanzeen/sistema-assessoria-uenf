@@ -92,3 +92,16 @@
 - [x] Adicionar botão de reenvio na página de login
 - [ ] Implementar rate limiting para evitar spam
 - [x] Testar reenvio de e-mail
+
+
+## Nova Funcionalidade: Página de Perfil do Usuário
+
+### Perfil e Edição de Dados
+- [x] Criar rotas tRPC para atualização de perfil (nome, departamento)
+- [x] Criar rota tRPC para alteração de senha
+- [x] Validar senha atual antes de permitir alteração
+- [x] Criar página de perfil (Profile.tsx)
+- [x] Implementar formulário de edição de informações pessoais
+- [x] Implementar formulário de alteração de senha
+- [x] Adicionar link de perfil na navegação/menu do usuário
+- [x] Testar atualização de perfil e alteração de senha

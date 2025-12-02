@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
-import { FileText, Users, BarChart3, Mail, CheckCircle, Clock } from "lucide-react";
+import { FileText, Users, BarChart3, Mail, CheckCircle, Clock, UserCircle } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function Home() {
@@ -138,6 +138,18 @@ export default function Home() {
                 ? "Gerencie as solicitações da Assessoria de Comunicação" 
                 : "Solicite serviços da Assessoria de Comunicação da UENF"}
             </p>
+          </div>
+
+          {/* Link para perfil do usuário */}
+          <div className="mb-6">
+            <Button
+              variant="outline"
+              onClick={() => setLocation("/perfil")}
+              className="flex items-center gap-2"
+            >
+              <UserCircle className="h-5 w-5" />
+              Meu Perfil
+            </Button>
           </div>
 
           {isTeamMember ? (

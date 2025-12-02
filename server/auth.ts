@@ -98,7 +98,8 @@ export function verifyVerificationToken(token: string): { email: string } | null
 /**
  * Valida força da senha
  * - Mínimo 8 caracteres
- * - Pelo menos uma letra
+ * - Pelo menos uma letra maiúscula
+ * - Pelo menos uma letra minúscula
  * - Pelo menos um número
  */
 export function validatePasswordStrength(password: string): { valid: boolean; message?: string } {
@@ -106,8 +107,12 @@ export function validatePasswordStrength(password: string): { valid: boolean; me
     return { valid: false, message: "A senha deve ter no mínimo 8 caracteres" };
   }
   
-  if (!/[a-zA-Z]/.test(password)) {
-    return { valid: false, message: "A senha deve conter pelo menos uma letra" };
+  if (!/[A-Z]/.test(password)) {
+    return { valid: false, message: "A senha deve conter pelo menos uma letra maiúscula" };
+  }
+  
+  if (!/[a-z]/.test(password)) {
+    return { valid: false, message: "A senha deve conter pelo menos uma letra minúscula" };
   }
   
   if (!/[0-9]/.test(password)) {

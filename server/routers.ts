@@ -431,6 +431,113 @@ export const appRouter = router({
           message: "Senha redefinida com sucesso! Você já pode fazer login.",
         };
       }),
+
+    // Atualizar perfil do usuário
+    updateProfile: protectedProcedure
+      .input(z.object({
+        name: z.string().min(1).optional(),
+        department: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const database = await db.getDb();
+        if (!database) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Banco de dados não disponível",
+          });
+        }
+
+        const updateData: Record<string, unknown> = {};
+        if (input.name !== undefined) updateData.name = input.name;
+        if (input.department !== undefined) updateData.department = input.department;
+
+        if (Object.keys(updateData).length === 0) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Nenhum dado para atualizar",
+          });
+        }
+
+        await database.update(users).set(updateData).where(eq(users.id, ctx.user.id));
+
+        return {
+          success: true,
+          message: "Perfil atualizado com sucesso",
+        };
+      }),
+
+    // Alterar senha do usuário
+    changePassword: protectedProcedure
+      .input(z.object({
+        currentPassword: z.string(),
+        newPassword: z.string().min(8),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Verificar se é usuário de e-mail/senha
+        if (ctx.user.loginMethod !== "email") {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Usuários OAuth não podem alterar senha pelo sistema",
+          });
+        }
+
+        // Verificar senha atual
+        if (!ctx.user.passwordHash) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Hash de senha não encontrado",
+          });
+        }
+
+        const isValidPassword = await authService.verifyPassword(
+          input.currentPassword,
+          ctx.user.passwordHash
+        );
+
+        if (!isValidPassword) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Senha atual incorreta",
+          });
+        }
+
+        // Validar força da nova senha
+        const passwordValidation = authService.validatePasswordStrength(input.newPassword);
+        if (!passwordValidation.valid) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: passwordValidation.message || "Senha inválida",
+          });
+        }
+
+        // Gerar novo hash
+        const newPasswordHash = await authService.hashPassword(input.newPassword);
+
+        // Atualizar no banco
+        const database = await db.getDb();
+        if (database) {
+          await database.update(users).set({ passwordHash: newPasswordHash }).where(eq(users.id, ctx.user.id));
+        }
+
+        // Enviar e-mail de confirmação
+        if (ctx.user.email) {
+          await sendEmail({
+            to: ctx.user.email,
+            subject: "Senha Alterada - Assessoria UENF",
+            html: `
+              <h2>Senha Alterada com Sucesso</h2>
+              <p>Olá, ${ctx.user.name}!</p>
+              <p>Sua senha foi alterada com sucesso.</p>
+              <p>Se você não realizou esta ação, entre em contato com o administrador imediatamente.</p>
+            `,
+          });
+        }
+
+        return {
+          success: true,
+          message: "Senha alterada com sucesso",
+        };
+      }),
   }),
 
   requests: router({
