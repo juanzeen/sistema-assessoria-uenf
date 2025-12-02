@@ -206,6 +206,25 @@ export default function Home() {
                   <Button className="w-full">Acessar</Button>
                 </CardContent>
               </Card>
+
+              {/* Card exclusivo para Admin */}
+              {user.role === "admin" && (
+                <Card 
+                  className="hover:shadow-lg transition-shadow cursor-pointer"
+                  onClick={() => setLocation("/admin/usuarios")}
+                >
+                  <CardHeader>
+                    <Users className="h-12 w-12 text-red-500 mb-4" />
+                    <CardTitle>Gestão de Usuários</CardTitle>
+                    <CardDescription>
+                      Gerencie permissões e promova membros de equipe
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button className="w-full">Acessar</Button>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           ) : (
             // Dashboard para usuários

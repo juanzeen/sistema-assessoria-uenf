@@ -407,3 +407,26 @@ export async function deleteEmailTemplate(id: number) {
   
   await db.delete(emailTemplates).where(eq(emailTemplates.id, id));
 }
+
+// ============ User Management ============
+
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(users).orderBy(users.name);
+}
+
+export async function updateUserRole(userId: number, newRole: "user" | "team" | "admin") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users).set({ role: newRole, updatedAt: new Date() }).where(eq(users.id, userId));
+}
+
+export async function updateUserDepartment(userId: number, department: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users).set({ department, updatedAt: new Date() }).where(eq(users.id, userId));
+}

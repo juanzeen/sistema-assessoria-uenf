@@ -6,6 +6,7 @@ import { z } from "zod";
 import * as db from "./db";
 import { TRPCError } from "@trpc/server";
 import * as emailService from "./email";
+import { sendEmail } from "./_core/email";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
 import { PRIORITY_LABELS } from "@shared/priorities";
@@ -16,6 +17,17 @@ const teamProcedure = protectedProcedure.use(({ ctx, next }) => {
     throw new TRPCError({ 
       code: 'FORBIDDEN',
       message: 'Acesso restrito à equipe da Assessoria de Comunicação' 
+    });
+  }
+  return next({ ctx });
+});
+
+// Procedure para verificar se o usuário é administrador
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== 'admin') {
+    throw new TRPCError({ 
+      code: 'FORBIDDEN',
+      message: 'Acesso restrito a administradores' 
     });
   }
   return next({ ctx });
@@ -82,7 +94,11 @@ export const appRouter = router({
 
     // Listar solicitações do usuário logado
     myRequests: protectedProcedure.query(async ({ ctx }) => {
-      const requests = await db.getRequestsByRequesterId(ctx.user.id);
+      // Solicitantes (user) veem apenas suas próprias solicitações
+      // Equipe e admin veem todas
+      const requests = ctx.user.role === 'user' 
+        ? await db.getRequestsByRequesterId(ctx.user.id)
+        : await db.getAllRequests();
       
       // Para cada solicitação, buscar informações adicionais
       const enrichedRequests = await Promise.all(
@@ -170,10 +186,18 @@ export const appRouter = router({
     // Detalhes de uma solicitação
     getById: protectedProcedure
       .input(z.object({ id: z.number() }))
-      .query(async ({ input }) => {
+      .query(async ({ ctx, input }) => {
         const request = await db.getRequestById(input.id);
         if (!request) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
+        }
+        
+        // Solicitantes (user) só podem ver suas próprias solicitações
+        if (ctx.user.role === 'user' && request.requesterId !== ctx.user.id) {
+          throw new TRPCError({ 
+            code: 'FORBIDDEN', 
+            message: 'Você não tem permissão para visualizar esta solicitação' 
+          });
         }
 
         const requester = await db.getUserById(request.requesterId);
@@ -364,6 +388,19 @@ export const appRouter = router({
         comment: z.string().min(1),
       }))
       .mutation(async ({ ctx, input }) => {
+        // Verificar se o usuário tem permissão
+        const request = await db.getRequestById(input.requestId);
+        if (!request) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
+        }
+        
+        // Solicitantes (user) só podem comentar em suas próprias solicitações
+        if (ctx.user.role === 'user' && request.requesterId !== ctx.user.id) {
+          throw new TRPCError({ 
+            code: 'FORBIDDEN', 
+            message: 'Você não tem permissão para comentar nesta solicitação' 
+          });
+        }
         const now = Date.now();
 
         await db.createActivityLog({
@@ -499,6 +536,70 @@ export const appRouter = router({
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
         await db.deleteEmailTemplate(input.id);
+        return { success: true };
+      }),
+  }),
+
+  users: router({
+    // Listar todos os usuários (apenas admin)
+    list: adminProcedure
+      .query(async () => {
+        return await db.getAllUsers();
+      }),
+
+    // Buscar usuário por ID (apenas admin)
+    getById: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getUserById(input.id);
+      }),
+
+    // Promover usuário para membro de equipe (apenas admin)
+    promoteToTeam: adminProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.updateUserRole(input.userId, "team");
+        
+        // Buscar informações do usuário para notificação
+        const user = await db.getUserById(input.userId);
+        if (user && user.email) {
+          await sendEmail({
+            to: user.email,
+            subject: "Promoção para Membro de Equipe - Assessoria UENF",
+            html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Você foi promovido a <strong>Membro de Equipe</strong> da Assessoria de Comunicação da UENF.</p><p>Agora você tem acesso a todas as funcionalidades de gerenciamento de solicitações.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
+          });
+        }
+        
+        return { success: true };
+      }),
+
+    // Rebaixar membro de equipe para usuário comum (apenas admin)
+    demoteToUser: adminProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.updateUserRole(input.userId, "user");
+        
+        // Buscar informações do usuário para notificação
+        const user = await db.getUserById(input.userId);
+        if (user && user.email) {
+          await sendEmail({
+            to: user.email,
+            subject: "Alteração de Permissões - Assessoria UENF",
+            html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Suas permissões foram alteradas para <strong>Solicitante</strong> na Assessoria de Comunicação da UENF.</p><p>Você ainda pode criar e acompanhar suas solicitações normalmente.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
+          });
+        }
+        
+        return { success: true };
+      }),
+
+    // Atualizar departamento do usuário (apenas admin)
+    updateDepartment: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        department: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateUserDepartment(input.userId, input.department);
         return { success: true };
       }),
   }),

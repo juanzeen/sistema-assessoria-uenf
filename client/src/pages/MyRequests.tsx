@@ -12,6 +12,8 @@ export default function MyRequests() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { data: requests, isLoading } = trpc.requests.myRequests.useQuery();
+  
+  const isTeamMember = user && (user.role === 'team' || user.role === 'admin');
 
   const getServiceLabel = (value: string) => {
     return SERVICE_TYPES.find(t => t.value === value)?.label || value;
@@ -39,10 +41,12 @@ export default function MyRequests() {
           <div className="flex items-center justify-between mb-8">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                Minhas Solicitações
+                {isTeamMember ? "Todas as Solicitações" : "Minhas Solicitações"}
               </h1>
               <p className="text-gray-600 dark:text-gray-400">
-                Acompanhe o status de todas as suas solicitações
+                {isTeamMember 
+                  ? "Visualize e gerencie todas as solicitações do sistema" 
+                  : "Acompanhe o status de todas as suas solicitações"}
               </p>
             </div>
             <Button onClick={() => setLocation("/nova-solicitacao")}>

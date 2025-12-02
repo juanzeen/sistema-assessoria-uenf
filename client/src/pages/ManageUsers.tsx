@@ -1,0 +1,390 @@
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { trpc } from "@/lib/trpc";
+import { Loader2, Shield, Users, UserPlus, UserMinus, ArrowLeft } from "lucide-react";
+import { useLocation } from "wouter";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
+
+const ROLE_LABELS: Record<string, string> = {
+  admin: "Administrador",
+  team: "Membro de Equipe",
+  user: "Solicitante",
+};
+
+const ROLE_COLORS: Record<string, string> = {
+  admin: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+  team: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+  user: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
+};
+
+export default function ManageUsers() {
+  const { user, loading: authLoading } = useAuth();
+  const [, setLocation] = useLocation();
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [newDepartment, setNewDepartment] = useState("");
+  const [isDepartmentDialogOpen, setIsDepartmentDialogOpen] = useState(false);
+
+  const { data: users, isLoading, refetch } = trpc.users.list.useQuery();
+  const promoteToTeamMutation = trpc.users.promoteToTeam.useMutation();
+  const demoteToUserMutation = trpc.users.demoteToUser.useMutation();
+  const updateDepartmentMutation = trpc.users.updateDepartment.useMutation();
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user || user.role !== "admin") {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+        <Shield className="h-16 w-16 text-gray-400" />
+        <h1 className="text-2xl font-bold">Acesso Restrito</h1>
+        <p className="text-gray-600 dark:text-gray-400">
+          Apenas administradores podem acessar esta página
+        </p>
+        <Button onClick={() => setLocation("/")}>Voltar para Início</Button>
+      </div>
+    );
+  }
+
+  const handlePromoteToTeam = async (userId: number) => {
+    try {
+      await promoteToTeamMutation.mutateAsync({ userId });
+      toast.success("Usuário promovido para Membro de Equipe com sucesso!");
+      refetch();
+    } catch (error) {
+      toast.error("Erro ao promover usuário");
+      console.error(error);
+    }
+  };
+
+  const handleDemoteToUser = async (userId: number) => {
+    try {
+      await demoteToUserMutation.mutateAsync({ userId });
+      toast.success("Usuário rebaixado para Solicitante com sucesso!");
+      refetch();
+    } catch (error) {
+      toast.error("Erro ao rebaixar usuário");
+      console.error(error);
+    }
+  };
+
+  const handleUpdateDepartment = async () => {
+    if (!selectedUserId || !newDepartment.trim()) return;
+
+    try {
+      await updateDepartmentMutation.mutateAsync({
+        userId: selectedUserId,
+        department: newDepartment,
+      });
+      toast.success("Departamento atualizado com sucesso!");
+      setIsDepartmentDialogOpen(false);
+      setNewDepartment("");
+      setSelectedUserId(null);
+      refetch();
+    } catch (error) {
+      toast.error("Erro ao atualizar departamento");
+      console.error(error);
+    }
+  };
+
+  const teamMembers = users?.filter((u) => u.role === "team") || [];
+  const regularUsers = users?.filter((u) => u.role === "user") || [];
+  const admins = users?.filter((u) => u.role === "admin") || [];
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="container mx-auto py-8 px-4">
+        <div className="mb-6">
+          <Button variant="ghost" onClick={() => setLocation("/")} className="mb-4">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Voltar
+          </Button>
+          <h1 className="text-3xl font-bold flex items-center gap-2">
+            <Users className="h-8 w-8" />
+            Gestão de Usuários
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-2">
+            Gerencie permissões e informações dos usuários do sistema
+          </p>
+        </div>
+
+        <div className="grid gap-6">
+          {/* Administradores */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="h-5 w-5 text-red-600" />
+                Administradores ({admins.length})
+              </CardTitle>
+              <CardDescription>
+                Usuários com acesso total ao sistema
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {admins.map((admin) => (
+                  <div
+                    key={admin.id}
+                    className="flex items-center justify-between p-4 border rounded-lg"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="font-medium">{admin.name || admin.email}</p>
+                        <Badge className={ROLE_COLORS[admin.role]}>
+                          {ROLE_LABELS[admin.role]}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {admin.email}
+                      </p>
+                      {admin.department && (
+                        <p className="text-sm text-gray-500 dark:text-gray-500">
+                          {admin.department}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Membros de Equipe */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-blue-600" />
+                Membros de Equipe ({teamMembers.length})
+              </CardTitle>
+              <CardDescription>
+                Usuários com acesso às funcionalidades de gerenciamento
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {teamMembers.length === 0 ? (
+                <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+                  Nenhum membro de equipe cadastrado
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {teamMembers.map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex items-center justify-between p-4 border rounded-lg"
+                    >
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className="font-medium">{member.name || member.email}</p>
+                          <Badge className={ROLE_COLORS[member.role]}>
+                            {ROLE_LABELS[member.role]}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {member.email}
+                        </p>
+                        {member.department && (
+                          <p className="text-sm text-gray-500 dark:text-gray-500">
+                            {member.department}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        <Dialog
+                          open={isDepartmentDialogOpen && selectedUserId === member.id}
+                          onOpenChange={(open) => {
+                            setIsDepartmentDialogOpen(open);
+                            if (open) {
+                              setSelectedUserId(member.id);
+                              setNewDepartment(member.department || "");
+                            } else {
+                              setSelectedUserId(null);
+                              setNewDepartment("");
+                            }
+                          }}
+                        >
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              Editar Depto.
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Atualizar Departamento</DialogTitle>
+                              <DialogDescription>
+                                Altere o departamento do usuário
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div>
+                                <Label htmlFor="department">Departamento</Label>
+                                <Input
+                                  id="department"
+                                  value={newDepartment}
+                                  onChange={(e) => setNewDepartment(e.target.value)}
+                                  placeholder="Ex: Assessoria de Comunicação"
+                                />
+                              </div>
+                              <Button
+                                onClick={handleUpdateDepartment}
+                                disabled={updateDepartmentMutation.isPending || !newDepartment.trim()}
+                                className="w-full"
+                              >
+                                {updateDepartmentMutation.isPending ? (
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                ) : null}
+                                Atualizar
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDemoteToUser(member.id)}
+                          disabled={demoteToUserMutation.isPending}
+                        >
+                          {demoteToUserMutation.isPending ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <UserMinus className="mr-2 h-4 w-4" />
+                          )}
+                          Rebaixar
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Solicitantes */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-gray-600" />
+                Solicitantes ({regularUsers.length})
+              </CardTitle>
+              <CardDescription>
+                Usuários que podem criar e acompanhar solicitações
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {regularUsers.length === 0 ? (
+                <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+                  Nenhum solicitante cadastrado
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {regularUsers.map((regularUser) => (
+                    <div
+                      key={regularUser.id}
+                      className="flex items-center justify-between p-4 border rounded-lg"
+                    >
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className="font-medium">{regularUser.name || regularUser.email}</p>
+                          <Badge className={ROLE_COLORS[regularUser.role]}>
+                            {ROLE_LABELS[regularUser.role]}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {regularUser.email}
+                        </p>
+                        {regularUser.department && (
+                          <p className="text-sm text-gray-500 dark:text-gray-500">
+                            {regularUser.department}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        <Dialog
+                          open={isDepartmentDialogOpen && selectedUserId === regularUser.id}
+                          onOpenChange={(open) => {
+                            setIsDepartmentDialogOpen(open);
+                            if (open) {
+                              setSelectedUserId(regularUser.id);
+                              setNewDepartment(regularUser.department || "");
+                            } else {
+                              setSelectedUserId(null);
+                              setNewDepartment("");
+                            }
+                          }}
+                        >
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              Editar Depto.
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Atualizar Departamento</DialogTitle>
+                              <DialogDescription>
+                                Altere o departamento do usuário
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div>
+                                <Label htmlFor="department">Departamento</Label>
+                                <Input
+                                  id="department"
+                                  value={newDepartment}
+                                  onChange={(e) => setNewDepartment(e.target.value)}
+                                  placeholder="Ex: Departamento de Biologia"
+                                />
+                              </div>
+                              <Button
+                                onClick={handleUpdateDepartment}
+                                disabled={updateDepartmentMutation.isPending || !newDepartment.trim()}
+                                className="w-full"
+                              >
+                                {updateDepartmentMutation.isPending ? (
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                ) : null}
+                                Atualizar
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                        <Button
+                          variant="default"
+                          size="sm"
+                          onClick={() => handlePromoteToTeam(regularUser.id)}
+                          disabled={promoteToTeamMutation.isPending}
+                        >
+                          {promoteToTeamMutation.isPending ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <UserPlus className="mr-2 h-4 w-4" />
+                          )}
+                          Promover
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

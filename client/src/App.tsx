@@ -13,6 +13,7 @@ import TeamRequestDetail from "./pages/TeamRequestDetail";
 import Reports from "./pages/Reports";
 import EmailConfig from "./pages/EmailConfig";
 import Templates from "./pages/Templates";
+import ManageUsers from "./pages/ManageUsers";
 
 function Router() {
   return (
@@ -30,6 +31,9 @@ function Router() {
       <Route path="/equipe/relatorios" component={Reports} />
       <Route path="/equipe/configuracoes" component={EmailConfig} />
       <Route path="/equipe/templates" component={Templates} />
+      
+      {/* Rotas para admin */}
+      <Route path="/admin/usuarios" component={ManageUsers} />
       
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

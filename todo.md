@@ -70,7 +70,7 @@
 ## Nova Funcionalidade: Sistema de Anexos
 
 ### Anexo de Arquivos nas Solicitações
-- [x] Adicionar tabela de attachments no schema do banco de dados
+- [x] Adicionar tabela de attachments no banco de dados
 - [x] Criar rotas tRPC para upload de arquivos
 - [x] Implementar integração com S3 para armazenamento
 - [x] Criar componente de upload de arquivos no frontend
@@ -101,3 +101,39 @@
 - [ ] Criar templates padrão iniciais (confirmação, aguardando informações, em produção, concluída)
 - [ ] Permitir preview do template antes de enviar
 - [x] Testar sistema completo de templates
+
+## Nova Funcionalidade: Sistema de Três Níveis de Usuário
+
+### Níveis de Acesso (com OAuth)
+- [x] Ajustar roles no schema: admin, team, user (solicitante)
+- [x] Administrador: primeiro usuário (owner) + promovidos manualmente
+- [x] Membro de Equipe (team): cadastrados pelo admin
+- [x] Solicitante (user): qualquer usuário que fizer login via OAuth
+
+### Painel Administrativo
+- [x] Página de gestão de usuários (listar todos os usuários)
+- [x] Promover usuário comum para membro de equipe
+- [x] Rebaixar membro de equipe para usuário comum
+- [x] Visualizar informações de todos os usuários
+- [x] Notificação por e-mail ao promover/rebaixar usuários
+
+### Controles de Acesso por Nível
+- [x] Administrador: acesso total ao sistema
+- [x] Membro de Equipe: acesso a todas funcionalidades exceto gestão de usuários
+- [x] Solicitante: apenas criar e acompanhar próprias solicitações
+- [x] Middleware de verificação de role em rotas sensíveis (adminProcedure, teamProcedure)
+- [x] Solicitantes só veem suas próprias solicitações
+- [x] Equipe e admin veem todas as solicitações
+
+### Interface Atualizada
+- [x] Atualizar Home para mostrar opções conforme nível de acesso
+- [x] Adicionar painel de gestão de usuários para admin
+- [x] Ocultar funcionalidades não permitidas por nível
+- [x] Atualizar navegação conforme permissões
+- [x] Adicionar indicadores visuais de nível de acesso (badges)
+
+### Testes
+- [x] Testar controles de acesso por nível
+- [x] Testar promoção e rebaixamento de usuários
+- [x] Testar isolamento de dados entre solicitantes
+- [x] Testar notificações por e-mail
