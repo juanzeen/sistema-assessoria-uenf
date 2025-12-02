@@ -11,6 +11,7 @@ import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { FileUpload } from "@/components/FileUpload";
 
 export default function NewRequest() {
   const { user } = useAuth();
@@ -19,10 +20,14 @@ export default function NewRequest() {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("medium");
 
+  const [requestId, setRequestId] = useState<number | null>(null);
+  const [showFileUpload, setShowFileUpload] = useState(false);
+
   const createMutation = trpc.requests.create.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast.success("Solicitação criada com sucesso!");
-      setLocation("/minhas-solicitacoes");
+      setRequestId(data.requestId);
+      setShowFileUpload(true);
     },
     onError: (error) => {
       toast.error(error.message || "Erro ao criar solicitação");
@@ -136,37 +141,70 @@ export default function NewRequest() {
                   </p>
                 </div>
 
-                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                  <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
-                    Informações Importantes
-                  </h3>
-                  <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
-                    <li>• Sua solicitação será enviada automaticamente para a equipe especializada</li>
-                    <li>• Você receberá atualizações por e-mail sobre o andamento</li>
-                    <li>• Um responsável será atribuído em breve para atender sua solicitação</li>
-                  </ul>
-                </div>
+                {showFileUpload && requestId && (
+                  <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                    <h3 className="font-semibold text-green-900 dark:text-green-100 mb-3">
+                      Adicionar Anexos (Opcional)
+                    </h3>
+                    <FileUpload requestId={requestId} />
+                    <div className="mt-4 flex gap-3">
+                      <Button
+                        type="button"
+                        onClick={() => setLocation(`/solicitacao/${requestId}`)}
+                        className="flex-1"
+                      >
+                        Ver Solicitação
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setLocation("/minhas-solicitacoes")}
+                        className="flex-1"
+                      >
+                        Minhas Solicitações
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
-                <div className="flex gap-4">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setLocation("/")}
-                    className="flex-1"
-                  >
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={createMutation.isPending}
-                    className="flex-1"
-                  >
-                    {createMutation.isPending && (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    )}
-                    Enviar Solicitação
-                  </Button>
-                </div>
+                {!showFileUpload && (
+                  <>
+                    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                      <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
+                        Informações Importantes
+                      </h3>
+                      <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
+                        <li>• Sua solicitação será enviada automaticamente para a equipe especializada</li>
+                        <li>• Você receberá atualizações por e-mail sobre o andamento</li>
+                        <li>• Um responsável será atribuído em breve para atender sua solicitação</li>
+                        <li>• Após criar, você poderá adicionar anexos (documentos, imagens, etc.)</li>
+                      </ul>
+                    </div>
+                  </>
+                )}
+
+                {!showFileUpload && (
+                  <div className="flex gap-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setLocation("/")}
+                      className="flex-1"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={createMutation.isPending}
+                      className="flex-1"
+                    >
+                      {createMutation.isPending && (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      )}
+                      Enviar Solicitação
+                    </Button>
+                  </div>
+                )}
               </form>
             </CardContent>
           </Card>

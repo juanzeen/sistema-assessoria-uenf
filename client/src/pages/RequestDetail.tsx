@@ -11,6 +11,7 @@ import { Loader2, ArrowLeft, Calendar, User, MessageSquare, Send } from "lucide-
 import { useLocation, useRoute } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
+import { FileUpload, AttachmentList } from "@/components/FileUpload";
 
 export default function RequestDetail() {
   const { user } = useAuth();
@@ -179,6 +180,24 @@ export default function RequestDetail() {
                   <p className="mt-2 whitespace-pre-wrap text-gray-700 dark:text-gray-300">
                     {request.description}
                   </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Anexos */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Anexos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <AttachmentList requestId={request.id} />
+                
+                <div className="mt-6 pt-6 border-t">
+                  <h3 className="text-sm font-semibold mb-3">Adicionar Novo Anexo</h3>
+                  <FileUpload requestId={request.id} onUploadComplete={() => {
+                    // Recarregar anexos
+                    window.location.reload();
+                  }} />
                 </div>
               </CardContent>
             </Card>

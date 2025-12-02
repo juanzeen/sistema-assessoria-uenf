@@ -10,7 +10,9 @@ import {
   activityLog, 
   InsertActivityLog,
   emailConfig,
-  InsertEmailConfig
+  InsertEmailConfig,
+  attachments,
+  InsertAttachment
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -320,4 +322,30 @@ export async function getAverageCompletionTime() {
     ));
   
   return result[0]?.avgTime ? Number(result[0].avgTime) : null;
+}
+
+// ============ Attachments ============
+
+export async function createAttachment(data: InsertAttachment) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(attachments).values(data);
+  return result[0].insertId;
+}
+
+export async function getAttachmentsByRequestId(requestId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(attachments)
+    .where(eq(attachments.requestId, requestId))
+    .orderBy(desc(attachments.createdAt));
+}
+
+export async function deleteAttachment(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(attachments).where(eq(attachments.id, id));
 }

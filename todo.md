@@ -66,3 +66,17 @@
 - [ ] Adicionar filtros por nível de urgência
 - [ ] Atualizar notificações por e-mail para incluir prioridade
 - [ ] Incluir prioridade nos relatórios e estatísticas
+
+## Nova Funcionalidade: Sistema de Anexos
+
+### Anexo de Arquivos nas Solicitações
+- [x] Adicionar tabela de attachments no schema do banco de dados
+- [x] Criar rotas tRPC para upload de arquivos
+- [x] Implementar integração com S3 para armazenamento
+- [x] Criar componente de upload de arquivos no frontend
+- [x] Adicionar upload de arquivos no formulário de nova solicitação
+- [x] Permitir adicionar anexos em solicitações existentes
+- [x] Implementar visualização de anexos (imagens inline, documentos para download)
+- [x] Adicionar suporte para múltiplos arquivos
+- [x] Validar tipos e tamanhos de arquivo
+- [ ] Incluir anexos nas notificações por e-mail

@@ -29,6 +29,13 @@
       "when": 1764679171499,
       "tag": "0003_cold_shriek",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1764679460315,
+      "tag": "0004_daffy_silver_centurion",
+      "breakpoints": true
     }
   ]
 }

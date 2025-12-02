@@ -6,6 +6,8 @@ import { z } from "zod";
 import * as db from "./db";
 import { TRPCError } from "@trpc/server";
 import * as emailService from "./email";
+import { storagePut } from "./storage";
+import { nanoid } from "nanoid";
 
 // Procedure para verificar se o usuário é da equipe
 const teamProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -388,6 +390,100 @@ export const appRouter = router({
       .input(z.object({ userId: z.number() }))
       .query(async ({ input }) => {
         return db.getRequestStatsByUser(input.userId);
+      }),
+
+    // Estatísticas de anexos
+    attachmentStats: teamProcedure.query(async () => {
+      const allRequests = await db.getAllRequests();
+      let totalAttachments = 0;
+      let totalSize = 0;
+      
+      for (const request of allRequests) {
+        const attachments = await db.getAttachmentsByRequestId(request.id);
+        totalAttachments += attachments.length;
+        totalSize += attachments.reduce((sum, att) => sum + att.fileSize, 0);
+      }
+      
+      return {
+        totalAttachments,
+        totalSize,
+        avgSizePerRequest: allRequests.length > 0 ? totalSize / allRequests.length : 0,
+      };
+    }),
+  }),
+
+  attachments: router({
+    // Upload de arquivo
+    upload: protectedProcedure
+      .input(z.object({
+        requestId: z.number(),
+        fileName: z.string(),
+        fileData: z.string(), // Base64
+        mimeType: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+        
+        // Decodificar base64
+        const buffer = Buffer.from(input.fileData, 'base64');
+        const fileSize = buffer.length;
+        
+        // Validar tamanho (max 10MB)
+        if (fileSize > 10 * 1024 * 1024) {
+          throw new TRPCError({ 
+            code: 'BAD_REQUEST', 
+            message: 'Arquivo muito grande. Tamanho máximo: 10MB' 
+          });
+        }
+        
+        // Gerar chave única para o arquivo
+        const ext = input.fileName.split('.').pop() || '';
+        const fileKey = `requests/${input.requestId}/${nanoid()}.${ext}`;
+        
+        // Upload para S3
+        const { url } = await storagePut(fileKey, buffer, input.mimeType);
+        
+        // Salvar no banco
+        const attachmentId = await db.createAttachment({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          fileName: input.fileName,
+          fileKey,
+          fileUrl: url,
+          fileSize,
+          mimeType: input.mimeType,
+          createdAt: now,
+        });
+        
+        // Registrar no log
+        await db.createActivityLog({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          actionType: "comment_added",
+          comment: `Anexou o arquivo: ${input.fileName}`,
+          createdAt: now,
+        });
+        
+        return { 
+          attachmentId: Number(attachmentId),
+          url 
+        };
+      }),
+
+    // Listar anexos de uma solicitação
+    list: protectedProcedure
+      .input(z.object({ requestId: z.number() }))
+      .query(async ({ input }) => {
+        return db.getAttachmentsByRequestId(input.requestId);
+      }),
+
+    // Deletar anexo
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        // TODO: Verificar permissão (apenas quem fez upload ou equipe)
+        await db.deleteAttachment(input.id);
+        return { success: true };
       }),
   }),
 

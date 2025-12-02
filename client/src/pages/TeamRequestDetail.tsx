@@ -12,6 +12,7 @@ import { Loader2, ArrowLeft, Calendar, User, MessageSquare, Send, UserPlus, Edit
 import { useLocation, useRoute } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AttachmentList } from "@/components/FileUpload";
 
 export default function TeamRequestDetail() {
   const { user } = useAuth();
@@ -333,6 +334,16 @@ export default function TeamRequestDetail() {
                     {request.description}
                   </p>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Anexos */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Anexos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <AttachmentList requestId={request.id} />
               </CardContent>
             </Card>
 

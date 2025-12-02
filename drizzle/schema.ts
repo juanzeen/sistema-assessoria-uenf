@@ -128,3 +128,21 @@ export const emailConfig = mysqlTable("emailConfig", {
 
 export type EmailConfig = typeof emailConfig.$inferSelect;
 export type InsertEmailConfig = typeof emailConfig.$inferInsert;
+
+/**
+ * Anexos de arquivos nas solicitações
+ */
+export const attachments = mysqlTable("attachments", {
+  id: int("id").autoincrement().primaryKey(),
+  requestId: int("requestId").notNull(), // ID da solicitação
+  userId: int("userId").notNull(), // Quem fez o upload
+  fileName: varchar("fileName", { length: 255 }).notNull(), // Nome original do arquivo
+  fileKey: varchar("fileKey", { length: 500 }).notNull(), // Chave no S3
+  fileUrl: varchar("fileUrl", { length: 1000 }).notNull(), // URL pública do arquivo
+  fileSize: int("fileSize").notNull(), // Tamanho em bytes
+  mimeType: varchar("mimeType", { length: 100 }).notNull(), // Tipo MIME
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+});
+
+export type Attachment = typeof attachments.$inferSelect;
+export type InsertAttachment = typeof attachments.$inferInsert;
