@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { trpc } from "@/lib/trpc";
 import { SERVICE_TYPES, STATUS_LABELS, STATUS_COLORS } from "@shared/serviceTypes";
+import { PRIORITY_LABELS, PRIORITY_COLORS, PRIORITY_ORDER } from "@shared/priorities";
 import { Loader2, FileText, Calendar, User, CheckCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
@@ -51,9 +52,12 @@ export default function TeamRequests() {
     );
   }
 
-  const pendingRequests = allRequests?.filter(r => r.status === 'pending') || [];
-  const activeRequests = allRequests?.filter(r => ['assigned', 'in_progress'].includes(r.status)) || [];
-  const completedRequests = allRequests?.filter(r => r.status === 'completed') || [];
+  const pendingRequests = (allRequests?.filter(r => r.status === 'pending') || [])
+    .sort((a, b) => PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority]);
+  const activeRequests = (allRequests?.filter(r => ['assigned', 'in_progress'].includes(r.status)) || [])
+    .sort((a, b) => PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority]);
+  const completedRequests = (allRequests?.filter(r => r.status === 'completed') || [])
+    .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
@@ -101,12 +105,15 @@ export default function TeamRequests() {
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div className="space-y-1 flex-1">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <CardTitle className="text-lg">
                                 Solicitação #{request.id}
                               </CardTitle>
                               <Badge className={STATUS_COLORS[request.status]}>
                                 {STATUS_LABELS[request.status]}
+                              </Badge>
+                              <Badge className={PRIORITY_COLORS[request.priority]}>
+                                {PRIORITY_LABELS[request.priority]}
                               </Badge>
                             </div>
                             <CardDescription className="flex items-center gap-2">
@@ -179,12 +186,15 @@ export default function TeamRequests() {
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div className="space-y-1">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <CardTitle className="text-lg">
                                 Solicitação #{request.id}
                               </CardTitle>
                               <Badge className={STATUS_COLORS[request.status]}>
                                 {STATUS_LABELS[request.status]}
+                              </Badge>
+                              <Badge className={PRIORITY_COLORS[request.priority]}>
+                                {PRIORITY_LABELS[request.priority]}
                               </Badge>
                             </div>
                             <CardDescription className="flex items-center gap-2">
@@ -247,12 +257,15 @@ export default function TeamRequests() {
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div className="space-y-1">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <CardTitle className="text-lg">
                                 Solicitação #{request.id}
                               </CardTitle>
                               <Badge className={STATUS_COLORS[request.status]}>
                                 {STATUS_LABELS[request.status]}
+                              </Badge>
+                              <Badge className={PRIORITY_COLORS[request.priority]}>
+                                {PRIORITY_LABELS[request.priority]}
                               </Badge>
                               {request.myAssignment?.isPrimary === 1 && (
                                 <Badge variant="outline">Responsável Principal</Badge>
@@ -314,12 +327,15 @@ export default function TeamRequests() {
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div className="space-y-1">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <CardTitle className="text-lg">
                                 Solicitação #{request.id}
                               </CardTitle>
                               <Badge className={STATUS_COLORS[request.status]}>
                                 {STATUS_LABELS[request.status]}
+                              </Badge>
+                              <Badge className={PRIORITY_COLORS[request.priority]}>
+                                {PRIORITY_LABELS[request.priority]}
                               </Badge>
                             </div>
                             <CardDescription className="flex items-center gap-2">

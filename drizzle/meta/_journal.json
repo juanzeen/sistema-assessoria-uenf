@@ -15,6 +15,20 @@
       "when": 1764615221331,
       "tag": "0001_thick_crusher_hogan",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1764678749748,
+      "tag": "0002_third_gambit",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1764679171499,
+      "tag": "0003_cold_shriek",
+      "breakpoints": true
     }
   ]
 }

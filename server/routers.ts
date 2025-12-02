@@ -48,6 +48,7 @@ export const appRouter = router({
           "divulgacao_eventos"
         ]),
         description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres"),
+        priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
@@ -57,6 +58,7 @@ export const appRouter = router({
           requesterId: ctx.user.id,
           serviceType: input.serviceType,
           description: input.description,
+          priority: input.priority,
           status: "pending",
           createdAt: now,
           updatedAt: now,

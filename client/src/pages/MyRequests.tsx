@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
 import { SERVICE_TYPES, STATUS_LABELS, STATUS_COLORS } from "@shared/serviceTypes";
+import { PRIORITY_LABELS, PRIORITY_COLORS, PRIORITY_ORDER } from "@shared/priorities";
 import { Loader2, Plus, FileText, Calendar, User } from "lucide-react";
 import { useLocation } from "wouter";
 
@@ -56,7 +57,9 @@ export default function MyRequests() {
             </div>
           ) : requests && requests.length > 0 ? (
             <div className="grid gap-6">
-              {requests.map((request) => (
+              {requests
+                .sort((a, b) => PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority])
+                .map((request) => (
                 <Card 
                   key={request.id} 
                   className="hover:shadow-lg transition-shadow cursor-pointer"
@@ -71,6 +74,9 @@ export default function MyRequests() {
                           </CardTitle>
                           <Badge className={STATUS_COLORS[request.status]}>
                             {STATUS_LABELS[request.status]}
+                          </Badge>
+                          <Badge className={PRIORITY_COLORS[request.priority]}>
+                            {PRIORITY_LABELS[request.priority]}
                           </Badge>
                         </div>
                         <CardDescription className="flex items-center gap-2">

@@ -47,6 +47,16 @@ export const requestStatus = mysqlEnum("requestStatus", [
 ]);
 
 /**
+ * Níveis de prioridade das solicitações
+ */
+export const priorityLevel = mysqlEnum("priorityLevel", [
+  "low",      // Baixa
+  "medium",   // Média
+  "high",     // Alta
+  "urgent"    // Urgente
+]);
+
+/**
  * Solicitações de serviços
  */
 export const requests = mysqlTable("requests", {
@@ -54,6 +64,7 @@ export const requests = mysqlTable("requests", {
   requesterId: int("requesterId").notNull(), // ID do solicitante
   serviceType: serviceTypes.notNull(),
   description: text("description").notNull(), // Observações do solicitante
+  priority: priorityLevel.default("medium").notNull(), // Nível de urgência
   status: requestStatus.default("pending").notNull(),
   createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
   updatedAt: bigint("updatedAt", { mode: "number" }).notNull(), // Unix timestamp em ms
@@ -94,8 +105,8 @@ export const activityLog = mysqlTable("activityLog", {
     "completed"          // Concluída
   ]).notNull(),
   comment: text("comment"), // Comentário opcional
-  previousStatus: requestStatus, // Status anterior (para mudanças de status)
-  newStatus: requestStatus, // Novo status (para mudanças de status)
+  previousStatus: mysqlEnum("previousStatus", ["pending", "assigned", "in_progress", "completed", "cancelled"]), // Status anterior
+  newStatus: mysqlEnum("newStatus", ["pending", "assigned", "in_progress", "completed", "cancelled"]), // Novo status
   createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
 });
 

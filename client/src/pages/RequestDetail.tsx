@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
 import { SERVICE_TYPES, STATUS_LABELS, STATUS_COLORS } from "@shared/serviceTypes";
+import { PRIORITY_LABELS, PRIORITY_COLORS } from "@shared/priorities";
 import { Loader2, ArrowLeft, Calendar, User, MessageSquare, Send } from "lucide-react";
 import { useLocation, useRoute } from "wouter";
 import { useState } from "react";
@@ -114,13 +115,16 @@ export default function RequestDetail() {
             <Card>
               <CardHeader>
                 <div className="flex items-start justify-between">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-3">
+                  <div className="space-y-1 flex-1">
+                    <div className="flex items-center gap-3 flex-wrap">
                       <CardTitle className="text-2xl">
                         Solicitação #{request.id}
                       </CardTitle>
                       <Badge className={STATUS_COLORS[request.status]}>
                         {STATUS_LABELS[request.status]}
+                      </Badge>
+                      <Badge className={PRIORITY_COLORS[request.priority]}>
+                        {PRIORITY_LABELS[request.priority]}
                       </Badge>
                     </div>
                     <CardDescription className="text-base">

@@ -55,3 +55,14 @@
 - [x] Testes de atribuição e gestão
 - [x] Testes de notificações
 - [x] Testes de relatórios
+
+## Nova Funcionalidade: Sistema de Priorização
+
+### Priorização de Solicitações
+- [x] Adicionar campo de prioridade no schema do banco de dados
+- [x] Atualizar formulário de criação com seleção de prioridade
+- [x] Adicionar indicadores visuais de prioridade nas listagens
+- [x] Implementar ordenação por prioridade nos painéis
+- [ ] Adicionar filtros por nível de urgência
+- [ ] Atualizar notificações por e-mail para incluir prioridade
+- [ ] Incluir prioridade nos relatórios e estatísticas
