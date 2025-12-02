@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
 import { SERVICE_TYPES, STATUS_LABELS, STATUS_COLORS } from "@shared/serviceTypes";
+import { PRIORITY_LABELS, PRIORITY_COLORS, PRIORITY_LEVELS } from "@shared/priorities";
 import { Loader2, ArrowLeft, Calendar, User, MessageSquare, Send, UserPlus, Edit } from "lucide-react";
 import { useLocation, useRoute } from "wouter";
 import { useState } from "react";
@@ -22,6 +23,8 @@ export default function TeamRequestDetail() {
   const [statusComment, setStatusComment] = useState("");
   const [newStatus, setNewStatus] = useState("");
   const [selectedCoResponsible, setSelectedCoResponsible] = useState("");
+  const [newPriority, setNewPriority] = useState("");
+  const [isPriorityDialogOpen, setIsPriorityDialogOpen] = useState(false);
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
   const [isCoResponsibleDialogOpen, setIsCoResponsibleDialogOpen] = useState(false);
 
@@ -55,6 +58,18 @@ export default function TeamRequestDetail() {
     },
     onError: (error) => {
       toast.error(error.message || "Erro ao atualizar status");
+    },
+  });
+
+  const updatePriorityMutation = trpc.requests.updatePriority.useMutation({
+    onSuccess: () => {
+      toast.success("Prioridade atualizada com sucesso!");
+      setIsPriorityDialogOpen(false);
+      setNewPriority("");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao atualizar prioridade");
     },
   });
 
@@ -92,6 +107,17 @@ export default function TeamRequestDetail() {
       requestId,
       status: newStatus as any,
       comment: statusComment.trim() || undefined,
+    });
+  };
+
+  const handleUpdatePriority = () => {
+    if (!newPriority) {
+      toast.error("Por favor, selecione uma prioridade");
+      return;
+    }
+    updatePriorityMutation.mutate({
+      requestId,
+      priority: newPriority as any,
     });
   };
 
@@ -171,19 +197,66 @@ export default function TeamRequestDetail() {
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="space-y-1 flex-1">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 flex-wrap">
                       <CardTitle className="text-2xl">
                         Solicitação #{request.id}
                       </CardTitle>
                       <Badge className={STATUS_COLORS[request.status]}>
                         {STATUS_LABELS[request.status]}
                       </Badge>
+                      <Badge className={PRIORITY_COLORS[request.priority]}>
+                        {PRIORITY_LABELS[request.priority]}
+                      </Badge>
                     </div>
                     <CardDescription className="text-base">
                       {getServiceLabel(request.serviceType)}
                     </CardDescription>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 flex-wrap">
+                    <Dialog open={isPriorityDialogOpen} onOpenChange={setIsPriorityDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <Edit className="mr-2 h-4 w-4" />
+                          Alterar Prioridade
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Alterar Prioridade da Solicitação</DialogTitle>
+                          <DialogDescription>
+                            Defina o nível de urgência para priorizar o atendimento
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <Label>Nova Prioridade</Label>
+                            <Select value={newPriority} onValueChange={setNewPriority}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecione a prioridade" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {PRIORITY_LEVELS.map((level) => (
+                                  <SelectItem key={level.value} value={level.value}>
+                                    {level.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <Button 
+                            onClick={handleUpdatePriority}
+                            disabled={updatePriorityMutation.isPending || !newPriority}
+                            className="w-full"
+                          >
+                            {updatePriorityMutation.isPending ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : null}
+                            Atualizar Prioridade
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+
                     <Dialog open={isStatusDialogOpen} onOpenChange={setIsStatusDialogOpen}>
                       <DialogTrigger asChild>
                         <Button variant="outline" size="sm">

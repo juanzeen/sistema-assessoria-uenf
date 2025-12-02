@@ -80,3 +80,12 @@
 - [x] Adicionar suporte para múltiplos arquivos
 - [x] Validar tipos e tamanhos de arquivo
 - [ ] Incluir anexos nas notificações por e-mail
+
+## Ajuste: Priorização Exclusiva da Equipe
+
+### Controle de Prioridade pela Equipe
+- [x] Remover campo de prioridade do formulário de criação de solicitação
+- [x] Definir prioridade padrão "medium" para novas solicitações
+- [x] Adicionar controle de prioridade no painel da equipe (TeamRequestDetail)
+- [x] Permitir que equipe altere prioridade a qualquer momento
+- [x] Atualizar testes para refletir nova lógica de priorização

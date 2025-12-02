@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import { SERVICE_TYPES } from "@shared/serviceTypes";
-import { PRIORITY_LEVELS } from "@shared/priorities";
+
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -18,7 +18,7 @@ export default function NewRequest() {
   const [, setLocation] = useLocation();
   const [serviceType, setServiceType] = useState<string>("");
   const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState("medium");
+
 
   const [requestId, setRequestId] = useState<number | null>(null);
   const [showFileUpload, setShowFileUpload] = useState(false);
@@ -49,8 +49,7 @@ export default function NewRequest() {
 
     createMutation.mutate({
       serviceType: serviceType as any,
-      description,
-      priority: priority as any,
+      description: description.trim(),
     });
   };
 
@@ -105,25 +104,6 @@ export default function NewRequest() {
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="priority">Nível de Urgência *</Label>
-                  <Select value={priority} onValueChange={setPriority}>
-                    <SelectTrigger id="priority">
-                      <SelectValue placeholder="Selecione a urgência" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PRIORITY_LEVELS.map((level) => (
-                        <SelectItem key={level.value} value={level.value}>
-                          {level.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Indique o nível de urgência para que a equipe possa priorizar o atendimento
-                  </p>
                 </div>
 
                 <div className="space-y-2">

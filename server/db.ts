@@ -176,6 +176,18 @@ export async function updateRequestAssignedAt(id: number, assignedAt: number) {
   }).where(eq(requests.id, id));
 }
 
+export async function updateRequest(id: number, data: Partial<{status: string, priority: string, completedAt: number}>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const updateData: any = {
+    ...data,
+    updatedAt: Date.now()
+  };
+  
+  await db.update(requests).set(updateData).where(eq(requests.id, id));
+}
+
 // ============ Assignments ============
 
 export async function createAssignment(data: InsertAssignment) {

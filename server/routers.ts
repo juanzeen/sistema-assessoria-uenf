@@ -8,6 +8,7 @@ import { TRPCError } from "@trpc/server";
 import * as emailService from "./email";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
+import { PRIORITY_LABELS } from "@shared/priorities";
 
 // Procedure para verificar se o usuário é da equipe
 const teamProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -49,8 +50,7 @@ export const appRouter = router({
           "divulgacao_servicos",
           "divulgacao_eventos"
         ]),
-        description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres"),
-        priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
+        description: z.string().min(10),
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
@@ -60,8 +60,8 @@ export const appRouter = router({
           requesterId: ctx.user.id,
           serviceType: input.serviceType,
           description: input.description,
-          priority: input.priority,
           status: "pending",
+          priority: "medium", // Prioridade padrão, apenas equipe pode alterar
           createdAt: now,
           updatedAt: now,
         });
@@ -287,7 +287,39 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    // Atualizar status (equipe)
+    // Atualizar prioridade (apenas equipe)
+    updatePriority: teamProcedure
+      .input(z.object({
+        requestId: z.number(),
+        priority: z.enum(["low", "medium", "high", "urgent"]),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+        
+        // Buscar solicitação atual
+        const request = await db.getRequestById(input.requestId);
+        if (!request) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
+        }
+        
+        const previousPriority = request.priority;
+        
+        // Atualizar prioridade no banco
+        await db.updateRequest(input.requestId, { priority: input.priority });
+        
+        // Registrar no log
+        await db.createActivityLog({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          actionType: "status_changed",
+          comment: `Alterou a prioridade de "${PRIORITY_LABELS[previousPriority]}" para "${PRIORITY_LABELS[input.priority]}"`,
+          createdAt: now,
+        });
+        
+        return { success: true };
+      }),
+
+    // Atualizar status
     updateStatus: teamProcedure
       .input(z.object({
         requestId: z.number(),
