@@ -34,6 +34,12 @@ export default function Register() {
     e.preventDefault();
     setError("");
 
+    // Validar domínio do e-mail
+    if (!formData.email.toLowerCase().endsWith('@uenf.br')) {
+      setError("Apenas e-mails institucionais @uenf.br são permitidos");
+      return;
+    }
+
     // Validar senhas
     if (formData.password !== formData.confirmPassword) {
       setError("As senhas não coincidem");
@@ -108,7 +114,7 @@ export default function Register() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">E-mail *</Label>
+              <Label htmlFor="email">E-mail Institucional *</Label>
               <Input
                 id="email"
                 type="email"
@@ -117,6 +123,9 @@ export default function Register() {
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="seu.email@uenf.br"
               />
+              <p className="text-sm text-muted-foreground">
+                Apenas e-mails @uenf.br são aceitos
+              </p>
             </div>
 
             <div className="space-y-2">

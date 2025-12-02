@@ -46,3 +46,12 @@
 
 ### Correções Pendentes
 - [ ] Corrigir erro OAuth: campo 'name' obrigatório no upsertUser
+
+
+## Nova Funcionalidade: Restrição de Domínio de E-mail
+
+### Validação de E-mail Institucional
+- [x] Implementar validação de domínio @uenf.br no backend
+- [x] Atualizar validação no frontend (página de cadastro)
+- [x] Adicionar mensagem de erro clara para domínios não permitidos
+- [x] Testar cadastro com e-mails válidos e inválidos
