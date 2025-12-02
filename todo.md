@@ -130,3 +130,44 @@
 - [x] Remover Select.Item com value="" (não permitido pelo Radix UI)
 - [x] Ajustar lógica de filtros para usar "all" ao invés de string vazia
 - [x] Testar todos os selects do componente RequestFilters
+
+
+## Nova Funcionalidade: Sistema de Comentários e Histórico
+
+### Estrutura de Banco de Dados
+- [x] Criar tabela `comments` (id, requestId, userId, content, createdAt)
+- [x] Tabela `activityLog` já existia no schema
+- [x] Adicionar índices para otimizar consultas por requestId
+- [x] Executar migração do banco de dados
+
+### Rotas tRPC (Backend)
+- [x] Criar rota para adicionar comentário
+- [x] Criar rota para listar comentários de uma solicitação
+- [x] Criar rota para listar histórico de atividades de uma solicitação
+- [x] Criar função para registrar atividades automaticamente (mudanças de status, atribuições)
+- [x] Implementar permissões (solicitante vê apenas seus comentários e respostas da equipe)
+
+### Interface (Frontend)
+- [x] Criar componente RequestTimeline.tsx para exibir comentários e histórico
+- [x] Formulário de comentários integrado no RequestTimeline
+- [x] Implementar diferenciação visual entre comentários e eventos de sistema
+- [x] Adicionar avatares e timestamps nos comentários
+- [x] Integrar timeline na página de detalhes da solicitação (RequestDetail.tsx)
+- [x] Integrar timeline na página de detalhes da equipe (TeamRequestDetail.tsx)
+
+### Notificações por E-mail
+- [x] Enviar e-mail ao solicitante quando equipe comenta
+- [x] Enviar e-mail à equipe quando solicitante comenta
+- [x] Incluir link direto para a solicitação no e-mail
+
+### Registro Automático de Atividades
+- [x] Registrar mudanças de status (já implementado)
+- [x] Registrar atribuições de responsável (já implementado)
+- [x] Registrar mudanças de prioridade (já implementado)
+- [x] Registrar conclusão de solicitação (já implementado)
+
+### Testes
+- [x] Testar criação de comentários
+- [x] Testar listagem de comentários com permissões
+- [x] Testar registro automático de atividades
+- [x] Testar envio de notificações por e-mail (integrado nas rotas tRPC)

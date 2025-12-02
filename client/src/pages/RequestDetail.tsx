@@ -7,47 +7,25 @@ import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
 import { SERVICE_TYPES, STATUS_LABELS, STATUS_COLORS } from "@shared/serviceTypes";
 import { PRIORITY_LABELS, PRIORITY_COLORS } from "@shared/priorities";
-import { Loader2, ArrowLeft, Calendar, User, MessageSquare, Send } from "lucide-react";
+import { Loader2, ArrowLeft, Calendar, User } from "lucide-react";
 import { useLocation, useRoute } from "wouter";
-import { useState } from "react";
-import { toast } from "sonner";
 import { FileUpload, AttachmentList } from "@/components/FileUpload";
+import { RequestTimeline } from "@/components/RequestTimeline";
 
 export default function RequestDetail() {
   const { user } = useAuth();
   const [, params] = useRoute("/solicitacao/:id");
   const [, setLocation] = useLocation();
-  const [comment, setComment] = useState("");
 
   const requestId = params?.id ? parseInt(params.id) : 0;
   
-  const { data: request, isLoading, refetch } = trpc.requests.getById.useQuery(
+  const { data: request, isLoading } = trpc.requests.getById.useQuery(
     { id: requestId },
     { enabled: requestId > 0 }
   );
 
-  const addCommentMutation = trpc.requests.addComment.useMutation({
-    onSuccess: () => {
-      toast.success("Comentário adicionado com sucesso!");
-      setComment("");
-      refetch();
-    },
-    onError: (error) => {
-      toast.error(error.message || "Erro ao adicionar comentário");
-    },
-  });
-
   const getServiceLabel = (value: string) => {
     return SERVICE_TYPES.find(t => t.value === value)?.label || value;
-  };
-
-  const handleAddComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (comment.trim().length === 0) {
-      toast.error("Por favor, digite um comentário");
-      return;
-    }
-    addCommentMutation.mutate({ requestId, comment: comment.trim() });
   };
 
   if (!user) {
@@ -202,82 +180,8 @@ export default function RequestDetail() {
               </CardContent>
             </Card>
 
-            {/* Histórico de Atividades */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="h-5 w-5" />
-                  Histórico de Atividades
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {request.activityLog && request.activityLog.length > 0 ? (
-                  <div className="space-y-4">
-                    {request.activityLog.map((log) => (
-                      <div key={log.id} className="border-l-2 border-gray-200 dark:border-gray-700 pl-4 pb-4">
-                        <div className="flex items-start justify-between mb-1">
-                          <p className="font-medium text-sm">
-                            {log.user?.name || log.user?.email}
-                          </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {new Date(log.createdAt).toLocaleString('pt-BR')}
-                          </p>
-                        </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {log.actionType === 'created' && 'Criou a solicitação'}
-                          {log.actionType === 'assigned' && 'Aceitou como responsável principal'}
-                          {log.actionType === 'co_assigned' && 'Foi adicionado como co-responsável'}
-                          {log.actionType === 'status_changed' && `Alterou o status para "${STATUS_LABELS[log.newStatus || '']}"`}
-                          {log.actionType === 'completed' && 'Concluiu a solicitação'}
-                          {log.actionType === 'comment_added' && 'Adicionou um comentário'}
-                        </p>
-                        {log.comment && (
-                          <p className="mt-2 text-sm bg-gray-50 dark:bg-gray-800 p-3 rounded">
-                            {log.comment}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-                    Nenhuma atividade registrada ainda.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Adicionar Comentário */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Adicionar Comentário</CardTitle>
-                <CardDescription>
-                  Todos os envolvidos receberão uma notificação por e-mail
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleAddComment} className="space-y-4">
-                  <Textarea
-                    placeholder="Digite seu comentário..."
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    rows={4}
-                    className="resize-none"
-                  />
-                  <Button 
-                    type="submit" 
-                    disabled={addCommentMutation.isPending || comment.trim().length === 0}
-                  >
-                    {addCommentMutation.isPending ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Send className="mr-2 h-4 w-4" />
-                    )}
-                    Enviar Comentário
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
+            {/* Timeline de Comentários e Histórico */}
+            <RequestTimeline requestId={request.id} />
           </div>
         </div>
       </div>

@@ -975,6 +975,106 @@ export const appRouter = router({
     }),
   }),
 
+  comments: router({
+    // Adicionar comentário em uma solicitação
+    add: protectedProcedure
+      .input(z.object({
+        requestId: z.number(),
+        content: z.string().min(1).max(2000),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Verificar se a solicitação existe
+        const request = await db.getRequestById(input.requestId);
+        if (!request) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
+        }
+        
+        // Solicitantes (user) só podem comentar em suas próprias solicitações
+        if (ctx.user.role === 'user' && request.requesterId !== ctx.user.id) {
+          throw new TRPCError({ 
+            code: 'FORBIDDEN', 
+            message: 'Você não tem permissão para comentar nesta solicitação' 
+          });
+        }
+
+        const now = Date.now();
+        
+        // Criar comentário
+        await db.createComment({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          content: input.content,
+          createdAt: now,
+        });
+
+        // Enviar notificação por e-mail
+        // Se quem comentou é da equipe, notificar o solicitante
+        // Se quem comentou é o solicitante, notificar a equipe
+        if (ctx.user.role === 'team' || ctx.user.role === 'admin') {
+          // Equipe comentou, notificar solicitante
+          const requester = await db.getUserById(request.requesterId);
+          if (requester && requester.email) {
+            await sendEmail({
+              to: requester.email,
+              subject: `Novo comentário na solicitação #${request.id}`,
+              html: `
+                <h2>Novo Comentário</h2>
+                <p>A equipe da Assessoria de Comunicação adicionou um comentário na sua solicitação #${request.id}:</p>
+                <blockquote style="border-left: 4px solid #2563eb; padding-left: 16px; margin: 16px 0;">
+                  ${input.content}
+                </blockquote>
+                <p><a href="${process.env.VITE_OAUTH_PORTAL_URL}/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
+              `,
+            });
+          }
+        } else {
+          // Solicitante comentou, notificar equipe atribuída
+          const assignments = await db.getAssignmentsByRequestId(request.id);
+          for (const assignment of assignments) {
+            const teamMember = await db.getUserById(assignment.userId);
+            if (teamMember && teamMember.email) {
+              await sendEmail({
+                to: teamMember.email,
+                subject: `Novo comentário na solicitação #${request.id}`,
+                html: `
+                  <h2>Novo Comentário</h2>
+                  <p>O solicitante adicionou um comentário na solicitação #${request.id}:</p>
+                  <blockquote style="border-left: 4px solid #2563eb; padding-left: 16px; margin: 16px 0;">
+                    ${input.content}
+                  </blockquote>
+                  <p><a href="${process.env.VITE_OAUTH_PORTAL_URL}/equipe/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
+                `,
+              });
+            }
+          }
+        }
+
+        return { success: true };
+      }),
+
+    // Listar timeline de uma solicitação (comentários + histórico)
+    getTimeline: protectedProcedure
+      .input(z.object({ requestId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        // Verificar se a solicitação existe
+        const request = await db.getRequestById(input.requestId);
+        if (!request) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
+        }
+        
+        // Solicitantes (user) só podem ver timeline de suas próprias solicitações
+        if (ctx.user.role === 'user' && request.requesterId !== ctx.user.id) {
+          throw new TRPCError({ 
+            code: 'FORBIDDEN', 
+            message: 'Você não tem permissão para visualizar esta solicitação' 
+          });
+        }
+
+        const timeline = await db.getRequestTimeline(input.requestId);
+        return timeline;
+      }),
+  }),
+
   templates: router({
     // Criar template (apenas equipe)
     create: teamProcedure

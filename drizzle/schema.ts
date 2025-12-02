@@ -121,6 +121,21 @@ export type ActivityLog = typeof activityLog.$inferSelect;
 export type InsertActivityLog = typeof activityLog.$inferInsert;
 
 /**
+ * Comentários nas solicitações
+ * Separado do activityLog para facilitar consultas e permissões
+ */
+export const comments = mysqlTable("comments", {
+  id: int("id").autoincrement().primaryKey(),
+  requestId: int("requestId").notNull(),
+  userId: int("userId").notNull(), // Quem escreveu o comentário
+  content: text("content").notNull(), // Conteúdo do comentário
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+});
+
+export type Comment = typeof comments.$inferSelect;
+export type InsertComment = typeof comments.$inferInsert;
+
+/**
  * Configurações de e-mail para membros da equipe
  * Mapeia especialidades para e-mails dos responsáveis
  */

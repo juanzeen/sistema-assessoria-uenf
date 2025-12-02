@@ -14,7 +14,9 @@ import {
   attachments,
   InsertAttachment,
   emailTemplates,
-  InsertEmailTemplate
+  InsertEmailTemplate,
+  comments,
+  InsertComment
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -592,4 +594,99 @@ export async function getUserByResetToken(token: string) {
     .limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+/**
+ * Cria um novo comentário em uma solicitação
+ */
+export async function createComment(data: InsertComment) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(comments).values(data);
+}
+
+/**
+ * Busca todos os comentários de uma solicitação
+ */
+export async function getCommentsByRequestId(requestId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: comments.id,
+      requestId: comments.requestId,
+      userId: comments.userId,
+      content: comments.content,
+      createdAt: comments.createdAt,
+      user: {
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+      },
+    })
+    .from(comments)
+    .leftJoin(users, eq(comments.userId, users.id))
+    .where(eq(comments.requestId, requestId))
+    .orderBy(desc(comments.createdAt));
+
+  return result;
+}
+
+/**
+ * Busca timeline completa de uma solicitação (comentários + atividades)
+ */
+export async function getRequestTimeline(requestId: number) {
+  const db = await getDb();
+  if (!db) return { comments: [], activities: [] };
+
+  // Buscar comentários
+  const commentsResult = await db
+    .select({
+      id: comments.id,
+      requestId: comments.requestId,
+      userId: comments.userId,
+      content: comments.content,
+      createdAt: comments.createdAt,
+      user: {
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+      },
+    })
+    .from(comments)
+    .leftJoin(users, eq(comments.userId, users.id))
+    .where(eq(comments.requestId, requestId))
+    .orderBy(desc(comments.createdAt));
+
+  // Buscar atividades
+  const activitiesResult = await db
+    .select({
+      id: activityLog.id,
+      requestId: activityLog.requestId,
+      userId: activityLog.userId,
+      actionType: activityLog.actionType,
+      comment: activityLog.comment,
+      previousStatus: activityLog.previousStatus,
+      newStatus: activityLog.newStatus,
+      createdAt: activityLog.createdAt,
+      user: {
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+      },
+    })
+    .from(activityLog)
+    .leftJoin(users, eq(activityLog.userId, users.id))
+    .where(eq(activityLog.requestId, requestId))
+    .orderBy(desc(activityLog.createdAt));
+
+  return {
+    comments: commentsResult,
+    activities: activitiesResult,
+  };
 }
