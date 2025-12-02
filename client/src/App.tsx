@@ -5,6 +5,8 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import NewRequest from "./pages/NewRequest";
 import MyRequests from "./pages/MyRequests";
 import RequestDetail from "./pages/RequestDetail";
@@ -14,10 +16,15 @@ import Reports from "./pages/Reports";
 import EmailConfig from "./pages/EmailConfig";
 import Templates from "./pages/Templates";
 import ManageUsers from "./pages/ManageUsers";
+import PendingRegistrations from "./pages/PendingRegistrations";
 
 function Router() {
   return (
     <Switch>
+      {/* Rotas públicas de autenticação */}
+      <Route path="/login" component={Login} />
+      <Route path="/cadastro" component={Register} />
+      
       <Route path="/" component={Home} />
       
       {/* Rotas para usuários */}
@@ -34,6 +41,7 @@ function Router() {
       
       {/* Rotas para admin */}
       <Route path="/admin/usuarios" component={ManageUsers} />
+      <Route path="/admin/cadastros-pendentes" component={PendingRegistrations} />
       
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

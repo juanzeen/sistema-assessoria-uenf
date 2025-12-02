@@ -4,12 +4,15 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
+import { users } from "../drizzle/schema";
+import { eq } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import * as emailService from "./email";
 import { sendEmail } from "./_core/email";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
 import { PRIORITY_LABELS } from "@shared/priorities";
+import * as authService from "./auth";
 
 // Procedure para verificar se o usuário é da equipe
 const teamProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -44,6 +47,130 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+    
+    // Cadastro de solicitante
+    register: publicProcedure
+      .input(z.object({
+        name: z.string().min(3, "Nome deve ter no mínimo 3 caracteres"),
+        email: z.string().email("E-mail inválido"),
+        password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres"),
+        department: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        // Validar força da senha
+        const passwordValidation = authService.validatePasswordStrength(input.password);
+        if (!passwordValidation.valid) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: passwordValidation.message,
+          });
+        }
+
+        // Verificar se e-mail já existe
+        const existingUser = await db.getUserByEmail(input.email);
+        if (existingUser) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Este e-mail já está cadastrado",
+          });
+        }
+
+        // Criar hash da senha
+        const passwordHash = await authService.hashPassword(input.password);
+
+        // Criar solicitante
+        await db.createRequestor({
+          name: input.name,
+          email: input.email,
+          passwordHash,
+          department: input.department,
+        });
+
+        // Enviar e-mail ao admin notificando novo cadastro
+        const adminEmail = process.env.SMTP_FROM_EMAIL || "assessoria@uenf.br";
+        await sendEmail({
+          to: adminEmail,
+          subject: "Novo cadastro pendente de aprovação",
+          html: `
+            <h2>Novo Cadastro Solicitado</h2>
+            <p><strong>Nome:</strong> ${input.name}</p>
+            <p><strong>E-mail:</strong> ${input.email}</p>
+            <p><strong>Departamento:</strong> ${input.department || "Não informado"}</p>
+            <p>Acesse o sistema para aprovar ou rejeitar este cadastro.</p>
+          `,
+        });
+
+        return {
+          success: true,
+          message: "Cadastro realizado! Aguarde a aprovação do administrador.",
+        };
+      }),
+
+    // Login de solicitante
+    login: publicProcedure
+      .input(z.object({
+        email: z.string().email("E-mail inválido"),
+        password: z.string(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Buscar usuário por e-mail
+        const user = await db.getUserByEmail(input.email);
+        if (!user || !user.passwordHash) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "E-mail ou senha inválidos",
+          });
+        }
+
+        // Verificar senha
+        const passwordValid = await authService.verifyPassword(input.password, user.passwordHash);
+        if (!passwordValid) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "E-mail ou senha inválidos",
+          });
+        }
+
+        // Verificar se está aprovado
+        if (user.approved === 0) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Seu cadastro ainda não foi aprovado pelo administrador",
+          });
+        }
+
+        // Verificar se está bloqueado
+        if (user.blocked === 1) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Sua conta foi bloqueada. Entre em contato com o administrador.",
+          });
+        }
+
+        // Gerar token JWT
+        const token = authService.generateToken(user.id, user.email!);
+
+        // Armazenar token em cookie
+        const cookieOptions = getSessionCookieOptions(ctx.req);
+        ctx.res.cookie(COOKIE_NAME, token, cookieOptions);
+
+        // Atualizar último login
+        const database = await db.getDb();
+        if (database) {
+          await database.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, user.id));
+        }
+
+        return {
+          success: true,
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            department: user.department,
+          },
+        };
+      }),
   }),
 
   requests: router({
@@ -545,6 +672,67 @@ export const appRouter = router({
     list: adminProcedure
       .query(async () => {
         return await db.getAllUsers();
+      }),
+
+    // Listar cadastros pendentes (apenas admin)
+    listPending: adminProcedure
+      .query(async () => {
+        return await db.getPendingRequestors();
+      }),
+
+    // Aprovar cadastro de solicitante (apenas admin)
+    approveRegistration: adminProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.approveRequestor(input.userId);
+        
+        // Buscar informações do usuário para notificação
+        const user = await db.getUserById(input.userId);
+        if (user && user.email) {
+          await sendEmail({
+            to: user.email,
+            subject: "Cadastro Aprovado - Assessoria UENF",
+            html: `
+              <h2>Cadastro Aprovado!</h2>
+              <p>Olá <strong>${user.name}</strong>,</p>
+              <p>Seu cadastro no Sistema de Solicitações da Assessoria de Comunicação da UENF foi aprovado.</p>
+              <p>Você já pode fazer login e criar suas solicitações.</p>
+              <p>Acesse: <a href="${process.env.VITE_OAUTH_PORTAL_URL || ""}/login">Fazer Login</a></p>
+              <p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>
+            `,
+          });
+        }
+        
+        return { success: true };
+      }),
+
+    // Rejeitar cadastro de solicitante (apenas admin)
+    rejectRegistration: adminProcedure
+      .input(z.object({ userId: z.number(), reason: z.string().optional() }))
+      .mutation(async ({ input }) => {
+        // Buscar informações do usuário antes de excluir
+        const user = await db.getUserById(input.userId);
+        
+        // Excluir cadastro
+        await db.rejectRequestor(input.userId);
+        
+        // Enviar e-mail informando rejeição
+        if (user && user.email) {
+          await sendEmail({
+            to: user.email,
+            subject: "Cadastro Não Aprovado - Assessoria UENF",
+            html: `
+              <h2>Cadastro Não Aprovado</h2>
+              <p>Olá <strong>${user.name}</strong>,</p>
+              <p>Infelizmente seu cadastro no Sistema de Solicitações da Assessoria de Comunicação da UENF não foi aprovado.</p>
+              ${input.reason ? `<p><strong>Motivo:</strong> ${input.reason}</p>` : ""}
+              <p>Para mais informações, entre em contato com a Assessoria de Comunicação.</p>
+              <p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>
+            `,
+          });
+        }
+        
+        return { success: true };
       }),
 
     // Buscar usuário por ID (apenas admin)

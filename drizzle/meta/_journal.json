@@ -50,6 +50,20 @@
       "when": 1764696809105,
       "tag": "0006_previous_harpoon",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1764697728225,
+      "tag": "0007_hesitant_shadowcat",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1764697991245,
+      "tag": "0008_right_runaways",
+      "breakpoints": true
     }
   ]
 }

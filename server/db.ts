@@ -91,6 +91,17 @@ export async function upsertUser(user: InsertUser): Promise<void> {
   }
 }
 
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
   if (!db) {
@@ -451,4 +462,116 @@ export async function deleteUser(userId: number) {
   
   // Excluir usuário (cuidado: isso pode quebrar referências)
   await db.delete(users).where(eq(users.id, userId));
+}
+
+
+/**
+ * Cria novo solicitante com e-mail e senha
+ */
+export async function createRequestor(data: {
+  name: string;
+  email: string;
+  passwordHash: string;
+  department?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(users).values({
+    name: data.name,
+    email: data.email,
+    passwordHash: data.passwordHash,
+    loginMethod: "email",
+    role: "user",
+    department: data.department,
+    approved: 0, // Pendente de aprovação
+    blocked: 0,
+  });
+
+  return result;
+}
+
+/**
+ * Lista solicitantes pendentes de aprovação
+ */
+export async function getPendingRequestors() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(users)
+    .where(and(eq(users.approved, 0), eq(users.loginMethod, "email")));
+}
+
+/**
+ * Aprova cadastro de solicitante
+ */
+export async function approveRequestor(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set({ approved: 1 }).where(eq(users.id, userId));
+}
+
+/**
+ * Rejeita e exclui cadastro de solicitante
+ */
+export async function rejectRequestor(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(users).where(eq(users.id, userId));
+}
+
+/**
+ * Atualiza token de recuperação de senha
+ */
+export async function setResetToken(userId: number, token: string, expiry: Date) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(users)
+    .set({ resetToken: token, resetTokenExpiry: expiry })
+    .where(eq(users.id, userId));
+}
+
+/**
+ * Limpa token de recuperação de senha
+ */
+export async function clearResetToken(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(users)
+    .set({ resetToken: null, resetTokenExpiry: null })
+    .where(eq(users.id, userId));
+}
+
+/**
+ * Atualiza senha do usuário
+ */
+export async function updatePassword(userId: number, passwordHash: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set({ passwordHash }).where(eq(users.id, userId));
+}
+
+/**
+ * Busca usuário por token de recuperação
+ */
+export async function getUserByResetToken(token: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.resetToken, token))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
 }

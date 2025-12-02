@@ -5,13 +5,17 @@ import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, bigint } from "dr
  */
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
-  name: text("name"),
-  email: varchar("email", { length: 320 }),
-  loginMethod: varchar("loginMethod", { length: 64 }),
+  openId: varchar("openId", { length: 64 }).unique(), // Para OAuth (opcional)
+  name: text("name"), // Opcional para OAuth, obrigatório para e-mail/senha
+  email: varchar("email", { length: 320 }).unique(), // Opcional para OAuth, obrigatório para e-mail/senha
+  passwordHash: text("passwordHash"), // Hash da senha (apenas para login e-mail/senha)
+  loginMethod: varchar("loginMethod", { length: 64 }).default("email"), // "email" ou "oauth"
   role: mysqlEnum("role", ["user", "admin", "team"]).default("user").notNull(),
   department: text("department"), // Departamento/setor do usuário
   blocked: int("blocked").default(0).notNull(), // 0 = ativo, 1 = bloqueado
+  approved: int("approved").default(1).notNull(), // 0 = pendente, 1 = aprovado (OAuth aprovado automaticamente)
+  resetToken: varchar("resetToken", { length: 255 }), // Token para recuperação de senha
+  resetTokenExpiry: timestamp("resetTokenExpiry"), // Expiração do token
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
