@@ -137,3 +137,18 @@
 - [x] Testar promoção e rebaixamento de usuários
 - [x] Testar isolamento de dados entre solicitantes
 - [x] Testar notificações por e-mail
+
+## Nova Funcionalidade: Exclusão e Bloqueio de Usuários pelo Admin
+
+### Gerenciamento Avançado de Usuários
+- [x] Adicionar campo "blocked" (booleano) no schema de usuários
+- [x] Criar rota tRPC para excluir membro de equipe (apenas admin)
+- [x] Criar rota tRPC para bloquear solicitante (apenas admin)
+- [x] Criar rota tRPC para desbloquear solicitante (apenas admin)
+- [x] Criar rota tRPC para excluir solicitante (apenas admin)
+- [x] Implementar botões de exclusão e bloqueio no painel administrativo
+- [x] Adicionar diálogos de confirmação para ações destrutivas
+- [ ] Implementar verificação de bloqueio no middleware de autenticação
+- [x] Enviar notificação por e-mail ao bloquear/excluir usuário
+- [x] Adicionar indicador visual de usuários bloqueados
+- [x] Testar todas as funcionalidades de exclusão e bloqueio

@@ -430,3 +430,25 @@ export async function updateUserDepartment(userId: number, department: string) {
   
   await db.update(users).set({ department, updatedAt: new Date() }).where(eq(users.id, userId));
 }
+
+export async function blockUser(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users).set({ blocked: 1, updatedAt: new Date() }).where(eq(users.id, userId));
+}
+
+export async function unblockUser(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users).set({ blocked: 0, updatedAt: new Date() }).where(eq(users.id, userId));
+}
+
+export async function deleteUser(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Excluir usuário (cuidado: isso pode quebrar referências)
+  await db.delete(users).where(eq(users.id, userId));
+}

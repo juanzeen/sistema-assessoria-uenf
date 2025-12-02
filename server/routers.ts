@@ -602,6 +602,68 @@ export const appRouter = router({
         await db.updateUserDepartment(input.userId, input.department);
         return { success: true };
       }),
+
+    // Bloquear usuário (apenas admin)
+    blockUser: adminProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'Usuário não encontrado' });
+        
+        await db.blockUser(input.userId);
+        
+        // Enviar e-mail de notificação
+        if (user.email) {
+          await sendEmail({
+            to: user.email,
+            subject: 'Conta Bloqueada - Sistema de Solicitações UENF',
+            html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Sua conta foi <strong>bloqueada</strong> pelo administrador.</p><p>Entre em contato com a Assessoria de Comunicação para mais informações.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
+          });
+        }
+        
+        return { success: true };
+      }),
+
+    // Desbloquear usuário (apenas admin)
+    unblockUser: adminProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'Usuário não encontrado' });
+        
+        await db.unblockUser(input.userId);
+        
+        // Enviar e-mail de notificação
+        if (user.email) {
+          await sendEmail({
+            to: user.email,
+            subject: 'Conta Desbloqueada - Sistema de Solicitações UENF',
+            html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Sua conta foi <strong>desbloqueada</strong>.</p><p>Você já pode acessar o sistema normalmente.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
+          });
+        }
+        
+        return { success: true };
+      }),
+
+    // Excluir usuário (apenas admin)
+    deleteUser: adminProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'Usuário não encontrado' });
+        
+        // Enviar e-mail de notificação antes de excluir
+        if (user.email) {
+          await sendEmail({
+            to: user.email,
+            subject: 'Conta Excluída - Sistema de Solicitações UENF',
+            html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Sua conta foi <strong>excluída</strong> do sistema.</p><p>Entre em contato com a Assessoria de Comunicação para mais informações.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
+          });
+        }
+        
+        await db.deleteUser(input.userId);
+        return { success: true };
+      }),
   }),
 
   attachments: router({

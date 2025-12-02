@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Shield, Users, UserPlus, UserMinus, ArrowLeft } from "lucide-react";
+import { Loader2, Shield, Users, UserPlus, UserMinus, ArrowLeft, Ban, Trash2, Unlock } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import {
@@ -41,6 +41,9 @@ export default function ManageUsers() {
   const promoteToTeamMutation = trpc.users.promoteToTeam.useMutation();
   const demoteToUserMutation = trpc.users.demoteToUser.useMutation();
   const updateDepartmentMutation = trpc.users.updateDepartment.useMutation();
+  const blockUserMutation = trpc.users.blockUser.useMutation();
+  const unblockUserMutation = trpc.users.unblockUser.useMutation();
+  const deleteUserMutation = trpc.users.deleteUser.useMutation();
 
   if (authLoading || isLoading) {
     return (
@@ -100,6 +103,45 @@ export default function ManageUsers() {
       refetch();
     } catch (error) {
       toast.error("Erro ao atualizar departamento");
+      console.error(error);
+    }
+  };
+
+  const handleBlockUser = async (userId: number, userName: string) => {
+    if (!confirm(`Tem certeza que deseja bloquear o usuário "${userName}"?`)) return;
+
+    try {
+      await blockUserMutation.mutateAsync({ userId });
+      toast.success("Usuário bloqueado com sucesso!");
+      refetch();
+    } catch (error) {
+      toast.error("Erro ao bloquear usuário");
+      console.error(error);
+    }
+  };
+
+  const handleUnblockUser = async (userId: number, userName: string) => {
+    if (!confirm(`Tem certeza que deseja desbloquear o usuário "${userName}"?`)) return;
+
+    try {
+      await unblockUserMutation.mutateAsync({ userId });
+      toast.success("Usuário desbloqueado com sucesso!");
+      refetch();
+    } catch (error) {
+      toast.error("Erro ao desbloquear usuário");
+      console.error(error);
+    }
+  };
+
+  const handleDeleteUser = async (userId: number, userName: string) => {
+    if (!confirm(`TEM CERTEZA que deseja EXCLUIR PERMANENTEMENTE o usuário "${userName}"? Esta ação NÃO PODE SER DESFEITA!`)) return;
+
+    try {
+      await deleteUserMutation.mutateAsync({ userId });
+      toast.success("Usuário excluído com sucesso!");
+      refetch();
+    } catch (error) {
+      toast.error("Erro ao excluir usuário");
       console.error(error);
     }
   };
@@ -255,7 +297,7 @@ export default function ManageUsers() {
                           </DialogContent>
                         </Dialog>
                         <Button
-                          variant="destructive"
+                          variant="outline"
                           size="sm"
                           onClick={() => handleDemoteToUser(member.id)}
                           disabled={demoteToUserMutation.isPending}
@@ -266,6 +308,19 @@ export default function ManageUsers() {
                             <UserMinus className="mr-2 h-4 w-4" />
                           )}
                           Rebaixar
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDeleteUser(member.id, member.name || member.email || 'Usuário')}
+                          disabled={deleteUserMutation.isPending}
+                        >
+                          {deleteUserMutation.isPending ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="mr-2 h-4 w-4" />
+                          )}
+                          Excluir
                         </Button>
                       </div>
                     </div>
@@ -304,6 +359,9 @@ export default function ManageUsers() {
                           <Badge className={ROLE_COLORS[regularUser.role]}>
                             {ROLE_LABELS[regularUser.role]}
                           </Badge>
+                          {regularUser.blocked === 1 && (
+                            <Badge variant="destructive">Bloqueado</Badge>
+                          )}
                         </div>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
                           {regularUser.email}
@@ -367,7 +425,7 @@ export default function ManageUsers() {
                           variant="default"
                           size="sm"
                           onClick={() => handlePromoteToTeam(regularUser.id)}
-                          disabled={promoteToTeamMutation.isPending}
+                          disabled={promoteToTeamMutation.isPending || regularUser.blocked === 1}
                         >
                           {promoteToTeamMutation.isPending ? (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -375,6 +433,48 @@ export default function ManageUsers() {
                             <UserPlus className="mr-2 h-4 w-4" />
                           )}
                           Promover
+                        </Button>
+                        {regularUser.blocked === 1 ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleUnblockUser(regularUser.id, regularUser.name || regularUser.email || 'Usuário')}
+                            disabled={unblockUserMutation.isPending}
+                          >
+                            {unblockUserMutation.isPending ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                              <Unlock className="mr-2 h-4 w-4" />
+                            )}
+                            Desbloquear
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleBlockUser(regularUser.id, regularUser.name || regularUser.email || 'Usuário')}
+                            disabled={blockUserMutation.isPending}
+                          >
+                            {blockUserMutation.isPending ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                              <Ban className="mr-2 h-4 w-4" />
+                            )}
+                            Bloquear
+                          </Button>
+                        )}
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDeleteUser(regularUser.id, regularUser.name || regularUser.email || 'Usuário')}
+                          disabled={deleteUserMutation.isPending}
+                        >
+                          {deleteUserMutation.isPending ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="mr-2 h-4 w-4" />
+                          )}
+                          Excluir
                         </Button>
                       </div>
                     </div>
