@@ -1075,6 +1075,69 @@ export const appRouter = router({
       }),
   }),
 
+  analytics: router({
+    // Estatísticas gerais
+    stats: teamProcedure
+      .input(z.object({
+        startDate: z.number().optional(),
+        endDate: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getAnalyticsStats(input.startDate, input.endDate);
+      }),
+
+    // Volume por período
+    volumeByPeriod: teamProcedure
+      .input(z.object({
+        startDate: z.number().optional(),
+        endDate: z.number().optional(),
+        groupBy: z.enum(['day', 'week', 'month']).default('day'),
+      }))
+      .query(async ({ input }) => {
+        return await db.getVolumeByPeriod(input.startDate, input.endDate, input.groupBy);
+      }),
+
+    // Distribuição por tipo de serviço
+    distributionByServiceType: teamProcedure
+      .input(z.object({
+        startDate: z.number().optional(),
+        endDate: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getDistributionByServiceType(input.startDate, input.endDate);
+      }),
+
+    // Distribuição por status
+    distributionByStatus: teamProcedure
+      .input(z.object({
+        startDate: z.number().optional(),
+        endDate: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getDistributionByStatus(input.startDate, input.endDate);
+      }),
+
+    // Distribuição por prioridade
+    distributionByPriority: teamProcedure
+      .input(z.object({
+        startDate: z.number().optional(),
+        endDate: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getDistributionByPriority(input.startDate, input.endDate);
+      }),
+
+    // Desempenho da equipe
+    teamPerformance: teamProcedure
+      .input(z.object({
+        startDate: z.number().optional(),
+        endDate: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getTeamPerformance(input.startDate, input.endDate);
+      }),
+  }),
+
   templates: router({
     // Criar template (apenas equipe)
     create: teamProcedure

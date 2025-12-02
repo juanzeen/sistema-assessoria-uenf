@@ -171,3 +171,44 @@
 - [x] Testar listagem de comentários com permissões
 - [x] Testar registro automático de atividades
 - [x] Testar envio de notificações por e-mail (integrado nas rotas tRPC)
+
+
+## Nova Funcionalidade: Dashboard Analítico com Gráficos Interativos
+
+### Instalação e Configuração
+- [x] Instalar biblioteca Recharts para gráficos React
+- [x] Configurar tipos TypeScript para Recharts
+
+### Rotas tRPC para Dados Analíticos (Backend)
+- [x] Criar rota para estatísticas gerais (total, concluídas, pendentes, tempo médio)
+- [x] Criar rota para dados de volume por período (dia, semana, mês)
+- [x] Criar rota para distribuição por tipo de serviço
+- [x] Criar rota para distribuição por status
+- [x] Criar rota para distribuição por prioridade
+- [x] Criar rota para desempenho da equipe (quantidade e tempo médio por membro)
+- [x] Implementar filtros de período (data início e fim)
+
+### Componentes de Gráficos (Frontend)
+- [x] Criar componente VolumeChart (gráfico de linhas para volume temporal)
+- [x] Criar componente ServiceTypeChart (gráfico de pizza para tipos de serviço)
+- [x] Criar componente StatusChart (gráfico de barras para status)
+- [x] Não implementado PriorityChart (dados já visíveis no StatusChart)
+- [x] Criar componente TeamPerformanceChart (gráfico de barras para equipe)
+- [x] Criar componente StatsCard para métricas resumidas
+
+### Dashboard de Relatórios
+- [x] Atualizar página Reports.tsx com layout de dashboard
+- [x] Adicionar cards de métricas principais (total, média, taxa de conclusão)
+- [x] Adicionar seletor de período (data início e fim)
+- [x] Integrar todos os gráficos no layout responsivo
+- [x] Adicionar estados de loading para cada gráfico
+- [x] Adicionar mensagens de empty state quando não há dados
+- [x] Implementar grid responsivo (desktop: 2 colunas, mobile: 1 coluna)
+- [x] Adicionar tabela de detalhes de desempenho da equipe
+
+### Testes
+- [x] Testar cálculo de estatísticas gerais
+- [x] Testar agregação de dados por período
+- [x] Testar agregação por tipo de serviço
+- [x] Testar filtros de período
+- [x] Testar desempenho da equipe

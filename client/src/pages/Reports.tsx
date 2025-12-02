@@ -1,23 +1,62 @@
+import { useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
-import { SERVICE_TYPES, STATUS_LABELS } from "@shared/serviceTypes";
-import { Loader2, BarChart3, Clock, CheckCircle, FileText } from "lucide-react";
+import { Loader2, FileText, Clock, CheckCircle, TrendingUp, Calendar } from "lucide-react";
+import { StatsCard } from "@/components/analytics/StatsCard";
+import { VolumeChart } from "@/components/analytics/VolumeChart";
+import { ServiceTypeChart } from "@/components/analytics/ServiceTypeChart";
+import { StatusChart } from "@/components/analytics/StatusChart";
+import { TeamPerformanceChart } from "@/components/analytics/TeamPerformanceChart";
 
 export default function Reports() {
   const { user } = useAuth();
-  const { data: overview, isLoading } = trpc.stats.overview.useQuery();
+  
+  // Estado dos filtros de período
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
+  const [groupBy, setGroupBy] = useState<'day' | 'week' | 'month'>('day');
 
-  const getServiceLabel = (value: string) => {
-    return SERVICE_TYPES.find(t => t.value === value)?.label || value;
-  };
+  // Converter datas para timestamps
+  const startTimestamp = startDate ? new Date(startDate).getTime() : undefined;
+  const endTimestamp = endDate ? new Date(endDate + 'T23:59:59').getTime() : undefined;
 
-  const formatTime = (ms: number | null) => {
-    if (!ms) return "N/A";
-    const hours = Math.floor(ms / (1000 * 60 * 60));
-    const days = Math.floor(hours / 24);
-    if (days > 0) return `${days} dia${days > 1 ? 's' : ''}`;
-    return `${hours} hora${hours > 1 ? 's' : ''}`;
+  // Queries de analytics
+  const { data: stats, isLoading: loadingStats } = trpc.analytics.stats.useQuery({
+    startDate: startTimestamp,
+    endDate: endTimestamp,
+  });
+
+  const { data: volumeData, isLoading: loadingVolume } = trpc.analytics.volumeByPeriod.useQuery({
+    startDate: startTimestamp,
+    endDate: endTimestamp,
+    groupBy,
+  });
+
+  const { data: serviceTypeData, isLoading: loadingServiceType } = trpc.analytics.distributionByServiceType.useQuery({
+    startDate: startTimestamp,
+    endDate: endTimestamp,
+  });
+
+  const { data: statusData, isLoading: loadingStatus } = trpc.analytics.distributionByStatus.useQuery({
+    startDate: startTimestamp,
+    endDate: endTimestamp,
+  });
+
+  const { data: teamData, isLoading: loadingTeam } = trpc.analytics.teamPerformance.useQuery({
+    startDate: startTimestamp,
+    endDate: endTimestamp,
+  });
+
+  const isLoading = loadingStats || loadingVolume || loadingServiceType || loadingStatus || loadingTeam;
+
+  const handleClearFilters = () => {
+    setStartDate("");
+    setEndDate("");
+    setGroupBy('day');
   };
 
   if (!user || (user.role !== 'team' && user.role !== 'admin')) {
@@ -35,174 +74,172 @@ export default function Reports() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       <div className="container py-8">
         <div className="max-w-7xl mx-auto">
+          {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              Relatórios e Estatísticas
+              Dashboard Analítico
             </h1>
             <p className="text-gray-600 dark:text-gray-400">
               Visualize métricas e indicadores de desempenho da Assessoria de Comunicação
             </p>
           </div>
 
-          {/* Cards de Resumo */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <Card>
-              <CardHeader className="pb-3">
-                <CardDescription>Total de Solicitações</CardDescription>
-                <CardTitle className="text-3xl flex items-center gap-2">
-                  <FileText className="h-6 w-6 text-blue-500" />
-                  {overview?.total || 0}
-                </CardTitle>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardDescription>Pendentes</CardDescription>
-                <CardTitle className="text-3xl flex items-center gap-2">
-                  <Clock className="h-6 w-6 text-yellow-500" />
-                  {overview?.statusCounts.pending || 0}
-                </CardTitle>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardDescription>Em Andamento</CardDescription>
-                <CardTitle className="text-3xl flex items-center gap-2">
-                  <BarChart3 className="h-6 w-6 text-purple-500" />
-                  {(overview?.statusCounts.assigned || 0) + (overview?.statusCounts.in_progress || 0)}
-                </CardTitle>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardDescription>Concluídas</CardDescription>
-                <CardTitle className="text-3xl flex items-center gap-2">
-                  <CheckCircle className="h-6 w-6 text-green-500" />
-                  {overview?.statusCounts.completed || 0}
-                </CardTitle>
-              </CardHeader>
-            </Card>
-          </div>
-
-          {/* Estatísticas Detalhadas */}
-          <div className="grid lg:grid-cols-2 gap-6">
-            {/* Por Status */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Distribuição por Status</CardTitle>
-                <CardDescription>
-                  Quantidade de solicitações em cada status
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {overview?.statusCounts && Object.entries(overview.statusCounts).map(([status, count]) => {
-                    const percentage = overview.total > 0 ? ((count / overview.total) * 100).toFixed(1) : '0';
-                    return (
-                      <div key={status} className="space-y-2">
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="font-medium">{STATUS_LABELS[status]}</span>
-                          <span className="text-gray-600 dark:text-gray-400">
-                            {count} ({percentage}%)
-                          </span>
-                        </div>
-                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                          <div
-                            className="bg-blue-500 h-2 rounded-full transition-all"
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+          {/* Filtros de Período */}
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                Filtros de Período
+              </CardTitle>
+              <CardDescription>
+                Selecione um período para análise dos dados
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-4 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="startDate">Data Início</Label>
+                  <Input
+                    id="startDate"
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                  />
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Por Tipo de Serviço */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Solicitações por Tipo de Serviço</CardTitle>
-                <CardDescription>
-                  Quantidade de solicitações por categoria
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {overview?.statsByServiceType && overview.statsByServiceType.length > 0 ? (
-                    overview.statsByServiceType
-                      .sort((a, b) => Number(b.count) - Number(a.count))
-                      .map((stat) => {
-                        const count = Number(stat.count);
-                        const percentage = overview.total > 0 ? ((count / overview.total) * 100).toFixed(1) : '0';
-                        return (
-                          <div key={stat.serviceType} className="space-y-2">
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="font-medium truncate flex-1">
-                                {getServiceLabel(stat.serviceType)}
-                              </span>
-                              <span className="text-gray-600 dark:text-gray-400 ml-2">
-                                {count} ({percentage}%)
-                              </span>
-                            </div>
-                            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                              <div
-                                className="bg-green-500 h-2 rounded-full transition-all"
-                                style={{ width: `${percentage}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })
-                  ) : (
-                    <p className="text-center text-gray-500 dark:text-gray-400 py-8">
-                      Nenhuma solicitação registrada ainda.
-                    </p>
-                  )}
+                <div className="space-y-2">
+                  <Label htmlFor="endDate">Data Fim</Label>
+                  <Input
+                    id="endDate"
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                  />
                 </div>
-              </CardContent>
-            </Card>
+                <div className="space-y-2">
+                  <Label htmlFor="groupBy">Agrupar por</Label>
+                  <select
+                    id="groupBy"
+                    value={groupBy}
+                    onChange={(e) => setGroupBy(e.target.value as 'day' | 'week' | 'month')}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <option value="day">Dia</option>
+                    <option value="week">Semana</option>
+                    <option value="month">Mês</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label>&nbsp;</Label>
+                  <Button
+                    variant="outline"
+                    onClick={handleClearFilters}
+                    className="w-full"
+                  >
+                    Limpar Filtros
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-            {/* Tempo Médio de Atendimento */}
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Tempo Médio de Atendimento</CardTitle>
-                <CardDescription>
-                  Tempo médio entre a criação e conclusão das solicitações
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center justify-center py-8">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center gap-3 mb-2">
-                      <Clock className="h-12 w-12 text-blue-500" />
-                      <p className="text-5xl font-bold text-gray-900 dark:text-white">
-                        {formatTime(overview?.avgCompletionTime || null)}
-                      </p>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+            </div>
+          ) : (
+            <>
+              {/* Cards de Métricas Principais */}
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <StatsCard
+                  title="Total de Solicitações"
+                  value={stats?.total || 0}
+                  icon={FileText}
+                  iconColor="text-blue-600"
+                />
+                <StatsCard
+                  title="Pendentes"
+                  value={stats?.pending || 0}
+                  icon={Clock}
+                  iconColor="text-yellow-600"
+                />
+                <StatsCard
+                  title="Concluídas"
+                  value={stats?.completed || 0}
+                  description={`Taxa: ${stats?.completionRate || 0}%`}
+                  icon={CheckCircle}
+                  iconColor="text-green-600"
+                />
+                <StatsCard
+                  title="Tempo Médio"
+                  value={`${stats?.averageCompletionTime || 0} dias`}
+                  description="Para conclusão"
+                  icon={TrendingUp}
+                  iconColor="text-purple-600"
+                />
+              </div>
+
+              {/* Gráficos */}
+              <div className="grid lg:grid-cols-2 gap-6 mb-8">
+                <VolumeChart data={volumeData || []} />
+                <ServiceTypeChart data={serviceTypeData || []} />
+              </div>
+
+              <div className="grid lg:grid-cols-2 gap-6 mb-8">
+                <StatusChart data={statusData || []} />
+                <TeamPerformanceChart data={teamData || []} />
+              </div>
+
+              {/* Tabela de Desempenho da Equipe */}
+              {teamData && teamData.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Detalhes de Desempenho da Equipe</CardTitle>
+                    <CardDescription>
+                      Métricas individuais de cada membro da equipe
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left py-3 px-4 font-medium">Membro</th>
+                            <th className="text-right py-3 px-4 font-medium">Total</th>
+                            <th className="text-right py-3 px-4 font-medium">Concluídas</th>
+                            <th className="text-right py-3 px-4 font-medium">Taxa</th>
+                            <th className="text-right py-3 px-4 font-medium">Tempo Médio</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {teamData.map((member) => {
+                            const completionRate = member.total > 0 
+                              ? Math.round((member.completed / member.total) * 100) 
+                              : 0;
+                            
+                            return (
+                              <tr key={member.userId} className="border-b hover:bg-muted/50">
+                                <td className="py-3 px-4">{member.userName}</td>
+                                <td className="text-right py-3 px-4">{member.total}</td>
+                                <td className="text-right py-3 px-4">{member.completed}</td>
+                                <td className="text-right py-3 px-4">{completionRate}%</td>
+                                <td className="text-right py-3 px-4">
+                                  {member.averageTime > 0 ? `${member.averageTime} dias` : 'N/A'}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </div>
-                    <p className="text-gray-600 dark:text-gray-400">
-                      {overview?.statusCounts.completed || 0} solicitações concluídas
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                  </CardContent>
+                </Card>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, or, sql, gte, lte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -689,4 +689,271 @@ export async function getRequestTimeline(requestId: number) {
     comments: commentsResult,
     activities: activitiesResult,
   };
+}
+
+// ============================================================================
+// Analytics Functions
+// ============================================================================
+
+export async function getAnalyticsStats(startDate?: number, endDate?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const conditions: any[] = [];
+  if (startDate) {
+    conditions.push(gte(requests.createdAt, startDate));
+  }
+  if (endDate) {
+    conditions.push(lte(requests.createdAt, endDate));
+  }
+
+  const allRequests = conditions.length > 0
+    ? await db.select().from(requests).where(and(...conditions))
+    : await db.select().from(requests);
+
+  const total = allRequests.length;
+  const completed = allRequests.filter(r => r.status === 'completed').length;
+  const pending = allRequests.filter(r => r.status === 'pending').length;
+  const inProgress = allRequests.filter(r => r.status === 'in_progress').length;
+
+  // Calcular tempo médio de conclusão (em dias)
+  const completedRequests = allRequests.filter(r => r.status === 'completed' && r.completedAt);
+  let averageCompletionTime = 0;
+  
+  if (completedRequests.length > 0) {
+    const totalTime = completedRequests.reduce((sum, req) => {
+      if (req.completedAt) {
+        const created = new Date(req.createdAt).getTime();
+        const completed = new Date(req.completedAt).getTime();
+        return sum + (completed - created);
+      }
+      return sum;
+    }, 0);
+    
+    averageCompletionTime = totalTime / completedRequests.length / (1000 * 60 * 60 * 24); // Converter para dias
+  }
+
+  return {
+    total,
+    completed,
+    pending,
+    inProgress,
+    averageCompletionTime: Math.round(averageCompletionTime * 10) / 10, // Arredondar para 1 casa decimal
+    completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
+  };
+}
+
+export async function getVolumeByPeriod(startDate?: number, endDate?: number, groupBy: 'day' | 'week' | 'month' = 'day') {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const conditions: any[] = [];
+  if (startDate) {
+    conditions.push(gte(requests.createdAt, startDate));
+  }
+  if (endDate) {
+    conditions.push(lte(requests.createdAt, endDate));
+  }
+
+  const allRequests = conditions.length > 0
+    ? await db.select().from(requests).where(and(...conditions))
+    : await db.select().from(requests);
+
+  // Agrupar por período
+  const grouped: Record<string, number> = {};
+
+  allRequests.forEach(req => {
+    const date = new Date(req.createdAt);
+    let key: string;
+
+    if (groupBy === 'day') {
+      key = date.toISOString().split('T')[0]; // YYYY-MM-DD
+    } else if (groupBy === 'week') {
+      const weekStart = new Date(date);
+      weekStart.setDate(date.getDate() - date.getDay()); // Início da semana (domingo)
+      key = weekStart.toISOString().split('T')[0];
+    } else { // month
+      key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`; // YYYY-MM
+    }
+
+    grouped[key] = (grouped[key] || 0) + 1;
+  });
+
+  return Object.entries(grouped)
+    .map(([period, count]) => ({ period, count }))
+    .sort((a, b) => a.period.localeCompare(b.period));
+}
+
+export async function getDistributionByServiceType(startDate?: number, endDate?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const conditions: any[] = [];
+  if (startDate) {
+    conditions.push(gte(requests.createdAt, startDate));
+  }
+  if (endDate) {
+    conditions.push(lte(requests.createdAt, endDate));
+  }
+
+  const allRequests = conditions.length > 0
+    ? await db.select().from(requests).where(and(...conditions))
+    : await db.select().from(requests);
+
+  const distribution: Record<string, number> = {};
+
+  allRequests.forEach(req => {
+    distribution[req.serviceType] = (distribution[req.serviceType] || 0) + 1;
+  });
+
+  return Object.entries(distribution)
+    .map(([serviceType, count]) => ({ serviceType, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+export async function getDistributionByStatus(startDate?: number, endDate?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const conditions: any[] = [];
+  if (startDate) {
+    conditions.push(gte(requests.createdAt, startDate));
+  }
+  if (endDate) {
+    conditions.push(lte(requests.createdAt, endDate));
+  }
+
+  const allRequests = conditions.length > 0
+    ? await db.select().from(requests).where(and(...conditions))
+    : await db.select().from(requests);
+
+  const distribution: Record<string, number> = {
+    pending: 0,
+    assigned: 0,
+    in_progress: 0,
+    completed: 0,
+    cancelled: 0,
+  };
+
+  allRequests.forEach(req => {
+    distribution[req.status] = (distribution[req.status] || 0) + 1;
+  });
+
+  return Object.entries(distribution)
+    .map(([status, count]) => ({ status, count }));
+}
+
+export async function getDistributionByPriority(startDate?: number, endDate?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const conditions: any[] = [];
+  if (startDate) {
+    conditions.push(gte(requests.createdAt, startDate));
+  }
+  if (endDate) {
+    conditions.push(lte(requests.createdAt, endDate));
+  }
+
+  const allRequests = conditions.length > 0
+    ? await db.select().from(requests).where(and(...conditions))
+    : await db.select().from(requests);
+
+  const distribution: Record<string, number> = {
+    low: 0,
+    medium: 0,
+    high: 0,
+    urgent: 0,
+  };
+
+  allRequests.forEach(req => {
+    distribution[req.priority] = (distribution[req.priority] || 0) + 1;
+  });
+
+  return Object.entries(distribution)
+    .map(([priority, count]) => ({ priority, count }));
+}
+
+export async function getTeamPerformance(startDate?: number, endDate?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const conditions: any[] = [eq(assignments.isPrimary, 1)];
+  if (startDate) {
+    conditions.push(gte(requests.createdAt, startDate));
+  }
+  if (endDate) {
+    conditions.push(lte(requests.createdAt, endDate));
+  }
+
+  const assignedRequests = await db
+    .select({
+      requestId: requests.id,
+      status: requests.status,
+      createdAt: requests.createdAt,
+      completedAt: requests.completedAt,
+      userId: assignments.userId,
+      isPrimary: assignments.isPrimary,
+      userName: users.name,
+      userEmail: users.email,
+    })
+    .from(assignments)
+    .leftJoin(requests, eq(assignments.requestId, requests.id))
+    .leftJoin(users, eq(assignments.userId, users.id))
+    .where(and(...conditions));
+
+  // Agrupar por usuário
+  const performance: Record<number, {
+    userId: number;
+    userName: string;
+    userEmail: string;
+    total: number;
+    completed: number;
+    averageTime: number;
+  }> = {};
+
+  assignedRequests.forEach(assignment => {
+    if (!assignment.userId) return;
+
+    if (!performance[assignment.userId]) {
+      performance[assignment.userId] = {
+        userId: assignment.userId,
+        userName: assignment.userName || assignment.userEmail || 'Desconhecido',
+        userEmail: assignment.userEmail || '',
+        total: 0,
+        completed: 0,
+        averageTime: 0,
+      };
+    }
+
+    performance[assignment.userId].total++;
+
+    if (assignment.status === 'completed' && assignment.completedAt) {
+      performance[assignment.userId].completed++;
+    }
+  });
+
+  // Calcular tempo médio de conclusão para cada membro
+  for (const userId in performance) {
+    const userAssignments = assignedRequests.filter(
+      a => a.userId === Number(userId) && a.status === 'completed' && a.completedAt
+    );
+
+    if (userAssignments.length > 0) {
+      const totalTime = userAssignments.reduce((sum, assignment) => {
+        if (assignment.completedAt && assignment.createdAt) {
+          const created = new Date(assignment.createdAt).getTime();
+          const completed = new Date(assignment.completedAt).getTime();
+          return sum + (completed - created);
+        }
+        return sum;
+      }, 0);
+
+      performance[userId].averageTime = Math.round(
+        (totalTime / userAssignments.length / (1000 * 60 * 60 * 24)) * 10
+      ) / 10; // Dias, 1 casa decimal
+    }
+  }
+
+  return Object.values(performance).sort((a, b) => b.total - a.total);
 }
