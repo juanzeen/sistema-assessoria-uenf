@@ -122,3 +122,11 @@
 - [x] Adicionar botão de limpar todos os filtros
 - [x] Persistir filtros no estado local durante navegação
 - [x] Testar todas as combinações de filtros
+
+
+## Correção de Bug: Select.Item com Value Vazio
+
+### Erro no Componente RequestFilters
+- [x] Remover Select.Item com value="" (não permitido pelo Radix UI)
+- [x] Ajustar lógica de filtros para usar "all" ao invés de string vazia
+- [x] Testar todos os selects do componente RequestFilters

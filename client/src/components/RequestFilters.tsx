@@ -51,12 +51,12 @@ export function RequestFilters({
 
   const hasActiveFilters = 
     filters.searchTerm ||
-    filters.status ||
-    filters.serviceType ||
-    filters.priority ||
+    (filters.status && filters.status !== "all") ||
+    (filters.serviceType && filters.serviceType !== "all") ||
+    (filters.priority && filters.priority !== "all") ||
     filters.dateFrom ||
     filters.dateTo ||
-    filters.assignedTo;
+    (filters.assignedTo && filters.assignedTo !== "all");
 
   return (
     <Card className="mb-6">
@@ -84,12 +84,12 @@ export function RequestFilters({
               {hasActiveFilters && (
                 <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                   {[
-                    filters.status,
-                    filters.serviceType,
-                    filters.priority,
+                    filters.status && filters.status !== "all" ? filters.status : null,
+                    filters.serviceType && filters.serviceType !== "all" ? filters.serviceType : null,
+                    filters.priority && filters.priority !== "all" ? filters.priority : null,
                     filters.dateFrom,
                     filters.dateTo,
-                    filters.assignedTo,
+                    filters.assignedTo && filters.assignedTo !== "all" ? filters.assignedTo : null,
                   ].filter(Boolean).length}
                 </span>
               )}
@@ -120,7 +120,7 @@ export function RequestFilters({
                     <SelectValue placeholder="Todos os status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todos os status</SelectItem>
+                    <SelectItem value="all">Todos os status</SelectItem>
                     <SelectItem value="pending">{STATUS_LABELS.pending}</SelectItem>
                     <SelectItem value="assigned">{STATUS_LABELS.assigned}</SelectItem>
                     <SelectItem value="in_progress">{STATUS_LABELS.in_progress}</SelectItem>
@@ -141,7 +141,7 @@ export function RequestFilters({
                     <SelectValue placeholder="Todos os serviços" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todos os serviços</SelectItem>
+                    <SelectItem value="all">Todos os serviços</SelectItem>
                     {SERVICE_TYPES.map((service) => (
                       <SelectItem key={service.value} value={service.value}>
                         {service.label}
@@ -162,7 +162,7 @@ export function RequestFilters({
                     <SelectValue placeholder="Todas as prioridades" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todas as prioridades</SelectItem>
+                    <SelectItem value="all">Todas as prioridades</SelectItem>
                     <SelectItem value="low">{PRIORITY_LABELS.low}</SelectItem>
                     <SelectItem value="medium">{PRIORITY_LABELS.medium}</SelectItem>
                     <SelectItem value="high">{PRIORITY_LABELS.high}</SelectItem>
@@ -205,7 +205,7 @@ export function RequestFilters({
                       <SelectValue placeholder="Todos os responsáveis" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todos os responsáveis</SelectItem>
+                      <SelectItem value="all">Todos os responsáveis</SelectItem>
                       <SelectItem value="unassigned">Não atribuído</SelectItem>
                       {teamMembers.map((member) => (
                         <SelectItem key={member.id} value={member.id.toString()}>
@@ -250,17 +250,17 @@ export function applyFilters<T extends {
     }
 
     // Filtro de status
-    if (filters.status && request.status !== filters.status) {
+    if (filters.status && filters.status !== "all" && request.status !== filters.status) {
       return false;
     }
 
     // Filtro de tipo de serviço
-    if (filters.serviceType && request.serviceType !== filters.serviceType) {
+    if (filters.serviceType && filters.serviceType !== "all" && request.serviceType !== filters.serviceType) {
       return false;
     }
 
     // Filtro de prioridade
-    if (filters.priority && request.priority !== filters.priority) {
+    if (filters.priority && filters.priority !== "all" && request.priority !== filters.priority) {
       return false;
     }
 
@@ -281,7 +281,7 @@ export function applyFilters<T extends {
     }
 
     // Filtro de responsável
-    if (filters.assignedTo) {
+    if (filters.assignedTo && filters.assignedTo !== "all") {
       if (filters.assignedTo === "unassigned") {
         if (request.assignments && request.assignments.length > 0) {
           return false;
