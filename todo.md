@@ -105,3 +105,20 @@
 - [x] Implementar formulário de alteração de senha
 - [x] Adicionar link de perfil na navegação/menu do usuário
 - [x] Testar atualização de perfil e alteração de senha
+
+
+## Nova Funcionalidade: Filtros Avançados e Busca
+
+### Sistema de Filtros e Busca nas Listagens
+- [x] Criar componente reutilizável de filtros (RequestFilters.tsx)
+- [x] Implementar barra de busca por número, título ou solicitante
+- [x] Implementar filtro por status (pendente, atribuída, em andamento, concluída, cancelada)
+- [x] Implementar filtro por tipo de serviço (10 tipos)
+- [x] Implementar filtro por prioridade (baixa, média, alta, urgente)
+- [x] Implementar filtro por período (data de criação)
+- [x] Implementar filtro por responsável (apenas para equipe)
+- [x] Integrar filtros na página MyRequests (usuários)
+- [x] Integrar filtros na página TeamRequests (equipe)
+- [x] Adicionar botão de limpar todos os filtros
+- [x] Persistir filtros no estado local durante navegação
+- [x] Testar todas as combinações de filtros
