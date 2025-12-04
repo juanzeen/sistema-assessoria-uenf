@@ -212,3 +212,79 @@
 - [x] Testar agregação por tipo de serviço
 - [x] Testar filtros de período
 - [x] Testar desempenho da equipe
+
+
+## Revisão e Testes Completos do Sistema
+
+### Autenticação e Perfil
+- [ ] Testar login com OAuth (Google)
+- [ ] Testar cadastro com e-mail/senha
+- [ ] Testar edição de perfil (nome, departamento)
+- [ ] Testar alteração de senha
+- [ ] Testar validações de senha (8+ caracteres, maiúsculas, minúsculas, números)
+- [ ] Testar logout
+
+### Solicitações (Usuário)
+- [ ] Testar criação de nova solicitação
+- [ ] Testar listagem de solicitações do usuário
+- [ ] Testar visualização de detalhes da solicitação
+- [ ] Testar edição de solicitação pendente
+- [ ] Testar cancelamento de solicitação
+- [ ] Testar filtros na listagem
+- [ ] Testar busca por número/título/solicitante
+
+### Solicitações (Equipe)
+- [ ] Testar listagem de todas as solicitações
+- [ ] Testar atribuição de responsável
+- [ ] Testar mudança de status
+- [ ] Testar mudança de prioridade
+- [ ] Testar filtros e busca
+- [ ] Testar visualização de detalhes
+
+### Comentários e Histórico
+- [ ] Testar adição de comentário pelo usuário
+- [ ] Testar adição de comentário pela equipe
+- [ ] Testar visualização de timeline
+- [ ] Testar registro automático de atividades
+- [ ] Testar notificações por e-mail
+
+### Dashboard Analítico
+- [ ] Testar carregamento de estatísticas gerais
+- [ ] Testar gráfico de volume por período
+- [ ] Testar gráfico de distribuição por tipo
+- [ ] Testar gráfico de status
+- [ ] Testar gráfico de desempenho da equipe
+- [ ] Testar filtros de período
+- [ ] Testar agrupamento (dia/semana/mês)
+
+### Templates e Configurações
+- [ ] Testar criação de template de e-mail
+- [ ] Testar edição de template
+- [ ] Testar exclusão de template
+- [ ] Testar configuração de e-mails por especialidade
+
+### Gestão de Usuários
+- [ ] Testar listagem de usuários
+- [ ] Testar aprovação de cadastros pendentes
+- [ ] Testar bloqueio/desbloqueio de usuários
+- [ ] Testar promoção de usuário para equipe
+
+### Erros Identificados
+- [ ] Listar todos os erros encontrados durante os testes
+- [ ] Corrigir erros críticos (que impedem uso)
+- [ ] Corrigir erros médios (que afetam experiência)
+- [ ] Corrigir erros menores (melhorias de UX)
+
+
+### Erro #1: Seção de Alteração de Senha Não Aparece
+- **Página**: Profile.tsx
+- **Descrição**: A seção de alteração de senha existe no código mas não está sendo renderizada na página
+- **Severidade**: Média
+- **Status**: [x] Corrigido - Alterada condição de loginMethod === "email" para passwordHash !== null
+
+
+### Erro #2: Título Incorreto na Página de Solicitações do Usuário
+- **Página**: MyRequests.tsx (URL: /minhas-solicitacoes)
+- **Descrição**: A página mostra "Todas as Solicitações" mas deveria mostrar "Minhas Solicitações" pois é a página do usuário
+- **Severidade**: Baixa (cosmético)
+- **Status**: [x] Corrigido - Removida condição que mostrava título diferente para equipe

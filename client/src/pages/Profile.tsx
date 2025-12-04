@@ -212,7 +212,7 @@ export default function Profile() {
         </Card>
 
         {/* Alterar Senha (apenas para usuários de e-mail/senha) */}
-        {user.loginMethod === "email" && (
+        {user.passwordHash !== null && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
