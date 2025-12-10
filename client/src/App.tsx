@@ -21,6 +21,7 @@ import Templates from "./pages/Templates";
 import ManageUsers from "./pages/ManageUsers";
 import PendingRegistrations from "./pages/PendingRegistrations";
 import Profile from "./pages/Profile";
+import MassMessages from "./pages/MassMessages";
 
 function Router() {
   return (
@@ -50,6 +51,7 @@ function Router() {
       {/* Rotas para admin */}
       <Route path="/admin/usuarios" component={ManageUsers} />
       <Route path="/admin/cadastros-pendentes" component={PendingRegistrations} />
+      <Route path="/admin/mensagens" component={MassMessages} />
       
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

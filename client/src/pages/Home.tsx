@@ -253,6 +253,22 @@ export default function Home() {
                       <Button className="w-full">Acessar</Button>
                     </CardContent>
                   </Card>
+                  
+                  <Card 
+                    className="hover:shadow-lg transition-shadow cursor-pointer"
+                    onClick={() => setLocation("/admin/mensagens")}
+                  >
+                    <CardHeader>
+                      <Mail className="h-12 w-12 text-purple-500 mb-4" />
+                      <CardTitle>Mensagens em Massa</CardTitle>
+                      <CardDescription>
+                        Envie comunicações para diferentes grupos de usuários
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button className="w-full">Acessar</Button>
+                    </CardContent>
+                  </Card>
                 </>
               )}
             </div>

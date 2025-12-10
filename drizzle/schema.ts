@@ -184,3 +184,20 @@ export const emailTemplates = mysqlTable("emailTemplates", {
 
 export type EmailTemplate = typeof emailTemplates.$inferSelect;
 export type InsertEmailTemplate = typeof emailTemplates.$inferInsert;
+
+/**
+ * Mensagens em massa enviadas por administradores
+ */
+export const massMessages = mysqlTable("massMessages", {
+  id: int("id").autoincrement().primaryKey(),
+  subject: varchar("subject", { length: 255 }).notNull(), // Assunto da mensagem
+  body: text("body").notNull(), // Corpo da mensagem
+  recipientType: mysqlEnum("recipientType", ["all", "team", "user", "specific"]).notNull(), // Tipo de destinatários
+  recipientIds: text("recipientIds"), // IDs dos destinatários específicos (JSON array)
+  recipientCount: int("recipientCount").notNull(), // Número de destinatários
+  sentBy: int("sentBy").notNull().references(() => users.id), // Admin que enviou
+  sentAt: bigint("sentAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+});
+
+export type MassMessage = typeof massMessages.$inferSelect;
+export type InsertMassMessage = typeof massMessages.$inferInsert;

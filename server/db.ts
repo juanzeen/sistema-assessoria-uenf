@@ -16,7 +16,9 @@ import {
   emailTemplates,
   InsertEmailTemplate,
   comments,
-  InsertComment
+  InsertComment,
+  massMessages,
+  InsertMassMessage
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -956,4 +958,41 @@ export async function getTeamPerformance(startDate?: number, endDate?: number) {
   }
 
   return Object.values(performance).sort((a, b) => b.total - a.total);
+}
+
+
+// ============================================================================
+// MASS MESSAGES
+// ============================================================================
+
+export async function createMassMessage(data: InsertMassMessage) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(massMessages).values(data);
+  return Number(result[0].insertId);
+}
+
+export async function getMassMessages(limit: number = 50) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db
+    .select()
+    .from(massMessages)
+    .orderBy(desc(massMessages.sentAt))
+    .limit(limit);
+}
+
+export async function getMassMessageById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db
+    .select()
+    .from(massMessages)
+    .where(eq(massMessages.id, id))
+    .limit(1);
+  
+  return result[0] || null;
 }

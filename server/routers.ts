@@ -1459,6 +1459,109 @@ export const appRouter = router({
       }),
   }),
 
+  massMessages: router({
+    // Enviar mensagem em massa (apenas admin)
+    send: adminProcedure
+      .input(z.object({
+        subject: z.string().min(1, "Assunto é obrigatório"),
+        body: z.string().min(1, "Mensagem é obrigatória"),
+        recipientType: z.enum(["all", "team", "user", "specific"]),
+        recipientIds: z.array(z.number()).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+        
+        // Buscar destinatários baseado no tipo
+        let recipients: any[] = [];
+        
+        if (input.recipientType === "all") {
+          recipients = await db.getAllUsers();
+        } else if (input.recipientType === "team") {
+          recipients = await db.getAllUsers();
+          recipients = recipients.filter(u => u.role === "team" || u.role === "admin");
+        } else if (input.recipientType === "user") {
+          recipients = await db.getAllUsers();
+          recipients = recipients.filter(u => u.role === "user");
+        } else if (input.recipientType === "specific" && input.recipientIds) {
+          recipients = await Promise.all(
+            input.recipientIds.map(id => db.getUserById(id))
+          );
+          recipients = recipients.filter(Boolean);
+        }
+        
+        // Filtrar apenas usuários com e-mail
+        recipients = recipients.filter(u => u.email);
+        
+        if (recipients.length === 0) {
+          throw new TRPCError({ 
+            code: 'BAD_REQUEST', 
+            message: 'Nenhum destinatário válido encontrado' 
+          });
+        }
+        
+        // Salvar mensagem no banco
+        const messageId = await db.createMassMessage({
+          subject: input.subject,
+          body: input.body,
+          recipientType: input.recipientType,
+          recipientIds: input.recipientIds ? JSON.stringify(input.recipientIds) : null,
+          recipientCount: recipients.length,
+          sentBy: ctx.user.id,
+          sentAt: now,
+        });
+        
+        // Enviar e-mails em lote
+        const emailPromises = recipients.map(recipient => 
+          sendEmail({
+            to: recipient.email!,
+            subject: input.subject,
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2 style="color: #1e40af;">${input.subject}</h2>
+                <div style="white-space: pre-wrap; line-height: 1.6;">${input.body}</div>
+                <hr style="margin: 30px 0; border: none; border-top: 1px solid #e5e7eb;">
+                <p style="color: #6b7280; font-size: 14px;">
+                  Esta é uma mensagem da Assessoria de Comunicação da UENF.<br>
+                  Enviada por: ${ctx.user.name || ctx.user.email}
+                </p>
+              </div>
+            `,
+          }).catch(err => {
+            console.error(`Erro ao enviar e-mail para ${recipient.email}:`, err);
+            return null;
+          })
+        );
+        
+        await Promise.all(emailPromises);
+        
+        return { 
+          success: true, 
+          messageId: Number(messageId),
+          recipientCount: recipients.length 
+        };
+      }),
+
+    // Listar histórico de mensagens (apenas admin)
+    list: adminProcedure
+      .input(z.object({
+        limit: z.number().optional().default(50),
+      }))
+      .query(async ({ input }) => {
+        return db.getMassMessages(input.limit);
+      }),
+
+    // Obter detalhes de uma mensagem (apenas admin)
+    getById: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        const message = await db.getMassMessageById(input.id);
+        if (!message) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Mensagem não encontrada' });
+        }
+        return message;
+      }),
+  }),
+
   emailConfig: router({
     // Listar configurações de e-mail
     list: teamProcedure.query(async () => {

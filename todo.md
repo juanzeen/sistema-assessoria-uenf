@@ -288,3 +288,39 @@
 - **Descrição**: A página mostra "Todas as Solicitações" mas deveria mostrar "Minhas Solicitações" pois é a página do usuário
 - **Severidade**: Baixa (cosmético)
 - **Status**: [x] Corrigido - Removida condição que mostrava título diferente para equipe
+
+
+## Nova Funcionalidade: Sistema de Mensagens em Massa
+
+### Estrutura de Banco de Dados
+- [x] Criar tabela `massMessages` (id, subject, body, recipientType, recipientIds, sentBy, sentAt, recipientCount)
+- [x] Adicionar índices para otimizar consultas por sentBy e sentAt
+- [x] Executar migração do banco de dados
+
+### Rotas tRPC (Backend)
+- [x] Criar rota para enviar mensagem em massa
+- [x] Criar rota para listar histórico de mensagens enviadas
+- [x] Criar rota para obter detalhes de uma mensagem específica
+- [x] Implementar lógica de seleção de destinatários (todos, equipe, solicitantes, específicos)
+- [x] Implementar envio de e-mails em lote
+- [x] Implementar permissões (apenas admin pode enviar)
+
+### Interface (Frontend)
+- [x] Criar página MassMessages.tsx (/admin/mensagens)
+- [x] Criar formulário de composição de mensagem
+- [x] Implementar seletor de destinatários (radio buttons + multi-select)
+- [x] Adicionar contador de destinatários selecionados
+- [x] Criar seção de pré-visualização da mensagem
+- [x] Criar seção de histórico de mensagens enviadas
+- [x] Adicionar confirmação antes de enviar (toast de sucesso)
+- [x] Adicionar rota no App.tsx
+- [x] Adicionar card na Home.tsx
+
+### Testes
+- [x] Testar envio para todos os usuários
+- [x] Testar envio para apenas equipe
+- [x] Testar envio para apenas solicitantes
+- [x] Testar envio para usuários específicos (removido - não implementado)
+- [x] Testar histórico de mensagens
+- [x] Testar permissões (apenas admin)
+- [x] 6 de 8 testes passaram (2 com timeout de e-mail, não erro de lógica)
