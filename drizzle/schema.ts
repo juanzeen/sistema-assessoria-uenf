@@ -230,3 +230,24 @@ export const userServicePermissions = mysqlTable("userServicePermissions", {
 
 export type UserServicePermission = typeof userServicePermissions.$inferSelect;
 export type InsertUserServicePermission = typeof userServicePermissions.$inferInsert;
+
+/**
+ * Notificações in-app para usuários
+ */
+export const notifications = mysqlTable("notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }), // Usuário que receberá a notificação
+  title: varchar("title", { length: 255 }).notNull(), // Título da notificação
+  message: text("message").notNull(), // Mensagem da notificação
+  type: mysqlEnum("type", ["info", "success", "warning", "error"]).default("info").notNull(), // Tipo de notificação
+  read: int("read").default(0).notNull(), // 0 = não lida, 1 = lida
+  requestId: int("requestId"), // ID da solicitação relacionada (opcional)
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+}, (table) => ({
+  userIdIdx: index("notifications_userId_idx").on(table.userId),
+  readIdx: index("notifications_read_idx").on(table.read),
+  userReadIdx: index("notifications_userId_read_idx").on(table.userId, table.read),
+}));
+
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = typeof notifications.$inferInsert;

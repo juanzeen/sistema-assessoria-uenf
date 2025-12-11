@@ -20,7 +20,9 @@ import {
   massMessages,
   InsertMassMessage,
   userServicePermissions,
-  InsertUserServicePermission
+  InsertUserServicePermission,
+  notifications,
+  InsertNotification
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1121,4 +1123,237 @@ export async function hasServicePermission(userId: number, serviceType: string):
     .limit(1);
   
   return result.length > 0;
+}
+
+// ============ Notifications ============
+
+/**
+ * Criar nova notificação
+ */
+export async function createNotification(data: InsertNotification) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(notifications).values(data);
+  return result[0].insertId;
+}
+
+/**
+ * Listar notificações de um usuário (mais recentes primeiro)
+ */
+export async function getNotificationsByUserId(userId: number, limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db
+    .select()
+    .from(notifications)
+    .where(eq(notifications.userId, userId))
+    .orderBy(desc(notifications.createdAt))
+    .limit(limit);
+}
+
+/**
+ * Contar notificações não lidas de um usuário
+ */
+export async function countUnreadNotifications(userId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const result = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(notifications)
+    .where(
+      and(
+        eq(notifications.userId, userId),
+        eq(notifications.read, 0)
+      )
+    );
+  
+  return result[0]?.count || 0;
+}
+
+/**
+ * Marcar notificação como lida
+ */
+export async function markNotificationAsRead(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .update(notifications)
+    .set({ read: 1 })
+    .where(eq(notifications.id, id));
+}
+
+/**
+ * Marcar todas as notificações de um usuário como lidas
+ */
+export async function markAllNotificationsAsRead(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .update(notifications)
+    .set({ read: 1 })
+    .where(
+      and(
+        eq(notifications.userId, userId),
+        eq(notifications.read, 0)
+      )
+    );
+}
+
+/**
+ * Excluir notificação
+ */
+export async function deleteNotification(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(notifications).where(eq(notifications.id, id));
+}
+
+/**
+ * Funções auxiliares para criar notificações automáticas
+ */
+
+// Notificar equipe sobre nova solicitação
+export async function notifyTeamNewRequest(requestId: number, requesterName: string, serviceType: string) {
+  const db = await getDb();
+  if (!db) return;
+  
+  // Buscar todos os membros da equipe
+  const teamMembers = await getAllUsers();
+  const team = teamMembers.filter(u => u.role === "team" || u.role === "admin");
+  
+  const now = Date.now();
+  
+  for (const member of team) {
+    await createNotification({
+      userId: member.id,
+      title: "Nova Solicitação",
+      message: `${requesterName} criou uma nova solicitação de ${serviceType}`,
+      type: "info",
+      read: 0,
+      requestId,
+      createdAt: now,
+    });
+  }
+}
+
+// Notificar responsável sobre atribuição
+export async function notifyUserAssignment(userId: number, requestId: number, serviceType: string) {
+  const now = Date.now();
+  
+  await createNotification({
+    userId,
+    title: "Solicitação Atribuída",
+    message: `Você foi atribuído a uma solicitação de ${serviceType}`,
+    type: "info",
+    read: 0,
+    requestId,
+    createdAt: now,
+  });
+}
+
+// Notificar solicitante sobre mudança de status
+export async function notifyRequesterStatusChange(userId: number, requestId: number, newStatus: string) {
+  const now = Date.now();
+  
+  const statusMessages: Record<string, string> = {
+    assigned: "Sua solicitação foi atribuída a um responsável",
+    in_progress: "Sua solicitação está em andamento",
+    completed: "Sua solicitação foi concluída",
+    cancelled: "Sua solicitação foi cancelada",
+  };
+  
+  const message = statusMessages[newStatus] || `Status da sua solicitação alterado para ${newStatus}`;
+  
+  await createNotification({
+    userId,
+    title: "Status Atualizado",
+    message,
+    type: newStatus === "completed" ? "success" : "info",
+    read: 0,
+    requestId,
+    createdAt: now,
+  });
+}
+
+// Notificar solicitante sobre novo comentário da equipe
+export async function notifyRequesterNewComment(userId: number, requestId: number, commenterName: string) {
+  const now = Date.now();
+  
+  await createNotification({
+    userId,
+    title: "Novo Comentário",
+    message: `${commenterName} adicionou um comentário na sua solicitação`,
+    type: "info",
+    read: 0,
+    requestId,
+    createdAt: now,
+  });
+}
+
+// Notificar equipe atribuída sobre novo comentário do solicitante
+export async function notifyTeamNewComment(requestId: number, requesterName: string) {
+  const db = await getDb();
+  if (!db) return;
+  
+  // Buscar responsáveis atribuídos
+  const assignments = await getAssignmentsByRequestId(requestId);
+  
+  const now = Date.now();
+  
+  for (const assignment of assignments) {
+    await createNotification({
+      userId: assignment.userId,
+      title: "Novo Comentário",
+      message: `${requesterName} adicionou um comentário na solicitação`,
+      type: "info",
+      read: 0,
+      requestId,
+      createdAt: now,
+    });
+  }
+}
+
+// Notificar solicitante sobre aprovação de cadastro
+export async function notifyUserApproval(userId: number) {
+  const now = Date.now();
+  
+  await createNotification({
+    userId,
+    title: "Cadastro Aprovado",
+    message: "Seu cadastro foi aprovado! Você já pode criar solicitações.",
+    type: "success",
+    read: 0,
+    requestId: null,
+    createdAt: now,
+  });
+}
+
+// Notificar solicitante sobre mudança de prioridade
+export async function notifyRequesterPriorityChange(userId: number, requestId: number, newPriority: string) {
+  const now = Date.now();
+  
+  const priorityMessages: Record<string, string> = {
+    low: "baixa",
+    medium: "média",
+    high: "alta",
+    urgent: "urgente",
+  };
+  
+  const priorityText = priorityMessages[newPriority] || newPriority;
+  
+  await createNotification({
+    userId,
+    title: "Prioridade Alterada",
+    message: `A prioridade da sua solicitação foi alterada para ${priorityText}`,
+    type: newPriority === "urgent" ? "warning" : "info",
+    read: 0,
+    requestId,
+    createdAt: now,
+  });
 }

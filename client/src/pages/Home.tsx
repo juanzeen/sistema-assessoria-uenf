@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getLoginUrl } from "@/const";
 import { FileText, Users, BarChart3, Mail, CheckCircle, Clock, UserCircle } from "lucide-react";
 import { useLocation } from "wouter";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export default function Home() {
   const { user, loading, isAuthenticated } = useAuth();
@@ -140,8 +141,8 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Link para perfil do usuário */}
-          <div className="mb-6">
+          {/* Link para perfil do usuário e notificações */}
+          <div className="mb-6 flex items-center gap-3">
             <Button
               variant="outline"
               onClick={() => setLocation("/perfil")}
@@ -150,6 +151,7 @@ export default function Home() {
               <UserCircle className="h-5 w-5" />
               Meu Perfil
             </Button>
+            <NotificationBell />
           </div>
 
           {isTeamMember ? (

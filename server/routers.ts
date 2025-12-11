@@ -593,6 +593,13 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendNewRequestEmail(Number(requestId));
+        
+        // Criar notificação in-app para a equipe
+        await db.notifyTeamNewRequest(
+          Number(requestId),
+          ctx.user.name || ctx.user.email || "Usuário",
+          input.serviceType
+        );
 
         return { requestId: Number(requestId) };
       }),
@@ -780,6 +787,16 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendAssignmentEmail(input.requestId, input.isPrimary);
+        
+        // Criar notificação in-app para o responsável
+        const request = await db.getRequestById(input.requestId);
+        if (request) {
+          await db.notifyUserAssignment(
+            ctx.user.id,
+            input.requestId,
+            request.serviceType
+          );
+        }
 
         return { success: true };
       }),
@@ -812,6 +829,16 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendAssignmentEmail(input.requestId, false);
+        
+        // Criar notificação in-app para o co-responsável
+        const request = await db.getRequestById(input.requestId);
+        if (request) {
+          await db.notifyUserAssignment(
+            input.userId,
+            input.requestId,
+            request.serviceType
+          );
+        }
 
         return { success: true };
       }),
@@ -844,6 +871,13 @@ export const appRouter = router({
           comment: `Alterou a prioridade de "${PRIORITY_LABELS[previousPriority]}" para "${PRIORITY_LABELS[input.priority]}"`,
           createdAt: now,
         });
+        
+        // Criar notificação in-app para o solicitante
+        await db.notifyRequesterPriorityChange(
+          request.requesterId,
+          input.requestId,
+          input.priority
+        );
         
         return { success: true };
       }),
@@ -882,6 +916,13 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendStatusUpdateEmail(input.requestId, input.comment);
+        
+        // Criar notificação in-app para o solicitante
+        await db.notifyRequesterStatusChange(
+          request.requesterId,
+          input.requestId,
+          input.status
+        );
 
         return { success: true };
       }),
@@ -918,6 +959,21 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendCommentEmail(input.requestId, ctx.user.id, input.comment);
+        
+        // Criar notificações in-app
+        const commenterName = ctx.user.name || ctx.user.email || "Usuário";
+        
+        if (ctx.user.role === 'user') {
+          // Solicitante comentou -> notificar equipe atribuída
+          await db.notifyTeamNewComment(input.requestId, commenterName);
+        } else {
+          // Equipe comentou -> notificar solicitante
+          await db.notifyRequesterNewComment(
+            request.requesterId,
+            input.requestId,
+            commenterName
+          );
+        }
 
         return { success: true };
       }),
@@ -1251,6 +1307,9 @@ export const appRouter = router({
             `,
           });
         }
+        
+        // Criar notificação in-app para o usuário aprovado
+        await db.notifyUserApproval(input.userId);
         
         return { success: true };
       }),
@@ -1619,6 +1678,68 @@ export const appRouter = router({
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Mensagem não encontrada' });
         }
         return message;
+      }),
+  }),
+
+  notifications: router({
+    // Listar notificações do usuário autenticado
+    list: protectedProcedure
+      .input(z.object({
+        limit: z.number().optional().default(50),
+      }))
+      .query(async ({ ctx, input }) => {
+        return db.getNotificationsByUserId(ctx.user.id, input.limit);
+      }),
+
+    // Contar notificações não lidas
+    countUnread: protectedProcedure
+      .query(async ({ ctx }) => {
+        return db.countUnreadNotifications(ctx.user.id);
+      }),
+
+    // Marcar notificação como lida
+    markAsRead: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        // Verificar se a notificação pertence ao usuário
+        const notifications = await db.getNotificationsByUserId(ctx.user.id);
+        const notification = notifications.find(n => n.id === input.id);
+        
+        if (!notification) {
+          throw new TRPCError({ 
+            code: 'NOT_FOUND', 
+            message: 'Notificação não encontrada' 
+          });
+        }
+        
+        await db.markNotificationAsRead(input.id);
+        return { success: true };
+      }),
+
+    // Marcar todas as notificações como lidas
+    markAllAsRead: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        await db.markAllNotificationsAsRead(ctx.user.id);
+        return { success: true };
+      }),
+
+    // Excluir notificação
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        // Verificar se a notificação pertence ao usuário
+        const notifications = await db.getNotificationsByUserId(ctx.user.id);
+        const notification = notifications.find(n => n.id === input.id);
+        
+        if (!notification) {
+          throw new TRPCError({ 
+            code: 'NOT_FOUND', 
+            message: 'Notificação não encontrada' 
+          });
+        }
+        
+        await db.deleteNotification(input.id);
+        return { success: true };
       }),
   }),
 

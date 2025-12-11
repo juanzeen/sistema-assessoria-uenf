@@ -367,3 +367,132 @@
 - [x] Verificar rotas tRPC criadas
 - [x] Confirmar componente EditServicePermissionsDialog
 - [x] Validar lógica de filtro de serviçosde solicitar serviço
+
+
+## Nova Funcionalidade: Upload de Arquivos Anexos
+
+### Backend
+- [ ] Criar rotas tRPC para upload de arquivos (uploadFile, getAttachments, deleteAttachment)
+- [ ] Implementar integração com S3 usando storagePut
+- [ ] Validar tamanho máximo de arquivo (ex: 10MB)
+- [ ] Validar tipos de arquivo permitidos (imagens, PDFs, documentos)
+- [ ] Salvar metadados dos anexos no banco (tabela attachments já existe)
+
+### Frontend
+- [ ] Criar componente FileUpload para seleção e upload de arquivos
+- [ ] Implementar preview de imagens antes do upload
+- [ ] Mostrar progresso de upload
+- [ ] Criar lista de anexos com opção de download e exclusão
+- [ ] Integrar componente nas páginas de detalhes de solicitação
+- [ ] Adicionar validação de tamanho e tipo no frontend
+
+### Testes
+- [ ] Testar upload de arquivo válido
+- [ ] Testar validação de tamanho máximo
+- [ ] Testar validação de tipo de arquivo
+- [ ] Testar listagem de anexos
+- [ ] Testar exclusão de anexo
+
+## Nova Funcionalidade: Sistema de Notificações In-App
+
+### Backend
+- [ ] Criar tabela notifications no banco de dados
+- [ ] Criar rotas tRPC (getNotifications, markAsRead, markAllAsRead, getUnreadCount)
+- [ ] Implementar lógica de criação de notificações automáticas
+- [ ] Notificar quando status de solicitação muda
+- [ ] Notificar quando solicitação é atribuída
+- [ ] Notificar quando novo comentário é adicionado
+
+### Frontend
+- [ ] Criar componente NotificationCenter no header
+- [ ] Adicionar ícone de sino com badge de contagem
+- [ ] Criar dropdown com lista de notificações
+- [ ] Implementar atualização automática (polling ou websocket)
+- [ ] Adicionar opção de marcar como lida
+- [ ] Adicionar opção de marcar todas como lidas
+- [ ] Criar link direto para solicitação relacionada
+
+### Testes
+- [ ] Testar criação de notificação
+- [ ] Testar contagem de não lidas
+- [ ] Testar marcação como lida
+- [ ] Testar listagem de notificações
+
+## Nova Funcionalidade: Exportação de Relatórios
+
+### Backend
+- [ ] Instalar biblioteca para geração de Excel (exceljs ou xlsx)
+- [ ] Instalar biblioteca para geração de PDF (pdfkit ou jspdf)
+- [ ] Criar rota tRPC para exportar solicitações para Excel
+- [ ] Criar rota tRPC para exportar solicitações para PDF
+- [ ] Criar rota tRPC para exportar dashboard para Excel
+- [ ] Implementar formatação de dados para exportação
+- [ ] Adicionar opções de personalização (colunas, período)
+
+### Frontend
+- [ ] Adicionar botões de exportação nas páginas de listagem
+- [ ] Adicionar botões de exportação no dashboard
+- [ ] Criar modal de opções de exportação
+- [ ] Implementar download automático do arquivo gerado
+- [ ] Adicionar indicador de progresso durante exportação
+
+### Testes
+- [ ] Testar exportação para Excel
+- [ ] Testar exportação para PDF
+- [ ] Testar filtros de período na exportação
+- [ ] Testar personalização de colunas
+
+
+## Nova Funcionalidade: Upload de Arquivos Anexos
+
+### Sistema de Anexos
+- [x] Tabela `attachments` no schema (já existia)
+- [x] Funções de banco de dados (getAttachmentsByRequestId, createAttachment, deleteAttachment)
+- [x] Rotas tRPC (upload, list, delete)
+- [x] Integração com S3 para armazenamento de arquivos
+- [x] Componente FileUpload com validação de tamanho (10MB) e tipos
+- [x] Componente AttachmentList com preview de imagens
+- [x] Integração em RequestDetail.tsx (usuários podem fazer upload)
+- [x] Integração em TeamRequestDetail.tsx (equipe visualiza anexos)
+- [x] Registro automático de uploads no histórico de atividades
+
+
+## Nova Funcionalidade: Sistema de Notificações In-App
+
+### Estrutura de Banco de Dados
+- [x] Criar tabela `notifications` (id, userId, title, message, type, read, createdAt, requestId)
+- [x] Adicionar índices para otimizar consultas por userId e read
+- [x] Executar migração do banco de dados
+
+### Rotas tRPC (Backend)
+- [x] Criar rota para listar notificações do usuário
+- [x] Criar rota para marcar notificação como lida
+- [x] Criar rota para marcar todas como lidas
+- [x] Criar rota para contar notificações não lidas
+- [x] Criar função para criar notificação automaticamente em eventos do sistema
+
+### Interface (Frontend)
+- [x] Criar componente NotificationBell no header
+- [x] Adicionar badge com contador de não lidas
+- [x] Criar dropdown de notificações com lista
+- [x] Implementar diferenciação visual por tipo (info, success, warning, error)
+- [x] Adicionar link direto para solicitação relacionada
+- [x] Implementar polling para atualização automática (30s)
+- [x] Adicionar botão "Marcar todas como lidas"
+
+### Eventos que Geram Notificações
+- [x] Nova solicitação criada (notifica equipe)
+- [x] Solicitação atribuída (notifica responsável)
+- [x] Status alterado (notifica solicitante)
+- [x] Prioridade alterada (notifica solicitante)
+- [x] Novo comentário da equipe (notifica solicitante)
+- [x] Novo comentário do solicitante (notifica equipe atribuída)
+- [x] Solicitação concluída (notifica solicitante)
+- [x] Cadastro aprovado (notifica solicitante)
+
+### Testes
+- [x] Testar criação de notificações
+- [x] Testar listagem de notificações
+- [x] Testar marcação como lida
+- [x] Testar contador de não lidas
+- [x] Testar polling automático (implementado no componente)
