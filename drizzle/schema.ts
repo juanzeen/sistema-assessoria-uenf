@@ -210,16 +210,16 @@ export const userServicePermissions = mysqlTable("userServicePermissions", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }), // Usuário
   serviceType: mysqlEnum("serviceType", [
+    "cobertura_jornalistica",
     "cobertura_fotografica",
-    "cobertura_video",
-    "design_grafico",
-    "assessoria_imprensa",
-    "redes_sociais",
-    "producao_conteudo",
-    "evento_institucional",
-    "comunicacao_interna",
-    "identidade_visual",
-    "outros"
+    "gravacao_audiovisual",
+    "planejamento_estrategico",
+    "criacao_identidade_visual",
+    "divulgacao_redes_sociais",
+    "producao_videos",
+    "publicacao_site",
+    "divulgacao_servicos",
+    "divulgacao_eventos"
   ]).notNull(), // Tipo de serviço permitido
   grantedAt: bigint("grantedAt", { mode: "number" }).notNull(), // Unix timestamp em ms
   grantedBy: int("grantedBy").notNull().references(() => users.id), // Admin que concedeu

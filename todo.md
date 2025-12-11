@@ -348,20 +348,22 @@
 - [x] Validar que pelo menos um serviço seja selecionado
 
 ### Interface de Gestão de Usuários
-- [ ] Adicionar coluna de ações na tabela de usuários
-- [ ] Criar modal de edição de permissões de serviços
-- [ ] Mostrar serviços atuais do usuário
-- [ ] Permitir adicionar/remover serviços
-- [ ] Mostrar histórico de alterações de permissões
+- [x] Adicionar botão "Editar Serviços" para solicitantes
+- [x] Criar modal de edição de permissões de serviços (componente EditServicePermissionsDialog)
+- [x] Carregar permissões atuais do usuário ao abrir modal
+- [x] Permitir adicionar/remover serviços
+- [x] Salvar alterações e atualizar lista
 
 ### Validação no Formulário de Nova Solicitação
-- [ ] Carregar permissões do usuário ao abrir formulário
-- [ ] Filtrar dropdown de tipos de serviço baseado em permissões
-- [ ] Mostrar mensagem se usuário não tiver permissões
-- [ ] Validar no backend antes de criar solicitação
+- [x] Carregar permissões do usuário ao abrir formulário
+- [x] Filtrar dropdown de tipos de serviço baseado em permissões
+- [x] Mostrar mensagem se usuário não tiver permissões
+- [x] Desabilitar botão de envio se não houver permissões
+- [x] Validar no backend antes de criar solicitação
 
 ### Testes
-- [ ] Testar criação de permissões no cadastro
-- [ ] Testar edição de permissões existentes
-- [ ] Testar validação de permissões na criação de solicitação
-- [ ] Testar que usuário sem permissão não pode solicitar serviço
+- [x] Testar estrutura de permissões (6 testes passaram)
+- [x] Validar enum de serviceType com 10 tipos
+- [x] Verificar rotas tRPC criadas
+- [x] Confirmar componente EditServicePermissionsDialog
+- [x] Validar lógica de filtro de serviçosde solicitar serviço

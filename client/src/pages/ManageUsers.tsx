@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
+import { EditServicePermissionsDialog } from "@/components/EditServicePermissionsDialog";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Administrador",
@@ -51,7 +52,8 @@ export default function ManageUsers() {
   const [newDepartment, setNewDepartment] = useState("");
   const [isDepartmentDialogOpen, setIsDepartmentDialogOpen] = useState(false);
   const [isServicesDialogOpen, setIsServicesDialogOpen] = useState(false);
-  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [editServicesUserId, setEditServicesUserId] = useState<number | null>(null);
+  const [editServicesUserName, setEditServicesUserName] = useState("");
 
   const { data: users, isLoading, refetch } = trpc.users.list.useQuery();
   const promoteToTeamMutation = trpc.users.promoteToTeam.useMutation();
@@ -439,6 +441,18 @@ export default function ManageUsers() {
                           </DialogContent>
                         </Dialog>
                         <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditServicesUserId(regularUser.id);
+                            setEditServicesUserName(regularUser.name || regularUser.email || 'Usuário');
+                            setIsServicesDialogOpen(true);
+                          }}
+                        >
+                          <Settings className="mr-2 h-4 w-4" />
+                          Editar Serviços
+                        </Button>
+                        <Button
                           variant="default"
                           size="sm"
                           onClick={() => handlePromoteToTeam(regularUser.id)}
@@ -502,6 +516,21 @@ export default function ManageUsers() {
           </Card>
         </div>
       </div>
+
+      {/* Modal de Edição de Permissões de Serviços */}
+      {editServicesUserId && (
+        <EditServicePermissionsDialog
+          open={isServicesDialogOpen}
+          onOpenChange={setIsServicesDialogOpen}
+          userId={editServicesUserId}
+          userName={editServicesUserName}
+          onSuccess={() => {
+            refetch();
+            setEditServicesUserId(null);
+            setEditServicesUserName("");
+          }}
+        />
+      )}
     </div>
   );
 }

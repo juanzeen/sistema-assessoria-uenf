@@ -19,6 +19,17 @@ export default function NewRequest() {
   const [serviceType, setServiceType] = useState<string>("");
   const [description, setDescription] = useState("");
 
+  // Carregar permissões de serviços do usuário
+  const { data: userPermissions, isLoading: loadingPermissions } = trpc.users.getServicePermissions.useQuery(
+    { userId: user?.id || 0 },
+    { enabled: !!user?.id && user?.role === 'user' }
+  );
+
+  // Filtrar serviços disponíveis baseado nas permissões
+  const availableServices = user?.role === 'user' && userPermissions
+    ? SERVICE_TYPES.filter(type => (userPermissions as string[]).includes(type.value))
+    : SERVICE_TYPES;
+
 
   const [requestId, setRequestId] = useState<number | null>(null);
   const [showFileUpload, setShowFileUpload] = useState(false);
@@ -89,6 +100,14 @@ export default function NewRequest() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              {user?.role === 'user' && availableServices.length === 0 && !loadingPermissions && (
+                <div className="mb-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                  <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                    <strong>Atenção:</strong> Você ainda não possui permissão para solicitar nenhum serviço. 
+                    Entre em contato com a administração para solicitar acesso.
+                  </p>
+                </div>
+              )}
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-2">
                   <Label htmlFor="serviceType">Tipo de Serviço *</Label>
@@ -97,7 +116,7 @@ export default function NewRequest() {
                       <SelectValue placeholder="Selecione o tipo de serviço" />
                     </SelectTrigger>
                     <SelectContent>
-                      {SERVICE_TYPES.map((type) => (
+                      {availableServices.map((type) => (
                         <SelectItem key={type.value} value={type.value}>
                           {type.label}
                         </SelectItem>
@@ -175,7 +194,7 @@ export default function NewRequest() {
                     </Button>
                     <Button
                       type="submit"
-                      disabled={createMutation.isPending}
+                      disabled={createMutation.isPending || (user?.role === 'user' && availableServices.length === 0)}
                       className="flex-1"
                     >
                       {createMutation.isPending && (
