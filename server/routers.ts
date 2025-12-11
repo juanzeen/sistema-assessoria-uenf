@@ -561,6 +561,17 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
         
+        // Validar permissões de serviço (apenas para usuários comuns)
+        if (ctx.user.role === 'user') {
+          const hasPermission = await db.hasServicePermission(ctx.user.id, input.serviceType);
+          if (!hasPermission) {
+            throw new TRPCError({
+              code: 'FORBIDDEN',
+              message: 'Você não tem permissão para solicitar este tipo de serviço. Entre em contato com a administração.'
+            });
+          }
+        }
+        
         // Criar solicitação
         const requestId = await db.createRequest({
           requesterId: ctx.user.id,
@@ -1212,9 +1223,17 @@ export const appRouter = router({
 
     // Aprovar cadastro de solicitante (apenas admin)
     approveRegistration: adminProcedure
-      .input(z.object({ userId: z.number() }))
-      .mutation(async ({ input }) => {
+      .input(z.object({ 
+        userId: z.number(),
+        serviceTypes: z.array(z.string()).optional().default([]),
+      }))
+      .mutation(async ({ ctx, input }) => {
         await db.approveRequestor(input.userId);
+        
+        // Definir permissões de serviços se fornecidas
+        if (input.serviceTypes && input.serviceTypes.length > 0) {
+          await db.setUserServicePermissions(input.userId, input.serviceTypes, ctx.user.id);
+        }
         
         // Buscar informações do usuário para notificação
         const user = await db.getUserById(input.userId);
@@ -1380,6 +1399,47 @@ export const appRouter = router({
         }
         
         await db.deleteUser(input.userId);
+        return { success: true };
+      }),
+
+    // Definir permissões de serviços de um usuário (apenas admin)
+    setServicePermissions: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        serviceTypes: z.array(z.string()),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await db.setUserServicePermissions(input.userId, input.serviceTypes, ctx.user.id);
+        return { success: true };
+      }),
+
+    // Obter permissões de serviços de um usuário
+    getServicePermissions: protectedProcedure
+      .input(z.object({ userId: z.number() }))
+      .query(async ({ input }) => {
+        const permissions = await db.getUserServicePermissions(input.userId);
+        return permissions.map(p => p.serviceType);
+      }),
+
+    // Adicionar permissão de serviço individual (apenas admin)
+    addServicePermission: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        serviceType: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await db.addUserServicePermission(input.userId, input.serviceType, ctx.user.id);
+        return { success: true };
+      }),
+
+    // Remover permissão de serviço individual (apenas admin)
+    removeServicePermission: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        serviceType: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await db.removeUserServicePermission(input.userId, input.serviceType);
         return { success: true };
       }),
   }),

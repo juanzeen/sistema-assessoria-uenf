@@ -18,7 +18,9 @@ import {
   comments,
   InsertComment,
   massMessages,
-  InsertMassMessage
+  InsertMassMessage,
+  userServicePermissions,
+  InsertUserServicePermission
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -995,4 +997,128 @@ export async function getMassMessageById(id: number) {
     .limit(1);
   
   return result[0] || null;
+}
+
+
+// ========================================
+// User Service Permissions Functions
+// ========================================
+
+/**
+ * Define permissões de serviços para um usuário (substitui todas as permissões existentes)
+ */
+export async function setUserServicePermissions(
+  userId: number,
+  serviceTypes: string[],
+  grantedBy: number
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Remover permissões existentes
+  await db.delete(userServicePermissions).where(eq(userServicePermissions.userId, userId));
+  
+  // Adicionar novas permissões
+  if (serviceTypes.length > 0) {
+    const permissions: InsertUserServicePermission[] = serviceTypes.map(serviceType => ({
+      userId,
+      serviceType: serviceType as any,
+      grantedAt: Date.now(),
+      grantedBy
+    }));
+    
+    await db.insert(userServicePermissions).values(permissions);
+  }
+  
+  return true;
+}
+
+/**
+ * Obter permissões de serviços de um usuário
+ */
+export async function getUserServicePermissions(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db
+    .select()
+    .from(userServicePermissions)
+    .where(eq(userServicePermissions.userId, userId));
+}
+
+/**
+ * Adicionar permissão de serviço individual
+ */
+export async function addUserServicePermission(
+  userId: number,
+  serviceType: string,
+  grantedBy: number
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Verificar se já existe
+  const existing = await db
+    .select()
+    .from(userServicePermissions)
+    .where(
+      and(
+        eq(userServicePermissions.userId, userId),
+        eq(userServicePermissions.serviceType, serviceType as any)
+      )
+    )
+    .limit(1);
+  
+  if (existing.length > 0) {
+    return existing[0];
+  }
+  
+  const result = await db.insert(userServicePermissions).values({
+    userId,
+    serviceType: serviceType as any,
+    grantedAt: Date.now(),
+    grantedBy
+  });
+  
+  return result;
+}
+
+/**
+ * Remover permissão de serviço individual
+ */
+export async function removeUserServicePermission(userId: number, serviceType: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .delete(userServicePermissions)
+    .where(
+      and(
+        eq(userServicePermissions.userId, userId),
+        eq(userServicePermissions.serviceType, serviceType as any)
+      )
+    );
+  
+  return true;
+}
+
+/**
+ * Verificar se usuário tem permissão para um serviço
+ */
+export async function hasServicePermission(userId: number, serviceType: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db
+    .select()
+    .from(userServicePermissions)
+    .where(
+      and(
+        eq(userServicePermissions.userId, userId),
+        eq(userServicePermissions.serviceType, serviceType as any)
+      )
+    )
+    .limit(1);
+  
+  return result.length > 0;
 }

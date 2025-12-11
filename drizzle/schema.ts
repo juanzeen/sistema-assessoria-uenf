@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, bigint } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, bigint, index } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -201,3 +201,32 @@ export const massMessages = mysqlTable("massMessages", {
 
 export type MassMessage = typeof massMessages.$inferSelect;
 export type InsertMassMessage = typeof massMessages.$inferInsert;
+
+/**
+ * Permissões de serviços por usuário
+ * Define quais tipos de serviço cada usuário pode solicitar
+ */
+export const userServicePermissions = mysqlTable("userServicePermissions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }), // Usuário
+  serviceType: mysqlEnum("serviceType", [
+    "cobertura_fotografica",
+    "cobertura_video",
+    "design_grafico",
+    "assessoria_imprensa",
+    "redes_sociais",
+    "producao_conteudo",
+    "evento_institucional",
+    "comunicacao_interna",
+    "identidade_visual",
+    "outros"
+  ]).notNull(), // Tipo de serviço permitido
+  grantedAt: bigint("grantedAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+  grantedBy: int("grantedBy").notNull().references(() => users.id), // Admin que concedeu
+}, (table) => ({
+  userIdIdx: index("userServicePermissions_userId_idx").on(table.userId),
+  userServiceIdx: index("userServicePermissions_userId_serviceType_idx").on(table.userId, table.serviceType),
+}));
+
+export type UserServicePermission = typeof userServicePermissions.$inferSelect;
+export type InsertUserServicePermission = typeof userServicePermissions.$inferInsert;

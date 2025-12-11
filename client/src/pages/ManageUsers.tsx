@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Shield, Users, UserPlus, UserMinus, ArrowLeft, Ban, Trash2, Unlock } from "lucide-react";
+import { Loader2, Shield, Users, UserPlus, UserMinus, ArrowLeft, Ban, Trash2, Unlock, Settings } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -30,12 +31,27 @@ const ROLE_COLORS: Record<string, string> = {
   user: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
 };
 
+const SERVICE_TYPES = [
+  { value: "cobertura_jornalistica", label: "Cobertura Jornalística" },
+  { value: "cobertura_fotografica", label: "Cobertura Fotográfica" },
+  { value: "gravacao_audiovisual", label: "Gravação Audiovisual" },
+  { value: "planejamento_estrategico", label: "Planejamento Estratégico" },
+  { value: "criacao_identidade_visual", label: "Criação de Identidade Visual" },
+  { value: "divulgacao_redes_sociais", label: "Divulgação em Redes Sociais" },
+  { value: "producao_videos", label: "Produção de Vídeos" },
+  { value: "publicacao_site", label: "Publicação no Site" },
+  { value: "divulgacao_servicos", label: "Divulgação de Serviços" },
+  { value: "divulgacao_eventos", label: "Divulgação de Eventos" },
+];
+
 export default function ManageUsers() {
   const { user, loading: authLoading } = useAuth();
   const [, setLocation] = useLocation();
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [newDepartment, setNewDepartment] = useState("");
   const [isDepartmentDialogOpen, setIsDepartmentDialogOpen] = useState(false);
+  const [isServicesDialogOpen, setIsServicesDialogOpen] = useState(false);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
 
   const { data: users, isLoading, refetch } = trpc.users.list.useQuery();
   const promoteToTeamMutation = trpc.users.promoteToTeam.useMutation();
@@ -44,6 +60,7 @@ export default function ManageUsers() {
   const blockUserMutation = trpc.users.blockUser.useMutation();
   const unblockUserMutation = trpc.users.unblockUser.useMutation();
   const deleteUserMutation = trpc.users.deleteUser.useMutation();
+  const setServicePermissionsMutation = trpc.users.setServicePermissions.useMutation();
 
   if (authLoading || isLoading) {
     return (

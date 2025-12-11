@@ -324,3 +324,44 @@
 - [x] Testar histórico de mensagens
 - [x] Testar permissões (apenas admin)
 - [x] 6 de 8 testes passaram (2 com timeout de e-mail, não erro de lógica)
+
+
+## Nova Funcionalidade: Sistema de Permissões de Serviços por Usuário
+
+### Estrutura de Banco de Dados
+- [x] Criar tabela `userServicePermissions` (userId, serviceType, grantedAt, grantedBy)
+- [x] Adicionar índices para otimizar consultas por userId
+- [x] Executar migração do banco de dados
+
+### Rotas tRPC (Backend)
+- [x] Criar rota para definir permissões de serviços de um usuário
+- [x] Criar rota para obter permissões de serviços de um usuário
+- [x] Criar rota para adicionar permissão de serviço individual
+- [x] Criar rota para remover permissão de serviço individual
+- [x] Atualizar rota de aprovação de cadastro para aceitar permissões de serviços
+- [x] Atualizar rota de criação de solicitação para validar permissões
+
+### Interface de Aprovação de Cadastros
+- [x] Adicionar seleção de serviços no modal de aprovação
+- [x] Criar checkboxes para cada tipo de serviço
+- [x] Adicionar botões de seleção rápida (Todos, Nenhum)
+- [x] Validar que pelo menos um serviço seja selecionado
+
+### Interface de Gestão de Usuários
+- [ ] Adicionar coluna de ações na tabela de usuários
+- [ ] Criar modal de edição de permissões de serviços
+- [ ] Mostrar serviços atuais do usuário
+- [ ] Permitir adicionar/remover serviços
+- [ ] Mostrar histórico de alterações de permissões
+
+### Validação no Formulário de Nova Solicitação
+- [ ] Carregar permissões do usuário ao abrir formulário
+- [ ] Filtrar dropdown de tipos de serviço baseado em permissões
+- [ ] Mostrar mensagem se usuário não tiver permissões
+- [ ] Validar no backend antes de criar solicitação
+
+### Testes
+- [ ] Testar criação de permissões no cadastro
+- [ ] Testar edição de permissões existentes
+- [ ] Testar validação de permissões na criação de solicitação
+- [ ] Testar que usuário sem permissão não pode solicitar serviço
