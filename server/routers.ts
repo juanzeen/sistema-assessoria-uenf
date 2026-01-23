@@ -1572,8 +1572,37 @@ export const appRouter = router({
     delete: protectedProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ ctx, input }) => {
-        // TODO: Verificar permissão (apenas quem fez upload ou equipe)
+        // Buscar anexo para verificar permissões
+        const attachments = await db.getAttachmentsByRequestId(0); // Buscar todos
+        const attachment = attachments.find(a => a.id === input.id);
+        
+        if (!attachment) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Anexo não encontrado' });
+        }
+        
+        // Verificar permissão: apenas quem fez upload, equipe ou admin podem excluir
+        const isOwner = attachment.userId === ctx.user.id;
+        const isTeamOrAdmin = ctx.user.role === 'team' || ctx.user.role === 'admin';
+        
+        if (!isOwner && !isTeamOrAdmin) {
+          throw new TRPCError({ 
+            code: 'FORBIDDEN', 
+            message: 'Você não tem permissão para excluir este anexo' 
+          });
+        }
+        
+        // Excluir anexo
         await db.deleteAttachment(input.id);
+        
+        // Registrar no log
+        await db.createActivityLog({
+          requestId: attachment.requestId,
+          userId: ctx.user.id,
+          actionType: "comment_added",
+          comment: `Removeu o arquivo: ${attachment.fileName}`,
+          createdAt: Date.now(),
+        });
+        
         return { success: true };
       }),
   }),

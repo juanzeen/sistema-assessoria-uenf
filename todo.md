@@ -503,3 +503,11 @@
 - [x] Adicionar componente FileUpload na página TeamRequestDetail
 - [x] Permitir que membros da equipe anexem arquivos às solicitações
 - [x] Testar funcionalidade de upload pela equipe
+
+
+## Melhoria: Exclusão de Anexos pela Equipe
+
+- [x] Adicionar botão de exclusão no componente AttachmentList
+- [x] Implementar confirmação de exclusão com dialog
+- [x] Adicionar permissão para equipe excluir anexos
+- [x] Testar funcionalidade de exclusão

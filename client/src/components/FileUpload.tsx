@@ -1,9 +1,20 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
-import { Upload, X, File, Image as ImageIcon, FileText, Loader2 } from "lucide-react";
+import { Upload, X, File, Image as ImageIcon, FileText, Loader2, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/_core/hooks/useAuth";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface FileUploadProps {
   requestId: number;
@@ -147,7 +158,38 @@ interface AttachmentListProps {
 }
 
 export function AttachmentList({ requestId }: AttachmentListProps) {
+  const { user } = useAuth();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [attachmentToDelete, setAttachmentToDelete] = useState<number | null>(null);
   const { data: attachments, isLoading, refetch } = trpc.attachments.list.useQuery({ requestId });
+  
+  const deleteMutation = trpc.attachments.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Anexo excluído com sucesso!");
+      refetch();
+      setDeleteDialogOpen(false);
+      setAttachmentToDelete(null);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao excluir anexo");
+    },
+  });
+  
+  const handleDeleteClick = (attachmentId: number) => {
+    setAttachmentToDelete(attachmentId);
+    setDeleteDialogOpen(true);
+  };
+  
+  const handleConfirmDelete = () => {
+    if (attachmentToDelete) {
+      deleteMutation.mutate({ id: attachmentToDelete });
+    }
+  };
+  
+  const canDelete = (attachment: any) => {
+    // Usuário pode excluir se for o dono do arquivo ou se for equipe/admin
+    return attachment.userId === user?.id || user?.role === 'team' || user?.role === 'admin';
+  };
 
   const getFileIcon = (mimeType: string) => {
     if (mimeType.startsWith('image/')) return <ImageIcon className="h-5 w-5 text-blue-500" />;
@@ -179,32 +221,66 @@ export function AttachmentList({ requestId }: AttachmentListProps) {
   }
 
   return (
-    <div className="space-y-2">
-      {attachments.map((attachment) => (
-        <Card key={attachment.id} className="p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-          <a
-            href={attachment.fileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3"
-          >
-            {getFileIcon(attachment.mimeType)}
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{attachment.fileName}</p>
-              <p className="text-xs text-gray-500">
-                {formatFileSize(attachment.fileSize)} • {new Date(attachment.createdAt).toLocaleDateString('pt-BR')}
-              </p>
+    <>
+      <div className="space-y-2">
+        {attachments.map((attachment) => (
+          <Card key={attachment.id} className="p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <div className="flex items-center gap-3">
+              <a
+                href={attachment.fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 flex-1 min-w-0"
+              >
+                {getFileIcon(attachment.mimeType)}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{attachment.fileName}</p>
+                  <p className="text-xs text-gray-500">
+                    {formatFileSize(attachment.fileSize)} • {new Date(attachment.createdAt).toLocaleDateString('pt-BR')}
+                  </p>
+                </div>
+                {attachment.mimeType.startsWith('image/') && (
+                  <img 
+                    src={attachment.fileUrl} 
+                    alt={attachment.fileName}
+                    className="h-12 w-12 object-cover rounded"
+                  />
+                )}
+              </a>
+              {canDelete(attachment) && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleDeleteClick(attachment.id)}
+                  className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
             </div>
-            {attachment.mimeType.startsWith('image/') && (
-              <img 
-                src={attachment.fileUrl} 
-                alt={attachment.fileName}
-                className="h-12 w-12 object-cover rounded"
-              />
-            )}
-          </a>
-        </Card>
-      ))}
-    </div>
+          </Card>
+        ))}
+      </div>
+      
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir este anexo? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
