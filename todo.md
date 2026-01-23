@@ -496,3 +496,10 @@
 - [x] Testar marcação como lida
 - [x] Testar contador de não lidas
 - [x] Testar polling automático (implementado no componente)
+
+
+## Melhoria: Upload de Arquivos pela Equipe
+
+- [x] Adicionar componente FileUpload na página TeamRequestDetail
+- [x] Permitir que membros da equipe anexem arquivos às solicitações
+- [x] Testar funcionalidade de upload pela equipe

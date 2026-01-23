@@ -14,7 +14,7 @@ import { Loader2, ArrowLeft, Calendar, User, UserPlus, Edit } from "lucide-react
 import { useLocation, useRoute } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AttachmentList } from "@/components/FileUpload";
+import { AttachmentList, FileUpload } from "@/components/FileUpload";
 import { RequestTimeline } from "@/components/RequestTimeline";
 
 export default function TeamRequestDetail() {
@@ -407,9 +407,17 @@ export default function TeamRequestDetail() {
             <Card>
               <CardHeader>
                 <CardTitle>Anexos</CardTitle>
+                <CardDescription>Adicione arquivos relacionados à solicitação</CardDescription>
               </CardHeader>
-              <CardContent>
-                <AttachmentList requestId={request.id} />
+              <CardContent className="space-y-6">
+                <FileUpload 
+                  requestId={request.id} 
+                  onUploadComplete={() => refetch()}
+                />
+                <div className="border-t pt-6">
+                  <h4 className="text-sm font-medium mb-4">Arquivos Anexados</h4>
+                  <AttachmentList requestId={request.id} />
+                </div>
               </CardContent>
             </Card>
 
