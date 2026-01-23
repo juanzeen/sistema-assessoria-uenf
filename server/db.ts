@@ -212,7 +212,7 @@ export async function updateRequestAssignedAt(id: number, assignedAt: number) {
   }).where(eq(requests.id, id));
 }
 
-export async function updateRequest(id: number, data: Partial<{status: string, priority: string, completedAt: number}>) {
+export async function updateRequest(id: number, data: Partial<{status: string, priority: string, completedAt: number, deadline: number | null}>) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   

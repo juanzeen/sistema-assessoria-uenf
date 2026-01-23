@@ -106,6 +106,13 @@
       "when": 1765462952575,
       "tag": "0014_lying_vindicator",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "5",
+      "when": 1769137700076,
+      "tag": "0015_condemned_firestar",
+      "breakpoints": true
     }
   ]
 }

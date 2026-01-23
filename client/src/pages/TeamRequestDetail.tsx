@@ -28,6 +28,8 @@ export default function TeamRequestDetail() {
   const [isPriorityDialogOpen, setIsPriorityDialogOpen] = useState(false);
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
   const [isCoResponsibleDialogOpen, setIsCoResponsibleDialogOpen] = useState(false);
+  const [isDeadlineDialogOpen, setIsDeadlineDialogOpen] = useState(false);
+  const [newDeadline, setNewDeadline] = useState("");
 
   const requestId = params?.id ? parseInt(params.id) : 0;
   
@@ -82,6 +84,18 @@ export default function TeamRequestDetail() {
     },
     onError: (error) => {
       toast.error(error.message || "Erro ao adicionar co-responsável");
+    },
+  });
+
+  const updateDeadlineMutation = trpc.requests.updateDeadline.useMutation({
+    onSuccess: () => {
+      toast.success("Prazo atualizado com sucesso!");
+      setIsDeadlineDialogOpen(false);
+      setNewDeadline("");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao atualizar prazo");
     },
   });
 
@@ -302,6 +316,67 @@ export default function TeamRequestDetail() {
                       </DialogContent>
                     </Dialog>
 
+                    <Dialog open={isDeadlineDialogOpen} onOpenChange={setIsDeadlineDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <Calendar className="mr-2 h-4 w-4" />
+                          Definir Prazo
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Definir Prazo da Solicitação</DialogTitle>
+                          <DialogDescription>
+                            Defina uma data limite para conclusão desta solicitação
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <Label>Data do Prazo</Label>
+                            <input
+                              type="date"
+                              value={newDeadline}
+                              onChange={(e) => setNewDeadline(e.target.value)}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                          </div>
+                          <Button 
+                            onClick={() => {
+                              if (newDeadline) {
+                                const deadlineTimestamp = new Date(newDeadline).setHours(23, 59, 59, 999);
+                                updateDeadlineMutation.mutate({
+                                  requestId: request.id,
+                                  deadline: deadlineTimestamp,
+                                });
+                              }
+                            }}
+                            disabled={updateDeadlineMutation.isPending || !newDeadline}
+                            className="w-full"
+                          >
+                            {updateDeadlineMutation.isPending ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : null}
+                            Definir Prazo
+                          </Button>
+                          {request.deadline && (
+                            <Button 
+                              variant="outline"
+                              onClick={() => {
+                                updateDeadlineMutation.mutate({
+                                  requestId: request.id,
+                                  deadline: null,
+                                });
+                              }}
+                              disabled={updateDeadlineMutation.isPending}
+                              className="w-full"
+                            >
+                              Remover Prazo
+                            </Button>
+                          )}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+
                     {primaryAssignment && (
                       <Dialog open={isCoResponsibleDialogOpen} onOpenChange={setIsCoResponsibleDialogOpen}>
                         <DialogTrigger asChild>
@@ -369,6 +444,22 @@ export default function TeamRequestDetail() {
                       {new Date(request.createdAt).toLocaleString('pt-BR')}
                     </p>
                   </div>
+                  {request.deadline && (
+                    <div>
+                      <Label className="text-gray-500 dark:text-gray-400">Prazo</Label>
+                      <p className={`font-medium flex items-center gap-2 ${
+                        request.deadline < Date.now() && request.status !== 'completed' && request.status !== 'cancelled'
+                          ? 'text-red-600 dark:text-red-400'
+                          : ''
+                      }`}>
+                        <Calendar className="h-4 w-4" />
+                        {new Date(request.deadline).toLocaleDateString('pt-BR')}
+                        {request.deadline < Date.now() && request.status !== 'completed' && request.status !== 'cancelled' && (
+                          <Badge variant="destructive" className="ml-2">Atrasado</Badge>
+                        )}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {primaryAssignment && (

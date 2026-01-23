@@ -511,3 +511,39 @@
 - [x] Implementar confirmação de exclusão com dialog
 - [x] Adicionar permissão para equipe excluir anexos
 - [x] Testar funcionalidade de exclusão
+
+
+## Nova Funcionalidade: Calendário Visual de Prazos e Deadlines
+
+### Estrutura de Dados
+- [x] Adicionar campo `deadline` (prazo) na tabela de solicitações
+- [x] Executar migração do banco de dados
+- [x] Adicionar campo deadline no formulário de criação de solicitações
+- [x] Permitir equipe definir/editar deadline das solicitações
+
+### Componente de Calendário
+- [x] Criar componente Calendar com visualização mensal
+- [x] Exibir solicitações organizadas por data de prazo
+- [x] Indicadores visuais por prioridade (cores diferentes)
+- [x] Indicadores visuais por status
+- [x] Modal com detalhes ao clicar em solicitação no calendário
+
+### Filtros e Funcionalidades
+- [x] Filtro por status (pendente, em andamento, concluído)
+- [x] Filtro por responsável
+- [x] Filtro por prioridade
+- [x] Navegação entre meses (anterior/próximo)
+- [x] Destacar dias com múltiplas solicitações
+- [x] Destacar prazos vencidos em vermelho
+
+### Interface
+- [x] Criar página "Calendário" para equipe
+- [x] Adicionar link no menu de navegação
+- [x] Responsividade mobile
+- [x] Legenda de cores e status
+
+### Testes
+- [x] Testar adição de deadline em solicitações
+- [x] Testar visualização no calendário
+- [x] Testar filtros
+- [x] Testar navegação entre meses

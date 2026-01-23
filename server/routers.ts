@@ -882,6 +882,40 @@ export const appRouter = router({
         return { success: true };
       }),
 
+    // Atualizar deadline/prazo (apenas equipe)
+    updateDeadline: teamProcedure
+      .input(z.object({
+        requestId: z.number(),
+        deadline: z.number().nullable(), // Unix timestamp em ms ou null para remover
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const now = Date.now();
+        
+        // Buscar solicitação atual
+        const request = await db.getRequestById(input.requestId);
+        if (!request) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
+        }
+        
+        // Atualizar deadline no banco
+        await db.updateRequest(input.requestId, { deadline: input.deadline });
+        
+        // Registrar no log
+        const deadlineText = input.deadline 
+          ? new Date(input.deadline).toLocaleDateString('pt-BR')
+          : "removido";
+        
+        await db.createActivityLog({
+          requestId: input.requestId,
+          userId: ctx.user.id,
+          actionType: "status_changed",
+          comment: `Definiu o prazo para: ${deadlineText}`,
+          createdAt: now,
+        });
+        
+        return { success: true };
+      }),
+
     // Atualizar status
     updateStatus: teamProcedure
       .input(z.object({

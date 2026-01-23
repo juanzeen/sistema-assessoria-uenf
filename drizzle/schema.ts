@@ -73,6 +73,7 @@ export const requests = mysqlTable("requests", {
   description: text("description").notNull(), // Observações do solicitante
   priority: priorityLevel.default("medium").notNull(), // Nível de urgência
   status: requestStatus.default("pending").notNull(),
+  deadline: bigint("deadline", { mode: "number" }), // Prazo/deadline em Unix timestamp ms
   createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
   updatedAt: bigint("updatedAt", { mode: "number" }).notNull(), // Unix timestamp em ms
   assignedAt: bigint("assignedAt", { mode: "number" }), // Quando foi atribuída

@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
-import { FileText, Users, BarChart3, Mail, CheckCircle, Clock, UserCircle } from "lucide-react";
+import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon } from "lucide-react";
 import { useLocation } from "wouter";
 import { NotificationBell } from "@/components/NotificationBell";
 
@@ -166,6 +166,22 @@ export default function Home() {
                   <CardTitle>Solicitações</CardTitle>
                   <CardDescription>
                     Visualize e gerencie todas as solicitações recebidas
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button className="w-full">Acessar</Button>
+                </CardContent>
+              </Card>
+
+              <Card 
+                className="hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => setLocation("/equipe/calendario")}
+              >
+                <CardHeader>
+                  <CalendarIcon className="h-12 w-12 text-indigo-500 mb-4" />
+                  <CardTitle>Calendário</CardTitle>
+                  <CardDescription>
+                    Visualize prazos e deadlines de forma gráfica
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

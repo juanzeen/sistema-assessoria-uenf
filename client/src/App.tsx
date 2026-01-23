@@ -22,6 +22,7 @@ import ManageUsers from "./pages/ManageUsers";
 import PendingRegistrations from "./pages/PendingRegistrations";
 import Profile from "./pages/Profile";
 import MassMessages from "./pages/MassMessages";
+import Calendar from "./pages/Calendar";
 
 function Router() {
   return (
@@ -44,6 +45,7 @@ function Router() {
       {/* Rotas para equipe */}
       <Route path="/equipe/solicitacoes" component={TeamRequests} />
       <Route path="/equipe/solicitacao/:id" component={TeamRequestDetail} />
+      <Route path="/equipe/calendario" component={Calendar} />
       <Route path="/equipe/relatorios" component={Reports} />
       <Route path="/equipe/configuracoes" component={EmailConfig} />
       <Route path="/equipe/templates" component={Templates} />
