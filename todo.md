@@ -547,3 +547,38 @@
 - [x] Testar visualização no calendário
 - [x] Testar filtros
 - [x] Testar navegação entre meses
+
+
+## Nova Funcionalidade: Visualização Kanban
+
+### Estrutura e Componente
+- [x] Instalar biblioteca @dnd-kit para drag-and-drop
+- [x] Criar componente KanbanBoard
+- [x] Definir colunas por status (Pendente, Atribuída, Em Andamento, Concluída, Cancelada)
+- [x] Criar componente KanbanCard para exibir solicitações
+
+### Funcionalidades de Drag-and-Drop
+- [x] Implementar drag-and-drop entre colunas
+- [x] Atualizar status automaticamente ao mover card
+- [x] Adicionar feedback visual durante drag (opacidade, highlight)
+- [x] Registrar mudança de status no histórico
+
+### Interface e UX
+- [x] Cards com informações essenciais (ID, tipo, prioridade, responsável)
+- [x] Cores por prioridade nos cards
+- [x] Contador de solicitações por coluna
+- [x] Scroll horizontal para colunas em mobile
+- [x] Link para detalhes ao clicar no card
+
+### Filtros e Navegação
+- [x] Filtro por prioridade
+- [x] Filtro por responsável (implementado via busca)
+- [x] Busca por texto
+- [x] Adicionar página /equipe/kanban
+- [x] Adicionar card no menu principal
+
+### Testes
+- [x] Testar drag-and-drop entre colunas
+- [x] Testar atualização de status
+- [x] Testar filtros
+- [x] Testar responsividade
