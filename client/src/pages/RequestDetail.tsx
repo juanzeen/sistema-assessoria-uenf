@@ -24,6 +24,11 @@ export default function RequestDetail() {
     { enabled: requestId > 0 }
   );
 
+  const { data: requestAnswers = [] } = trpc.requests.getAnswers.useQuery(
+    { requestId },
+    { enabled: requestId > 0 }
+  );
+
   const getServiceLabel = (value: string) => {
     return SERVICE_TYPES.find(t => t.value === value)?.label || value;
   };
@@ -159,6 +164,27 @@ export default function RequestDetail() {
                     {request.description}
                   </p>
                 </div>
+
+                {/* Perguntas e Respostas */}
+                {requestAnswers.length > 0 && (
+                  <div className="border-t pt-6">
+                    <Label className="text-gray-500 dark:text-gray-400 text-lg mb-4 block">
+                      Informações Adicionais
+                    </Label>
+                    <div className="space-y-4">
+                      {requestAnswers.map((answer) => (
+                        <div key={answer.id} className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                          <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            {answer.question}
+                          </Label>
+                          <p className="mt-2 text-gray-900 dark:text-gray-100 whitespace-pre-wrap">
+                            {answer.answer}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 

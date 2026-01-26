@@ -252,3 +252,53 @@ export const notifications = mysqlTable("notifications", {
 
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = typeof notifications.$inferInsert;
+
+/**
+ * Perguntas customizadas por tipo de serviço
+ * Permite que a equipe configure perguntas específicas para cada tipo de solicitação
+ */
+export const serviceQuestions = mysqlTable("serviceQuestions", {
+  id: int("id").autoincrement().primaryKey(),
+  serviceType: mysqlEnum("serviceType", [
+    "cobertura_jornalistica",
+    "cobertura_fotografica",
+    "gravacao_audiovisual",
+    "planejamento_estrategico",
+    "criacao_identidade_visual",
+    "divulgacao_redes_sociais",
+    "producao_videos",
+    "publicacao_site",
+    "divulgacao_servicos",
+    "divulgacao_eventos"
+  ]).notNull(), // Tipo de serviço ao qual a pergunta pertence
+  question: text("question").notNull(), // Texto da pergunta
+  order: int("order").default(0).notNull(), // Ordem de exibição
+  required: int("required").default(0).notNull(), // 0 = opcional, 1 = obrigatória
+  active: int("active").default(1).notNull(), // 0 = inativa, 1 = ativa
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+  createdBy: int("createdBy").notNull().references(() => users.id), // Membro da equipe que criou
+}, (table) => ({
+  serviceTypeIdx: index("serviceQuestions_serviceType_idx").on(table.serviceType),
+  serviceTypeOrderIdx: index("serviceQuestions_serviceType_order_idx").on(table.serviceType, table.order),
+}));
+
+export type ServiceQuestion = typeof serviceQuestions.$inferSelect;
+export type InsertServiceQuestion = typeof serviceQuestions.$inferInsert;
+
+/**
+ * Respostas às perguntas customizadas
+ * Armazena as respostas do solicitante para cada pergunta
+ */
+export const requestAnswers = mysqlTable("requestAnswers", {
+  id: int("id").autoincrement().primaryKey(),
+  requestId: int("requestId").notNull().references(() => requests.id, { onDelete: "cascade" }), // Solicitação relacionada
+  questionId: int("questionId").notNull().references(() => serviceQuestions.id, { onDelete: "cascade" }), // Pergunta respondida
+  answer: text("answer").notNull(), // Resposta do solicitante
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+}, (table) => ({
+  requestIdIdx: index("requestAnswers_requestId_idx").on(table.requestId),
+  questionIdIdx: index("requestAnswers_questionId_idx").on(table.questionId),
+}));
+
+export type RequestAnswer = typeof requestAnswers.$inferSelect;
+export type InsertRequestAnswer = typeof requestAnswers.$inferInsert;

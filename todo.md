@@ -582,3 +582,37 @@
 - [x] Testar atualização de status
 - [x] Testar filtros
 - [x] Testar responsividade
+
+
+## Nova Funcionalidade: Perguntas Customizadas por Tipo de Serviço
+
+### Estrutura de Banco de Dados
+- [x] Criar tabela `serviceQuestions` (id, serviceType, question, order, required, active, createdAt, createdBy)
+- [x] Criar tabela `requestAnswers` (id, requestId, questionId, answer, createdAt)
+- [x] Executar migração do banco de dados
+
+### Interface de Gerenciamento (Equipe)
+- [x] Criar página /equipe/perguntas para gerenciar perguntas
+- [x] Listar perguntas por tipo de serviço
+- [x] Adicionar nova pergunta com tipo de serviço, texto, ordem e obrigatoriedade
+- [x] Editar pergunta existente
+- [x] Excluir pergunta
+- [x] Reordenar perguntas (botões up/down)
+- [x] Ativar/desativar perguntas
+
+### Formulário de Criação de Solicitação
+- [x] Carregar perguntas após selecionar tipo de serviço
+- [x] Exibir perguntas dinamicamente
+- [x] Validar respostas obrigatórias
+- [x] Salvar respostas junto com a solicitação
+
+### Visualização de Respostas
+- [x] Exibir seção "Informações Adicionais" nos detalhes da solicitação
+- [x] Mostrar perguntas e respostas formatadas
+- [x] Exibir para solicitante e equipe
+
+### Testes
+- [x] Testar criação de perguntas
+- [x] Testar validação de respostas obrigatórias (implementado no frontend)
+- [x] Testar salvamento e recuperação de respostas
+- [x] Testar reordenação de perguntas

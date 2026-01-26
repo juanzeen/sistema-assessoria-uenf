@@ -557,6 +557,10 @@ export const appRouter = router({
           "divulgacao_eventos"
         ]),
         description: z.string().min(10),
+        answers: z.array(z.object({
+          questionId: z.number(),
+          answer: z.string(),
+        })).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
@@ -600,6 +604,18 @@ export const appRouter = router({
           ctx.user.name || ctx.user.email || "Usuário",
           input.serviceType
         );
+
+        // Salvar respostas às perguntas customizadas
+        if (input.answers && input.answers.length > 0) {
+          await db.saveRequestAnswers(
+            input.answers.map(answer => ({
+              requestId: Number(requestId),
+              questionId: answer.questionId,
+              answer: answer.answer,
+              createdAt: now,
+            }))
+          );
+        }
 
         return { requestId: Number(requestId) };
       }),
@@ -740,6 +756,15 @@ export const appRouter = router({
           assignments: assignedUsers,
           activityLog: activityLogWithUsers,
         };
+      }),
+
+    // Obter respostas às perguntas customizadas
+    getAnswers: protectedProcedure
+      .input(z.object({
+        requestId: z.number(),
+      }))
+      .query(async ({ input }) => {
+        return db.getRequestAnswers(input.requestId);
       }),
 
     // Aceitar/atribuir solicitação (equipe)
@@ -1802,6 +1827,115 @@ export const appRouter = router({
         }
         
         await db.deleteNotification(input.id);
+        return { success: true };
+      }),
+  }),
+
+  serviceQuestions: router({
+    // Listar perguntas de um tipo de serviço (apenas ativas)
+    list: publicProcedure
+      .input(z.object({
+        serviceType: z.enum([
+          "cobertura_jornalistica",
+          "cobertura_fotografica",
+          "gravacao_audiovisual",
+          "planejamento_estrategico",
+          "criacao_identidade_visual",
+          "divulgacao_redes_sociais",
+          "producao_videos",
+          "publicacao_site",
+          "divulgacao_servicos",
+          "divulgacao_eventos"
+        ]),
+      }))
+      .query(async ({ input }) => {
+        return db.getServiceQuestions(input.serviceType);
+      }),
+
+    // Listar todas as perguntas de um tipo de serviço (incluindo inativas, para gerenciamento)
+    listAll: teamProcedure
+      .input(z.object({
+        serviceType: z.enum([
+          "cobertura_jornalistica",
+          "cobertura_fotografica",
+          "gravacao_audiovisual",
+          "planejamento_estrategico",
+          "criacao_identidade_visual",
+          "divulgacao_redes_sociais",
+          "producao_videos",
+          "publicacao_site",
+          "divulgacao_servicos",
+          "divulgacao_eventos"
+        ]),
+      }))
+      .query(async ({ input }) => {
+        return db.getAllServiceQuestions(input.serviceType);
+      }),
+
+    // Criar nova pergunta
+    create: teamProcedure
+      .input(z.object({
+        serviceType: z.enum([
+          "cobertura_jornalistica",
+          "cobertura_fotografica",
+          "gravacao_audiovisual",
+          "planejamento_estrategico",
+          "criacao_identidade_visual",
+          "divulgacao_redes_sociais",
+          "producao_videos",
+          "publicacao_site",
+          "divulgacao_servicos",
+          "divulgacao_eventos"
+        ]),
+        question: z.string().min(1),
+        order: z.number().default(0),
+        required: z.number().default(0),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const id = await db.createServiceQuestion({
+          ...input,
+          active: 1,
+          createdAt: Date.now(),
+          createdBy: ctx.user.id,
+        });
+        return { id, success: true };
+      }),
+
+    // Atualizar pergunta
+    update: teamProcedure
+      .input(z.object({
+        id: z.number(),
+        question: z.string().min(1).optional(),
+        order: z.number().optional(),
+        required: z.number().optional(),
+        active: z.number().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateServiceQuestion(id, data);
+        return { success: true };
+      }),
+
+    // Excluir pergunta
+    delete: teamProcedure
+      .input(z.object({
+        id: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.deleteServiceQuestion(input.id);
+        return { success: true };
+      }),
+
+    // Reordenar perguntas
+    reorder: teamProcedure
+      .input(z.object({
+        updates: z.array(z.object({
+          id: z.number(),
+          order: z.number(),
+        })),
+      }))
+      .mutation(async ({ input }) => {
+        await db.reorderServiceQuestions(input.updates);
         return { success: true };
       }),
   }),

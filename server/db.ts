@@ -1,4 +1,4 @@
-import { eq, desc, and, or, sql, gte, lte } from "drizzle-orm";
+import { eq, desc, and, or, sql, gte, lte, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -22,7 +22,11 @@ import {
   userServicePermissions,
   InsertUserServicePermission,
   notifications,
-  InsertNotification
+  InsertNotification,
+  serviceQuestions,
+  InsertServiceQuestion,
+  requestAnswers,
+  InsertRequestAnswer
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1356,4 +1360,112 @@ export async function notifyRequesterPriorityChange(userId: number, requestId: n
     requestId,
     createdAt: now,
   });
+}
+
+
+// ============================================
+// SERVICE QUESTIONS (Perguntas Customizadas)
+// ============================================
+
+/**
+ * Criar nova pergunta para um tipo de serviço
+ */
+export async function createServiceQuestion(data: InsertServiceQuestion) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const [result] = await db.insert(serviceQuestions).values(data);
+  return result.insertId;
+}
+
+/**
+ * Listar perguntas de um tipo de serviço (apenas ativas, ordenadas)
+ */
+export async function getServiceQuestions(serviceType: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db
+    .select()
+    .from(serviceQuestions)
+    .where(and(
+      eq(serviceQuestions.serviceType, serviceType as any),
+      eq(serviceQuestions.active, 1)
+    ))
+    .orderBy(asc(serviceQuestions.order));
+}
+
+/**
+ * Listar todas as perguntas de um tipo de serviço (incluindo inativas, para gerenciamento)
+ */
+export async function getAllServiceQuestions(serviceType: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db
+    .select()
+    .from(serviceQuestions)
+    .where(eq(serviceQuestions.serviceType, serviceType as any))
+    .orderBy(asc(serviceQuestions.order));
+}
+
+/**
+ * Atualizar pergunta
+ */
+export async function updateServiceQuestion(id: number, data: Partial<InsertServiceQuestion>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(serviceQuestions).set(data).where(eq(serviceQuestions.id, id));
+}
+
+/**
+ * Excluir pergunta
+ */
+export async function deleteServiceQuestion(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(serviceQuestions).where(eq(serviceQuestions.id, id));
+}
+
+/**
+ * Reordenar perguntas
+ */
+export async function reorderServiceQuestions(updates: { id: number; order: number }[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  for (const update of updates) {
+    await db.update(serviceQuestions)
+      .set({ order: update.order })
+      .where(eq(serviceQuestions.id, update.id));
+  }
+}
+
+// ============================================
+// REQUEST ANSWERS (Respostas às Perguntas)
+// ============================================
+
+/**
+ * Salvar respostas de uma solicitação
+ */
+export async function saveRequestAnswers(answers: InsertRequestAnswer[]) {
+  const db = await getDb();
+  if (!db || answers.length === 0) return;
+  await db.insert(requestAnswers).values(answers);
+}
+
+/**
+ * Obter respostas de uma solicitação com as perguntas
+ */
+export async function getRequestAnswers(requestId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db
+    .select({
+      id: requestAnswers.id,
+      questionId: requestAnswers.questionId,
+      answer: requestAnswers.answer,
+      question: serviceQuestions.question,
+      order: serviceQuestions.order,
+    })
+    .from(requestAnswers)
+    .leftJoin(serviceQuestions, eq(requestAnswers.questionId, serviceQuestions.id))
+    .where(eq(requestAnswers.requestId, requestId))
+    .orderBy(asc(serviceQuestions.order));
 }

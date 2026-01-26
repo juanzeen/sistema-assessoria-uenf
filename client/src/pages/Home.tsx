@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
-import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid } from "lucide-react";
+import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid, HelpCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { NotificationBell } from "@/components/NotificationBell";
 
@@ -246,6 +246,22 @@ export default function Home() {
                   <CardTitle>Configurações</CardTitle>
                   <CardDescription>
                     Configure e-mails por especialidade de serviço
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button className="w-full">Acessar</Button>
+                </CardContent>
+              </Card>
+
+              <Card 
+                className="hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => setLocation("/equipe/perguntas")}
+              >
+                <CardHeader>
+                  <HelpCircle className="h-12 w-12 text-pink-500 mb-4" />
+                  <CardTitle>Perguntas Customizadas</CardTitle>
+                  <CardDescription>
+                    Configure perguntas específicas para cada tipo de serviço
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

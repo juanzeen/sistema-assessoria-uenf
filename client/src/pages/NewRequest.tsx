@@ -18,6 +18,7 @@ export default function NewRequest() {
   const [, setLocation] = useLocation();
   const [serviceType, setServiceType] = useState<string>("");
   const [description, setDescription] = useState("");
+  const [answers, setAnswers] = useState<Record<number, string>>({});
 
   // Carregar permissões de serviços do usuário
   const { data: userPermissions, isLoading: loadingPermissions } = trpc.users.getServicePermissions.useQuery(
@@ -29,6 +30,12 @@ export default function NewRequest() {
   const availableServices = user?.role === 'user' && userPermissions
     ? SERVICE_TYPES.filter(type => (userPermissions as string[]).includes(type.value))
     : SERVICE_TYPES;
+
+  // Carregar perguntas customizadas para o tipo de serviço selecionado
+  const { data: questions = [] } = trpc.serviceQuestions.list.useQuery(
+    { serviceType: serviceType as any },
+    { enabled: !!serviceType }
+  );
 
 
   const [requestId, setRequestId] = useState<number | null>(null);
@@ -58,9 +65,22 @@ export default function NewRequest() {
       return;
     }
 
+    // Validar perguntas obrigatórias
+    const requiredQuestions = questions.filter(q => q.required === 1);
+    for (const question of requiredQuestions) {
+      if (!answers[question.id] || answers[question.id].trim() === "") {
+        toast.error(`Por favor, responda: ${question.question}`);
+        return;
+      }
+    }
+
     createMutation.mutate({
       serviceType: serviceType as any,
       description: description.trim(),
+      answers: Object.entries(answers).map(([questionId, answer]) => ({
+        questionId: parseInt(questionId),
+        answer: answer.trim(),
+      })),
     });
   };
 
@@ -139,6 +159,32 @@ export default function NewRequest() {
                     Mínimo de 10 caracteres ({description.length}/10)
                   </p>
                 </div>
+
+                {/* Perguntas Customizadas */}
+                {serviceType && questions.length > 0 && (
+                  <div className="space-y-4 border-t pt-4">
+                    <h3 className="font-semibold text-lg">Informações Adicionais</h3>
+                    {questions.map((question) => (
+                      <div key={question.id} className="space-y-2">
+                        <Label htmlFor={`question-${question.id}`}>
+                          {question.question}
+                          {question.required === 1 && <span className="text-red-500 ml-1">*</span>}
+                        </Label>
+                        <Textarea
+                          id={`question-${question.id}`}
+                          value={answers[question.id] || ""}
+                          onChange={(e) => setAnswers(prev => ({
+                            ...prev,
+                            [question.id]: e.target.value
+                          }))}
+                          rows={3}
+                          className="resize-none"
+                          placeholder="Digite sua resposta..."
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {showFileUpload && requestId && (
                   <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">

@@ -24,6 +24,7 @@ import Profile from "./pages/Profile";
 import MassMessages from "./pages/MassMessages";
 import Calendar from "./pages/Calendar";
 import Kanban from "./pages/Kanban";
+import ManageQuestions from "./pages/ManageQuestions";
 
 function Router() {
   return (
@@ -48,6 +49,7 @@ function Router() {
       <Route path="/equipe/solicitacao/:id" component={TeamRequestDetail} />
       <Route path="/equipe/calendario" component={Calendar} />
       <Route path="/equipe/kanban" component={Kanban} />
+      <Route path="/equipe/perguntas" component={ManageQuestions} />
       <Route path="/equipe/relatorios" component={Reports} />
       <Route path="/equipe/configuracoes" component={EmailConfig} />
       <Route path="/equipe/templates" component={Templates} />
