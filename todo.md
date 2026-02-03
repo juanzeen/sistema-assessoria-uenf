@@ -651,3 +651,25 @@
 - [x] Memoizar visibleLinks com useMemo
 - [x] Extrair NavLink para componente separado e memoizado
 - [x] Testar performance após otimizações (19 de 22 testes passaram)
+
+
+## Melhorias de UX: Atalhos, Busca e Tema
+
+### Atalhos de Teclado
+- [x] Criar hook useKeyboardShortcuts para gerenciar atalhos
+- [x] Implementar Alt+1 (Início), Alt+2 (Solicitações), Alt+3 (Calendário), Alt+4 (Kanban), Alt+5 (Relatórios)
+- [x] Adicionar indicadores visuais de atalhos no menu (badges com teclas)
+- [x] Testar atalhos em diferentes navegadores
+
+### Busca Global no Header
+- [x] Criar componente GlobalSearch no header
+- [x] Implementar busca por número, descrição e solicitante
+- [x] Adicionar dropdown com resultados em tempo real
+- [x] Implementar navegação para solicitação ao clicar
+- [x] Adicionar atalho Ctrl+K ou Cmd+K para focar busca
+
+### Toggle de Tema Escuro/Claro
+- [x] Adicionar botão de toggle de tema no header
+- [x] Implementar persistência de preferência no localStorage
+- [x] Tema escuro já configurado no index.css
+- [x] Testar contraste e legibilidade em ambos os temas

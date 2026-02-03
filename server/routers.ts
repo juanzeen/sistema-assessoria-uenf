@@ -620,6 +620,42 @@ export const appRouter = router({
         return { requestId: Number(requestId) };
       }),
 
+     // Busca global de solicitações
+    search: protectedProcedure
+      .input(z.object({
+        query: z.string().min(1),
+      }))
+      .query(async ({ ctx, input }) => {
+        const searchTerm = input.query.toLowerCase();
+        
+        // Buscar todas as solicitações acessíveis ao usuário
+        const requests = ctx.user.role === 'user' 
+          ? await db.getRequestsByRequesterId(ctx.user.id)
+          : await db.getAllRequests();
+        
+        // Filtrar por número, descrição ou solicitante
+        const filtered = await Promise.all(
+          requests.map(async (request) => {
+            const requester = await db.getUserById(request.requesterId);
+            const matchesId = request.id.toString().includes(searchTerm);
+            const matchesDescription = request.description.toLowerCase().includes(searchTerm);
+            const matchesRequester = requester?.name?.toLowerCase().includes(searchTerm) || 
+                                    requester?.email?.toLowerCase().includes(searchTerm);
+            
+            if (matchesId || matchesDescription || matchesRequester) {
+              return {
+                ...request,
+                requester,
+              };
+            }
+            return null;
+          })
+        );
+        
+        // Remover nulls e limitar a 10 resultados
+        return filtered.filter(r => r !== null).slice(0, 10);
+      }),
+
     // Listar solicitações do usuário logado
     myRequests: protectedProcedure.query(async ({ ctx }) => {
       // Solicitantes (user) veem apenas suas próprias solicitações

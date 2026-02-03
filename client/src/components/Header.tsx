@@ -15,8 +15,11 @@ import {
   X,
 } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
-import { useState, useCallback, useMemo, memo } from "react";
+import { GlobalSearch } from "./GlobalSearch";
+import { ThemeToggle } from "./ThemeToggle";
+import { useState, useCallback, useMemo, memo, useEffect } from "react";
 import type { LucideIcon } from "lucide-react";
+import { useNavigationShortcuts } from "@/hooks/useKeyboardShortcuts";
 
 // Componente NavLink memoizado para evitar re-renderizações desnecessárias
 interface NavLinkProps {
@@ -26,18 +29,25 @@ interface NavLinkProps {
   isActive: boolean;
   onClick?: () => void;
   className?: string;
+  shortcut?: string;
 }
 
-const NavLink = memo(({ href, icon: Icon, label, isActive, onClick, className }: NavLinkProps) => {
+const NavLink = memo(({ href, icon: Icon, label, isActive, onClick, className, shortcut }: NavLinkProps) => {
   return (
     <Link href={href} onClick={onClick}>
       <Button
         variant={isActive ? "secondary" : "ghost"}
         size="sm"
         className={className || "gap-2"}
+        title={shortcut ? `${label} (${shortcut})` : label}
       >
         <Icon className="h-4 w-4" />
-        {label}
+        <span>{label}</span>
+        {shortcut && (
+          <kbd className="hidden lg:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground ml-auto">
+            {shortcut}
+          </kbd>
+        )}
       </Button>
     </Link>
   );
@@ -50,6 +60,9 @@ export const Header = memo(() => {
   const { user, logout } = useAuth();
   const [location, navigate] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Ativar atalhos de teclado
+  useNavigationShortcuts();
 
   // Callbacks estáveis com useCallback
   const handleLogout = useCallback(async () => {
@@ -76,36 +89,41 @@ export const Header = memo(() => {
 
   // Memoizar array de navLinks para evitar recriação a cada render
   const navLinks = useMemo(() => [
-    { href: "/", icon: Home, label: "Início", show: true },
+    { href: "/", icon: Home, label: "Início", show: true, shortcut: "Alt+1" },
     {
       href: isTeamOrAdmin ? "/equipe/solicitacoes" : "/minhas-solicitacoes",
       icon: FileText,
       label: "Solicitações",
       show: true,
+      shortcut: "Alt+2"
     },
     {
       href: "/equipe/calendario",
       icon: Calendar,
       label: "Calendário",
       show: isTeamOrAdmin,
+      shortcut: "Alt+3"
     },
     {
       href: "/equipe/kanban",
       icon: LayoutGrid,
       label: "Kanban",
       show: isTeamOrAdmin,
+      shortcut: "Alt+4"
     },
     {
       href: "/equipe/relatorios",
       icon: BarChart3,
       label: "Relatórios",
       show: isTeamOrAdmin,
+      shortcut: "Alt+5"
     },
     {
       href: "/equipe/configuracoes",
       icon: Settings,
       label: "Configurações",
       show: isTeamOrAdmin,
+      shortcut: "Alt+6"
     },
   ], [isTeamOrAdmin]);
 
@@ -136,9 +154,8 @@ export const Header = memo(() => {
             <span className="text-muted-foreground">Assessoria</span>
           </Link>
         </div>
-
-        {/* Navegação Desktop */}
-        <nav className="hidden md:flex items-center gap-1">
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-2">
           {visibleLinks.map((link) => (
             <NavLink
               key={link.href}
@@ -146,12 +163,19 @@ export const Header = memo(() => {
               icon={link.icon}
               label={link.label}
               isActive={location === link.href}
+              shortcut={link.shortcut}
             />
           ))}
         </nav>
 
+        {/* Busca Global */}
+        <div className="hidden lg:flex flex-1 max-w-md mx-4">
+          <GlobalSearch />
+        </div>
+
         {/* Ações do Usuário */}
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <NotificationBell />
 
           <Link href="/perfil">
