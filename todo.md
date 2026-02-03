@@ -716,3 +716,11 @@
 - [x] Corrigir layout responsivo do Header (justify-between, gap-2 mobile)
 - [x] Garantir que logo, navegação e ações sejam visíveis (flex-shrink-0)
 - [x] Testar em diferentes tamanhos de tela mobile
+
+
+## Correção: Busca Global Mobile e Desktop
+
+- [x] Adicionar busca global no menu mobile (container pt-4 pb-2)
+- [x] Ajustar posicionamento do box de busca no desktop (left-0 right-0)
+- [x] Garantir que dropdown apareça completo sem cortes
+- [x] Testar em diferentes resoluções

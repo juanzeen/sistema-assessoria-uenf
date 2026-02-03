@@ -144,7 +144,7 @@ export const GlobalSearch = memo(() => {
       {isOpen && (query.length >= 2 || history.length > 0) && (
         <div
           ref={dropdownRef}
-          className="absolute top-full mt-2 w-full min-w-[500px] bg-background border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto"
+          className="absolute top-full mt-2 left-0 right-0 min-w-[500px] bg-background border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto"
         >
           {/* Histórico de buscas */}
           {query.length < 2 && history.length > 0 && (

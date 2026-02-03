@@ -214,6 +214,10 @@ export const Header = memo(() => {
       {/* Menu Mobile */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t bg-background">
+          {/* Busca Global Mobile */}
+          <div className="container pt-4 pb-2">
+            <GlobalSearch />
+          </div>
           <nav className="container py-4 flex flex-col gap-2">
             {visibleLinks.map((link) => (
               <NavLink
