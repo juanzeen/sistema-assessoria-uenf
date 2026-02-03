@@ -116,7 +116,7 @@ export const GlobalSearch = memo(() => {
   }, [clearHistory]);
 
   return (
-    <div className="relative w-full max-w-md">
+    <div className="relative w-full max-w-2xl">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
@@ -144,7 +144,7 @@ export const GlobalSearch = memo(() => {
       {isOpen && (query.length >= 2 || history.length > 0) && (
         <div
           ref={dropdownRef}
-          className="absolute top-full mt-2 w-full bg-background border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto"
+          className="absolute top-full mt-2 w-full min-w-[500px] bg-background border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto"
         >
           {/* Histórico de buscas */}
           {query.length < 2 && history.length > 0 && (

@@ -137,7 +137,7 @@ export const Header = memo(() => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between">
+      <div className="container flex h-16 items-center gap-4">
         {/* Logo e Botão Voltar */}
         <div className="flex items-center gap-4">
           <Button
@@ -170,7 +170,7 @@ export const Header = memo(() => {
         </nav>
 
         {/* Busca Global */}
-        <div className="hidden lg:flex flex-1 max-w-md mx-4">
+        <div className="hidden lg:flex flex-1 justify-center px-4">
           <GlobalSearch />
         </div>
 

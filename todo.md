@@ -699,3 +699,12 @@
 - [x] Aplicar preferências globalmente via CSS variables
 - [x] Persistir preferências no localStorage
 - [x] Rota /preferencias adicionada e acessível
+
+
+## Correções de Layout: Cabeçalho e Busca
+
+- [x] Aumentar largura da caixa de busca no header (max-w-md → max-w-2xl)
+- [x] Ajustar largura do dropdown de resultados/histórico (min-w-[500px])
+- [x] Melhorar distribuição de espaço no cabeçalho (flex gap-4, justify-center)
+- [x] Garantir que texto completo seja visível em todos os elementos
+- [x] Testar responsividade em diferentes tamanhos de tela
