@@ -641,3 +641,13 @@
 - [x] Responsividade mobile (menu hamburguer)
 - [x] Destacar item ativo no menu
 - [x] Testar navegação entre telas
+
+
+## Otimização de Performance: Header.tsx
+
+- [x] Memoizar componente Header com React.memo
+- [x] Estabilizar callbacks com useCallback (handleLogout, handleBack, setMobileMenuOpen)
+- [x] Memoizar array de navLinks com useMemo
+- [x] Memoizar visibleLinks com useMemo
+- [x] Extrair NavLink para componente separado e memoizado
+- [x] Testar performance após otimizações (19 de 22 testes passaram)

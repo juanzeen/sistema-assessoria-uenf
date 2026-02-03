@@ -13,30 +13,69 @@ import {
   ArrowLeft,
   Menu,
   X,
-  Bell,
 } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
-import { useState } from "react";
+import { useState, useCallback, useMemo, memo } from "react";
+import type { LucideIcon } from "lucide-react";
 
-export function Header() {
+// Componente NavLink memoizado para evitar re-renderizações desnecessárias
+interface NavLinkProps {
+  href: string;
+  icon: LucideIcon;
+  label: string;
+  isActive: boolean;
+  onClick?: () => void;
+  className?: string;
+}
+
+const NavLink = memo(({ href, icon: Icon, label, isActive, onClick, className }: NavLinkProps) => {
+  return (
+    <Link href={href} onClick={onClick}>
+      <Button
+        variant={isActive ? "secondary" : "ghost"}
+        size="sm"
+        className={className || "gap-2"}
+      >
+        <Icon className="h-4 w-4" />
+        {label}
+      </Button>
+    </Link>
+  );
+});
+
+NavLink.displayName = "NavLink";
+
+// Componente Header principal memoizado
+export const Header = memo(() => {
   const { user, logout } = useAuth();
   const [location, navigate] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  if (!user) return null;
-
-  const isTeamOrAdmin = user.role === "team" || user.role === "admin";
-
-  const handleLogout = async () => {
+  // Callbacks estáveis com useCallback
+  const handleLogout = useCallback(async () => {
     await logout();
     navigate("/login");
-  };
+  }, [logout, navigate]);
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     window.history.back();
-  };
+  }, []);
 
-  const navLinks = [
+  const toggleMobileMenu = useCallback(() => {
+    setMobileMenuOpen(prev => !prev);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+  }, []);
+
+  // Memoizar isTeamOrAdmin para evitar recálculos
+  const isTeamOrAdmin = useMemo(() => {
+    return user?.role === "team" || user?.role === "admin";
+  }, [user?.role]);
+
+  // Memoizar array de navLinks para evitar recriação a cada render
+  const navLinks = useMemo(() => [
     { href: "/", icon: Home, label: "Início", show: true },
     {
       href: isTeamOrAdmin ? "/equipe/solicitacoes" : "/minhas-solicitacoes",
@@ -68,9 +107,14 @@ export function Header() {
       label: "Configurações",
       show: isTeamOrAdmin,
     },
-  ];
+  ], [isTeamOrAdmin]);
 
-  const visibleLinks = navLinks.filter((link) => link.show);
+  // Memoizar links visíveis para evitar filtrar a cada render
+  const visibleLinks = useMemo(() => {
+    return navLinks.filter((link) => link.show);
+  }, [navLinks]);
+
+  if (!user) return null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -87,34 +131,23 @@ export function Header() {
             <ArrowLeft className="h-5 w-5" />
           </Button>
 
-          <Link href="/">
-            <a className="flex items-center gap-2 font-semibold text-lg hover:opacity-80 transition-opacity">
-              <span className="text-primary">UENF</span>
-              <span className="text-muted-foreground">Assessoria</span>
-            </a>
+          <Link href="/" className="flex items-center gap-2 font-semibold text-lg hover:opacity-80 transition-opacity">
+            <span className="text-primary">UENF</span>
+            <span className="text-muted-foreground">Assessoria</span>
           </Link>
         </div>
 
         {/* Navegação Desktop */}
         <nav className="hidden md:flex items-center gap-1">
-          {visibleLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = location === link.href;
-            return (
-              <Link key={link.href} href={link.href}>
-                <a>
-                  <Button
-                    variant={isActive ? "secondary" : "ghost"}
-                    size="sm"
-                    className="gap-2"
-                  >
-                    <Icon className="h-4 w-4" />
-                    {link.label}
-                  </Button>
-                </a>
-              </Link>
-            );
-          })}
+          {visibleLinks.map((link) => (
+            <NavLink
+              key={link.href}
+              href={link.href}
+              icon={link.icon}
+              label={link.label}
+              isActive={location === link.href}
+            />
+          ))}
         </nav>
 
         {/* Ações do Usuário */}
@@ -122,11 +155,9 @@ export function Header() {
           <NotificationBell />
 
           <Link href="/perfil">
-            <a>
-              <Button variant="ghost" size="icon" className="h-9 w-9" title="Perfil">
-                <User className="h-5 w-5" />
-              </Button>
-            </a>
+            <Button variant="ghost" size="icon" className="h-9 w-9" title="Perfil">
+              <User className="h-5 w-5" />
+            </Button>
           </Link>
 
           <Button
@@ -144,7 +175,7 @@ export function Header() {
             variant="ghost"
             size="icon"
             className="md:hidden h-9 w-9"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={toggleMobileMenu}
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" />
@@ -159,26 +190,22 @@ export function Header() {
       {mobileMenuOpen && (
         <div className="md:hidden border-t bg-background">
           <nav className="container py-4 flex flex-col gap-2">
-            {visibleLinks.map((link) => {
-              const Icon = link.icon;
-              const isActive = location === link.href;
-              return (
-                <Link key={link.href} href={link.href}>
-                  <a onClick={() => setMobileMenuOpen(false)}>
-                    <Button
-                      variant={isActive ? "secondary" : "ghost"}
-                      className="w-full justify-start gap-2"
-                    >
-                      <Icon className="h-4 w-4" />
-                      {link.label}
-                    </Button>
-                  </a>
-                </Link>
-              );
-            })}
+            {visibleLinks.map((link) => (
+              <NavLink
+                key={link.href}
+                href={link.href}
+                icon={link.icon}
+                label={link.label}
+                isActive={location === link.href}
+                onClick={closeMobileMenu}
+                className="w-full justify-start gap-2"
+              />
+            ))}
           </nav>
         </div>
       )}
     </header>
   );
-}
+});
+
+Header.displayName = "Header";
