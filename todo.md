@@ -733,3 +733,11 @@
 - [x] Corrigir exibição de buscas recentes (simplificado classes)
 - [x] Ajustar largura e overflow do dropdown (w-full responsivo)
 - [x] Testar em diferentes resoluções
+
+
+## Correção: Dropdown Cortado no Desktop
+
+- [x] Investigar por que dropdown está cortado (overflow hidden nos containers pais)
+- [x] Ajustar overflow do container pai no Header (overflow-visible)
+- [x] Garantir que dropdown seja visível por completo
+- [x] Testar em diferentes resoluções desktop
