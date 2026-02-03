@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { AccessibilityProvider } from "./contexts/AccessibilityContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -25,6 +26,7 @@ import MassMessages from "./pages/MassMessages";
 import Calendar from "./pages/Calendar";
 import Kanban from "./pages/Kanban";
 import ManageQuestions from "./pages/ManageQuestions";
+import Accessibility from "./pages/Accessibility";
 
 function Router() {
   return (
@@ -40,6 +42,7 @@ function Router() {
       
       {/* Rotas para usuários */}
       <Route path="/perfil" component={Profile} />
+      <Route path="/preferencias" component={Accessibility} />
       <Route path="/nova-solicitacao" component={NewRequest} />
       <Route path="/minhas-solicitacoes" component={MyRequests} />
       <Route path="/solicitacao/:id" component={RequestDetail} />
@@ -74,10 +77,12 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light" switchable>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <AccessibilityProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </AccessibilityProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

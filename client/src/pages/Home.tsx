@@ -333,7 +333,12 @@ export default function Home() {
               >
                 <CardHeader>
                   <FileText className="h-16 w-16 text-blue-500 mb-4" />
-                  <CardTitle className="text-2xl">Nova Solicitação</CardTitle>
+                  <CardTitle className="text-2xl flex items-center justify-between">
+                    Nova Solicitação
+                    <kbd className="inline-flex h-6 select-none items-center gap-1 rounded border bg-muted px-2 font-mono text-xs font-medium text-muted-foreground">
+                      Alt+N
+                    </kbd>
+                  </CardTitle>
                   <CardDescription className="text-base">
                     Crie uma nova solicitação de serviço da Assessoria de Comunicação
                   </CardDescription>

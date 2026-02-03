@@ -45,6 +45,10 @@ export function useKeyboardShortcuts(shortcuts: ShortcutConfig[]) {
 export function useNavigationShortcuts() {
   const [, navigate] = useLocation();
 
+  // Importar useAuth dinamicamente para evitar dependência circular
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const useAuth = (window as any).__useAuth;
+
   const shortcuts: ShortcutConfig[] = [
     {
       key: "1",
@@ -90,6 +94,30 @@ export function useNavigationShortcuts() {
       action: () => navigate("/equipe/configuracoes"),
       description: "Ir para Configurações"
     }
+  ];
+
+  useKeyboardShortcuts(shortcuts);
+}
+
+/**
+ * Hook para atalhos de ações (Nova Solicitação, Perfil, Logout)
+ */
+export function useActionShortcuts() {
+  const [, navigate] = useLocation();
+
+  const shortcuts: ShortcutConfig[] = [
+    {
+      key: "n",
+      alt: true,
+      action: () => navigate("/nova-solicitacao"),
+      description: "Nova Solicitação"
+    },
+    {
+      key: "p",
+      alt: true,
+      action: () => navigate("/perfil"),
+      description: "Perfil"
+    },
   ];
 
   useKeyboardShortcuts(shortcuts);

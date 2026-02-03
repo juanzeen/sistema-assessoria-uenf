@@ -673,3 +673,29 @@
 - [x] Implementar persistência de preferência no localStorage
 - [x] Tema escuro já configurado no index.css
 - [x] Testar contraste e legibilidade em ambos os temas
+
+
+## Melhorias Adicionais de UX
+
+### Histórico de Buscas
+- [x] Criar hook useSearchHistory para gerenciar histórico
+- [x] Salvar últimas 5 buscas no localStorage
+- [x] Exibir sugestões ao focar campo de busca
+- [x] Permitir clicar em sugestão para buscar novamente
+- [x] Adicionar botão para limpar histórico
+
+### Atalhos para Ações
+- [x] Implementar Alt+N para Nova Solicitação
+- [x] Implementar Alt+P para Perfil
+- [x] Adicionar indicadores visuais nos botões correspondentes (Alt+N no card, Alt+P no botão)
+- [x] Testar atalhos em diferentes contextos
+
+### Preferências de Acessibilidade
+- [x] Criar página /preferencias
+- [x] Implementar seletor de tamanho de fonte (pequeno/médio/grande)
+- [x] Implementar seletor de espaçamento (compacto/normal/confortável)
+- [x] Implementar seletor de contraste (normal/alto)
+- [x] Criar contexto AccessibilityContext para gerenciar preferências
+- [x] Aplicar preferências globalmente via CSS variables
+- [x] Persistir preferências no localStorage
+- [x] Rota /preferencias adicionada e acessível

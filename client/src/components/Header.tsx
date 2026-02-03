@@ -19,7 +19,7 @@ import { GlobalSearch } from "./GlobalSearch";
 import { ThemeToggle } from "./ThemeToggle";
 import { useState, useCallback, useMemo, memo, useEffect } from "react";
 import type { LucideIcon } from "lucide-react";
-import { useNavigationShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useNavigationShortcuts, useActionShortcuts } from "@/hooks/useKeyboardShortcuts";
 
 // Componente NavLink memoizado para evitar re-renderizações desnecessárias
 interface NavLinkProps {
@@ -63,6 +63,7 @@ export const Header = memo(() => {
 
   // Ativar atalhos de teclado
   useNavigationShortcuts();
+  useActionShortcuts();
 
   // Callbacks estáveis com useCallback
   const handleLogout = useCallback(async () => {
@@ -179,7 +180,7 @@ export const Header = memo(() => {
           <NotificationBell />
 
           <Link href="/perfil">
-            <Button variant="ghost" size="icon" className="h-9 w-9" title="Perfil">
+            <Button variant="ghost" size="icon" className="h-9 w-9" title="Perfil (Alt+P)">
               <User className="h-5 w-5" />
             </Button>
           </Link>
