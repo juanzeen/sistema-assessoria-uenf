@@ -724,3 +724,12 @@
 - [x] Ajustar posicionamento do box de busca no desktop (left-0 right-0)
 - [x] Garantir que dropdown apareça completo sem cortes
 - [x] Testar em diferentes resoluções
+
+
+## Correção Crítica: Busca Global - Dropdown e Exibição
+
+- [x] Investigar por que dropdown não aparece (min-w-[500px] causava overflow)
+- [x] Corrigir texto cortado no dropdown (removido min-w, usado w-full)
+- [x] Corrigir exibição de buscas recentes (simplificado classes)
+- [x] Ajustar largura e overflow do dropdown (w-full responsivo)
+- [x] Testar em diferentes resoluções
