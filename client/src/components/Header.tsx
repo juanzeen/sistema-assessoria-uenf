@@ -137,9 +137,9 @@ export const Header = memo(() => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center gap-4">
+      <div className="container flex h-16 items-center justify-between gap-2 md:gap-4">
         {/* Logo e Botão Voltar */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
           <Button
             variant="ghost"
             size="icon"
@@ -150,7 +150,7 @@ export const Header = memo(() => {
             <ArrowLeft className="h-5 w-5" />
           </Button>
 
-          <Link href="/" className="flex items-center gap-2 font-semibold text-lg hover:opacity-80 transition-opacity">
+          <Link href="/" className="flex items-center gap-1 md:gap-2 font-semibold text-base md:text-lg hover:opacity-80 transition-opacity">
             <span className="text-primary">UENF</span>
             <span className="text-muted-foreground">Assessoria</span>
           </Link>
@@ -175,7 +175,7 @@ export const Header = memo(() => {
         </div>
 
         {/* Ações do Usuário */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
           <ThemeToggle />
           <NotificationBell />
 

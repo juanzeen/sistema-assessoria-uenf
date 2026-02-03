@@ -708,3 +708,11 @@
 - [x] Melhorar distribuição de espaço no cabeçalho (flex gap-4, justify-center)
 - [x] Garantir que texto completo seja visível em todos os elementos
 - [x] Testar responsividade em diferentes tamanhos de tela
+
+
+## Correção Mobile: Cabeçalho Não Aparece
+
+- [x] Investigar por que cabeçalho não aparece em mobile (gap-4 empurrando elementos)
+- [x] Corrigir layout responsivo do Header (justify-between, gap-2 mobile)
+- [x] Garantir que logo, navegação e ações sejam visíveis (flex-shrink-0)
+- [x] Testar em diferentes tamanhos de tela mobile
