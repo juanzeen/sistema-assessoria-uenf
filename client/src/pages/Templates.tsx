@@ -1,4 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -114,6 +115,7 @@ export default function Templates() {
   if (user.role !== "team" && user.role !== "admin") {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex items-center justify-center">
+      <Header />
         <Card className="max-w-md">
           <CardHeader>
             <CardTitle>Acesso Restrito</CardTitle>
@@ -128,6 +130,7 @@ export default function Templates() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <Header />
       <div className="container py-8">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-between mb-8">

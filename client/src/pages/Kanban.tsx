@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Header } from "@/components/Header";
 import { 
   DndContext, 
   DragEndEvent, 
@@ -222,7 +223,9 @@ export default function Kanban() {
   }
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <Header />
+      <div className="container mx-auto py-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Quadro Kanban</h1>
@@ -307,6 +310,7 @@ export default function Kanban() {
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

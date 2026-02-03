@@ -1,5 +1,6 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { Header } from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
 import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid, HelpCircle } from "lucide-react";
@@ -128,6 +129,7 @@ export default function Home() {
   // Usuário autenticado
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <Header />
       <div className="container py-8">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">

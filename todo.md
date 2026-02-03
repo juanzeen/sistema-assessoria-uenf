@@ -616,3 +616,28 @@
 - [x] Testar validação de respostas obrigatórias (implementado no frontend)
 - [x] Testar salvamento e recuperação de respostas
 - [x] Testar reordenação de perguntas
+
+
+## Melhoria: Menu de Navegação Fixo no Cabeçalho
+
+- [ ] Criar componente Header com menu de navegação fixo
+- [ ] Adicionar links para páginas principais (Home, Solicitações, Calendário, Kanban, Relatórios)
+- [ ] Adicionar botão "Voltar" para navegação
+- [ ] Integrar breadcrumbs para mostrar localização atual
+- [ ] Adicionar responsividade mobile (menu hambúrguer)
+- [ ] Integrar header em todas as páginas do sistema
+- [ ] Testar navegação entre telas
+
+
+## Melhoria: Menu de Navegação Fixo no Cabeçalho
+
+- [x] Criar componente Header com menu de navegação fixo
+- [x] Adicionar logo e nome do sistema
+- [x] Adicionar links principais (Início, Solicitações, Calendário, Kanban, Relatórios, Configurações)
+- [x] Adicionar botão "Voltar" (window.history.back())
+- [x] Adicionar botão de notificações
+- [x] Adicionar menu de perfil e logout
+- [x] Integrar Header em todas as páginas autenticadas
+- [x] Responsividade mobile (menu hamburguer)
+- [x] Destacar item ativo no menu
+- [x] Testar navegação entre telas

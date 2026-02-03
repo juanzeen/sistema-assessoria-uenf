@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Header } from "@/components/Header";
 import { trpc } from "../lib/trpc";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -171,7 +172,9 @@ export default function ManageQuestions() {
   };
 
   return (
-    <div className="container mx-auto py-8 max-w-4xl">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <Header />
+      <div className="container mx-auto">
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">Gerenciar Perguntas Customizadas</h1>
         <p className="text-muted-foreground">
@@ -347,6 +350,7 @@ export default function ManageQuestions() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }

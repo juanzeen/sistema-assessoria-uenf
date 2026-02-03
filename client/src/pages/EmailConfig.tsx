@@ -1,4 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -50,6 +51,7 @@ export default function EmailConfig() {
   if (!user || (user.role !== 'team' && user.role !== 'admin')) {
     return (
       <div className="min-h-screen flex items-center justify-center">
+      <Header />
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Acesso Restrito</CardTitle>
@@ -65,6 +67,7 @@ export default function EmailConfig() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
+      <Header />
         <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
       </div>
     );
@@ -72,6 +75,7 @@ export default function EmailConfig() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <Header />
       <div className="container py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
