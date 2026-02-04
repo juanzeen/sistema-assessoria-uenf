@@ -27,6 +27,7 @@ import Calendar from "./pages/Calendar";
 import Kanban from "./pages/Kanban";
 import ManageQuestions from "./pages/ManageQuestions";
 import Accessibility from "./pages/Accessibility";
+import Search from "./pages/Search";
 
 function Router() {
   return (
@@ -43,6 +44,7 @@ function Router() {
       {/* Rotas para usuários */}
       <Route path="/perfil" component={Profile} />
       <Route path="/preferencias" component={Accessibility} />
+      <Route path="/busca" component={Search} />
       <Route path="/nova-solicitacao" component={NewRequest} />
       <Route path="/minhas-solicitacoes" component={MyRequests} />
       <Route path="/solicitacao/:id" component={RequestDetail} />

@@ -93,6 +93,12 @@ export function useNavigationShortcuts() {
       alt: true,
       action: () => navigate("/equipe/configuracoes"),
       description: "Ir para Configurações"
+    },
+    {
+      key: "k",
+      ctrl: true,
+      action: () => navigate("/busca"),
+      description: "Abrir Busca"
     }
   ];
 

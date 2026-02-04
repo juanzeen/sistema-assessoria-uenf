@@ -741,3 +741,14 @@
 - [x] Ajustar overflow do container pai no Header (overflow-visible)
 - [x] Garantir que dropdown seja visível por completo
 - [x] Testar em diferentes resoluções desktop
+
+
+## Refatoração: Busca em Página Dedicada
+
+- [x] Criar página /busca com campo de busca e resultados
+- [x] Remover GlobalSearch do Header
+- [x] Adicionar botão de lupa no Header que navega para /busca (desktop e mobile)
+- [x] Manter histórico de buscas na nova página
+- [x] Adicionar rota /busca no App.tsx
+- [x] Adicionar atalho Ctrl+K para abrir busca
+- [x] Testar navegação e funcionalidade

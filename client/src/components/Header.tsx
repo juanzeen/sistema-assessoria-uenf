@@ -13,9 +13,10 @@ import {
   ArrowLeft,
   Menu,
   X,
+  Search,
 } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
-import { GlobalSearch } from "./GlobalSearch";
+
 import { ThemeToggle } from "./ThemeToggle";
 import { useState, useCallback, useMemo, memo, useEffect } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -169,9 +170,17 @@ export const Header = memo(() => {
           ))}
         </nav>
 
-        {/* Busca Global */}
-        <div className="hidden lg:flex flex-1 justify-center px-4 overflow-visible">
-          <GlobalSearch />
+        {/* Botão de Busca */}
+        <div className="hidden lg:flex flex-1 justify-center">
+          <Link href="/busca">
+            <Button variant="outline" size="sm" className="gap-2">
+              <Search className="h-4 w-4" />
+              <span>Buscar solicitações</span>
+              <kbd className="hidden xl:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground ml-2">
+                Ctrl+K
+              </kbd>
+            </Button>
+          </Link>
         </div>
 
         {/* Ações do Usuário */}
@@ -214,9 +223,14 @@ export const Header = memo(() => {
       {/* Menu Mobile */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t bg-background">
-          {/* Busca Global Mobile */}
+          {/* Busca Mobile */}
           <div className="container pt-4 pb-2">
-            <GlobalSearch />
+            <Link href="/busca" onClick={() => setMobileMenuOpen(false)} className="block">
+              <Button variant="outline" size="lg" className="w-full gap-2 justify-start">
+                <Search className="h-5 w-5" />
+                <span>Buscar solicitações</span>
+              </Button>
+            </Link>
           </div>
           <nav className="container py-4 flex flex-col gap-2">
             {visibleLinks.map((link) => (
