@@ -828,3 +828,13 @@
 - [x] Substituir campo de texto por Select no ManageUsers.tsx (2 dialogs)
 - [x] Adicionar opção "Outro (especificar)" em todos os selects
 - [x] Testar fluxo completo
+
+
+## Correção: Responsividade da Página de Detalhes
+
+- [x] Analisar problemas de responsividade em RequestDetail.tsx
+- [x] Analisar problemas de responsividade em TeamRequestDetail.tsx
+- [x] Ajustar grid layout para mobile (grid-cols-1 md:grid-cols-2)
+- [x] Ajustar cards e espaçamentos para telas pequenas (py-4 md:py-8, px-4)
+- [x] Adicionar break-words e tamanhos de fonte responsivos
+- [x] Testar em diferentes tamanhos de tela

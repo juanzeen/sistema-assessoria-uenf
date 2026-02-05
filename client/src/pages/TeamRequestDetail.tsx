@@ -197,7 +197,7 @@ export default function TeamRequestDetail() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       <Header />
-      <div className="container py-8">
+      <div className="container py-4 md:py-8 px-4">
         <div className="max-w-5xl mx-auto">
           <Button 
             variant="ghost" 
@@ -212,10 +212,10 @@ export default function TeamRequestDetail() {
             {/* Informações Principais e Ações */}
             <Card>
               <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="space-y-1 flex-1">
-                    <div className="flex items-center gap-3 flex-wrap">
-                      <CardTitle className="text-2xl">
+                <div className="flex flex-col md:flex-row items-start justify-between gap-4">
+                  <div className="space-y-1 flex-1 w-full">
+                    <div className="flex items-center gap-2 md:gap-3 flex-wrap">
+                      <CardTitle className="text-xl md:text-2xl">
                         Solicitação #{request.id}
                       </CardTitle>
                       <Badge className={STATUS_COLORS[request.status]}>
@@ -229,7 +229,7 @@ export default function TeamRequestDetail() {
                       {getServiceLabel(request.serviceType)}
                     </CardDescription>
                   </div>
-                  <div className="flex gap-2 flex-wrap">
+                  <div className="flex gap-2 flex-wrap w-full md:w-auto">
                     <Dialog open={isPriorityDialogOpen} onOpenChange={setIsPriorityDialogOpen}>
                       <DialogTrigger asChild>
                         <Button variant="outline" size="sm">
@@ -436,10 +436,10 @@ export default function TeamRequestDetail() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-gray-500 dark:text-gray-400">Solicitante</Label>
-                    <p className="font-medium">{request.requester?.name || request.requester?.email}</p>
+                    <Label className="text-gray-500 dark:text-gray-400 text-sm">Solicitante</Label>
+                    <p className="font-medium text-sm md:text-base break-words">{request.requester?.name || request.requester?.email}</p>
                     {request.requester?.email && (
                       <p className="text-sm text-gray-600 dark:text-gray-400">{request.requester.email}</p>
                     )}
@@ -448,16 +448,16 @@ export default function TeamRequestDetail() {
                     )}
                   </div>
                   <div>
-                    <Label className="text-gray-500 dark:text-gray-400">Data de Criação</Label>
-                    <p className="font-medium flex items-center gap-2">
+                    <Label className="text-gray-500 dark:text-gray-400 text-sm">Data de Criação</Label>
+                    <p className="font-medium text-sm md:text-base flex items-center gap-2">
                       <Calendar className="h-4 w-4" />
                       {new Date(request.createdAt).toLocaleString('pt-BR')}
                     </p>
                   </div>
                   {request.deadline && (
                     <div>
-                      <Label className="text-gray-500 dark:text-gray-400">Prazo</Label>
-                      <p className={`font-medium flex items-center gap-2 ${
+                      <Label className="text-gray-500 dark:text-gray-400 text-sm">Prazo</Label>
+                      <p className={`font-medium text-sm md:text-base flex items-center gap-2 ${
                         request.deadline < Date.now() && request.status !== 'completed' && request.status !== 'cancelled'
                           ? 'text-red-600 dark:text-red-400'
                           : ''
@@ -474,8 +474,8 @@ export default function TeamRequestDetail() {
 
                 {primaryAssignment && (
                   <div>
-                    <Label className="text-gray-500 dark:text-gray-400">Responsável Principal</Label>
-                    <p className="font-medium flex items-center gap-2">
+                    <Label className="text-gray-500 dark:text-gray-400 text-sm">Responsável Principal</Label>
+                    <p className="font-medium text-sm md:text-base flex items-center gap-2 break-words">
                       <User className="h-4 w-4" />
                       {primaryAssignment.user?.name || primaryAssignment.user?.email}
                     </p>
@@ -484,7 +484,7 @@ export default function TeamRequestDetail() {
 
                 {coResponsibles && coResponsibles.length > 0 && (
                   <div>
-                    <Label className="text-gray-500 dark:text-gray-400">Co-responsáveis</Label>
+                    <Label className="text-gray-500 dark:text-gray-400 text-sm">Co-responsáveis</Label>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {coResponsibles.map((assignment) => (
                         <Badge key={assignment.id} variant="outline">
@@ -496,8 +496,8 @@ export default function TeamRequestDetail() {
                 )}
 
                 <div>
-                  <Label className="text-gray-500 dark:text-gray-400">Descrição</Label>
-                  <p className="mt-2 whitespace-pre-wrap text-gray-700 dark:text-gray-300">
+                  <Label className="text-gray-500 dark:text-gray-400 text-sm">Descrição</Label>
+                  <p className="mt-2 whitespace-pre-wrap text-sm md:text-base text-gray-700 dark:text-gray-300 break-words">
                     {request.description}
                   </p>
                 </div>
@@ -505,16 +505,16 @@ export default function TeamRequestDetail() {
                 {/* Perguntas e Respostas */}
                 {requestAnswers.length > 0 && (
                   <div className="border-t pt-6">
-                    <Label className="text-gray-500 dark:text-gray-400 text-lg mb-4 block">
+                    <Label className="text-gray-500 dark:text-gray-400 text-base md:text-lg mb-4 block">
                       Informações Adicionais
                     </Label>
                     <div className="space-y-4">
                       {requestAnswers.map((answer) => (
-                        <div key={answer.id} className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                        <div key={answer.id} className="bg-gray-50 dark:bg-gray-800 p-3 md:p-4 rounded-lg">
                           <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                             {answer.question}
                           </Label>
-                          <p className="mt-2 text-gray-900 dark:text-gray-100 whitespace-pre-wrap">
+                          <p className="mt-2 text-sm md:text-base text-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words">
                             {answer.answer}
                           </p>
                         </div>
