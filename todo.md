@@ -848,3 +848,11 @@
 - [x] Adicionar overflow-wrap-anywhere nos elementos de texto
 - [x] Adicionar max-w-full em todos os parágrafos
 - [x] Testar em desktop e mobile
+
+
+## Correção: Reverter overflow-x-hidden e Aplicar Solução Correta
+
+- [x] Remover overflow-x-hidden dos containers que estão cortando conteúdo
+- [x] Aplicar word-break: break-word via inline styles nos elementos de texto
+- [x] Aplicar overflowWrap: 'break-word' via inline styles
+- [x] Testar que todo conteúdo está visível
