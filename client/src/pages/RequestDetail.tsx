@@ -86,10 +86,10 @@ export default function RequestDetail() {
   const coResponsibles = request.assignments?.filter(a => a.isPrimary === 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 max-w-full overflow-x-hidden">
       <Header />
-      <div className="container py-4 md:py-8 px-4">
-        <div className="max-w-5xl mx-auto w-full">
+      <div className="container py-4 md:py-8 px-4 max-w-full">
+        <div className="max-w-5xl mx-auto w-full max-w-full">
           <Button 
             variant="ghost" 
             onClick={() => setLocation(isTeamMember ? "/equipe/solicitacoes" : "/minhas-solicitacoes")}

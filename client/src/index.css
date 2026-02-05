@@ -150,6 +150,11 @@
   }
 }
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
 @layer components {
   /**
    * Custom container utility that centers content and adds responsive padding.

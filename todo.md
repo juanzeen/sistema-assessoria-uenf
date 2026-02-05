@@ -856,3 +856,12 @@
 - [x] Aplicar word-break: break-word via inline styles nos elementos de texto
 - [x] Aplicar overflowWrap: 'break-word' via inline styles
 - [x] Testar que todo conteúdo está visível
+
+
+## Correção Crítica: Scroll Horizontal em Toda a Página
+
+- [x] Adicionar overflow-x-hidden no body e html via index.css
+- [x] Adicionar max-width: 100vw no html e body
+- [x] Adicionar max-w-full em todos os containers principais
+- [x] Adicionar overflow-x-hidden nos containers de página
+- [x] Testar em desktop e mobile
