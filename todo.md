@@ -752,3 +752,12 @@
 - [x] Adicionar rota /busca no App.tsx
 - [x] Adicionar atalho Ctrl+K para abrir busca
 - [x] Testar navegação e funcionalidade
+
+
+## Melhoria: Clique em Solicitações no Kanban
+
+- [x] Tornar cards de solicitação clicáveis no Kanban
+- [x] Navegar para página de detalhes ao clicar (/equipe/solicitacao/:id)
+- [x] Adicionar cursor pointer e hover state (shadow-lg, scale)
+- [x] Prevenir navegação durante drag
+- [x] Testar navegação

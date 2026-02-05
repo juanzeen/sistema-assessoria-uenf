@@ -51,9 +51,19 @@ function KanbanCard({ request, isDragging }: { request: KanbanRequest; isDraggin
   const isOverdue = request.deadline && request.deadline < Date.now() && 
     request.status !== 'completed' && request.status !== 'cancelled';
 
+  const handleClick = (e: React.MouseEvent) => {
+    // Prevenir navegação durante drag
+    if (isDragging) {
+      e.stopPropagation();
+      return;
+    }
+    setLocation(`/equipe/solicitacao/${request.id}`);
+  };
+
   return (
     <Card 
-      className={`cursor-move hover:shadow-md transition-shadow ${isDragging ? 'opacity-50' : ''}`}
+      onClick={handleClick}
+      className={`cursor-pointer hover:shadow-lg hover:scale-[1.02] transition-all ${isDragging ? 'opacity-50' : ''}`}
     >
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
