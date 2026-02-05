@@ -838,3 +838,13 @@
 - [x] Ajustar cards e espaçamentos para telas pequenas (py-4 md:py-8, px-4)
 - [x] Adicionar break-words e tamanhos de fonte responsivos
 - [x] Testar em diferentes tamanhos de tela
+
+
+## Correção Crítica: Expansão Horizontal Excessiva nas Páginas de Detalhes
+
+- [x] Investigar causa da expansão horizontal em RequestDetail.tsx e TeamRequestDetail.tsx
+- [x] Adicionar max-width e overflow-x-hidden nos containers (3 níveis)
+- [x] Garantir que textos longos quebrem corretamente (break-words)
+- [x] Adicionar overflow-wrap-anywhere nos elementos de texto
+- [x] Adicionar max-w-full em todos os parágrafos
+- [x] Testar em desktop e mobile

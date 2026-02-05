@@ -195,10 +195,10 @@ export default function TeamRequestDetail() {
   const availableTeamMembers = teamMembers?.filter(m => !assignedUserIds.includes(m.id)) || [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 overflow-x-hidden">
       <Header />
-      <div className="container py-4 md:py-8 px-4">
-        <div className="max-w-5xl mx-auto">
+      <div className="container py-4 md:py-8 px-4 max-w-full overflow-x-hidden">
+        <div className="max-w-5xl mx-auto w-full overflow-x-hidden">
           <Button 
             variant="ghost" 
             onClick={() => setLocation("/equipe/solicitacoes")}
@@ -439,7 +439,7 @@ export default function TeamRequestDetail() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <Label className="text-gray-500 dark:text-gray-400 text-sm">Solicitante</Label>
-                    <p className="font-medium text-sm md:text-base break-words">{request.requester?.name || request.requester?.email}</p>
+                    <p className="font-medium text-sm md:text-base break-words overflow-wrap-anywhere max-w-full">{request.requester?.name || request.requester?.email}</p>
                     {request.requester?.email && (
                       <p className="text-sm text-gray-600 dark:text-gray-400">{request.requester.email}</p>
                     )}
@@ -497,7 +497,7 @@ export default function TeamRequestDetail() {
 
                 <div>
                   <Label className="text-gray-500 dark:text-gray-400 text-sm">Descrição</Label>
-                  <p className="mt-2 whitespace-pre-wrap text-sm md:text-base text-gray-700 dark:text-gray-300 break-words">
+                  <p className="mt-2 whitespace-pre-wrap text-sm md:text-base text-gray-700 dark:text-gray-300 break-words overflow-wrap-anywhere max-w-full">
                     {request.description}
                   </p>
                 </div>
@@ -514,7 +514,7 @@ export default function TeamRequestDetail() {
                           <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                             {answer.question}
                           </Label>
-                          <p className="mt-2 text-sm md:text-base text-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words">
+                          <p className="mt-2 text-sm md:text-base text-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words overflow-wrap-anywhere max-w-full">
                             {answer.answer}
                           </p>
                         </div>
