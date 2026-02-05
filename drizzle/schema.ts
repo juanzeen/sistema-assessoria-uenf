@@ -302,3 +302,21 @@ export const requestAnswers = mysqlTable("requestAnswers", {
 
 export type RequestAnswer = typeof requestAnswers.$inferSelect;
 export type InsertRequestAnswer = typeof requestAnswers.$inferInsert;
+
+/**
+ * Departamentos/Setores da instituição
+ * Permite gerenciamento centralizado de departamentos
+ */
+export const departments = mysqlTable("departments", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull().unique(), // Nome do departamento
+  description: text("description"), // Descrição opcional
+  active: int("active").default(1).notNull(), // 0 = inativo, 1 = ativo
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
+  createdBy: int("createdBy").notNull().references(() => users.id), // Admin que criou
+}, (table) => ({
+  nameIdx: index("departments_name_idx").on(table.name),
+}));
+
+export type Department = typeof departments.$inferSelect;
+export type InsertDepartment = typeof departments.$inferInsert;

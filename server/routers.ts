@@ -2005,6 +2005,70 @@ export const appRouter = router({
         return { success: true };
       }),
   }),
+
+  // ============================================
+  // DEPARTMENTS (Departamentos)
+  // ============================================
+  departments: router({
+    // Listar todos os departamentos (público - para formulários)
+    list: publicProcedure
+      .input(z.object({
+        activeOnly: z.boolean().optional().default(true),
+      }))
+      .query(async ({ input }) => {
+        return await db.listDepartments(input.activeOnly);
+      }),
+
+    // Criar departamento (apenas admin)
+    create: adminProcedure
+      .input(z.object({
+        name: z.string().min(1, "Nome é obrigatório"),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const id = await db.createDepartment({
+          name: input.name,
+          description: input.description,
+          active: 1,
+          createdAt: Date.now(),
+          createdBy: ctx.user.id,
+        });
+        return { id };
+      }),
+
+    // Atualizar departamento (apenas admin)
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().min(1, "Nome é obrigatório").optional(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateDepartment(id, data);
+        return { success: true };
+      }),
+
+    // Alternar status (apenas admin)
+    toggleStatus: adminProcedure
+      .input(z.object({
+        id: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.toggleDepartmentStatus(input.id);
+        return { success: true };
+      }),
+
+    // Excluir departamento (apenas admin)
+    delete: adminProcedure
+      .input(z.object({
+        id: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.deleteDepartment(input.id);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

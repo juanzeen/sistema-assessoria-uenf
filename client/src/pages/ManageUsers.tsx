@@ -18,6 +18,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { EditServicePermissionsDialog } from "@/components/EditServicePermissionsDialog";
 
@@ -51,7 +52,11 @@ export default function ManageUsers() {
   const [, setLocation] = useLocation();
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [newDepartment, setNewDepartment] = useState("");
+  const [showOtherDepartment, setShowOtherDepartment] = useState(false);
+  const [otherDepartment, setOtherDepartment] = useState("");
   const [isDepartmentDialogOpen, setIsDepartmentDialogOpen] = useState(false);
+
+  const { data: departments } = trpc.departments.list.useQuery({ activeOnly: true });
   const [isServicesDialogOpen, setIsServicesDialogOpen] = useState(false);
   const [editServicesUserId, setEditServicesUserId] = useState<number | null>(null);
   const [editServicesUserName, setEditServicesUserName] = useState("");
@@ -297,12 +302,43 @@ export default function ManageUsers() {
                             <div className="space-y-4">
                               <div>
                                 <Label htmlFor="department">Departamento</Label>
-                                <Input
-                                  id="department"
-                                  value={newDepartment}
-                                  onChange={(e) => setNewDepartment(e.target.value)}
-                                  placeholder="Ex: Assessoria de Comunicação"
-                                />
+                                <Select
+                                  value={showOtherDepartment ? "__other__" : newDepartment}
+                                  onValueChange={(value) => {
+                                    if (value === "__other__") {
+                                      setShowOtherDepartment(true);
+                                      setNewDepartment("");
+                                    } else {
+                                      setShowOtherDepartment(false);
+                                      setOtherDepartment("");
+                                      setNewDepartment(value);
+                                    }
+                                  }}
+                                >
+                                  <SelectTrigger id="department">
+                                    <SelectValue placeholder="Selecione o departamento" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {departments?.map((dept) => (
+                                      <SelectItem key={dept.id} value={dept.name}>
+                                        {dept.name}
+                                      </SelectItem>
+                                    ))}
+                                    <SelectItem value="__other__">Outro (especificar)</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                {showOtherDepartment && (
+                                  <Input
+                                    type="text"
+                                    value={otherDepartment}
+                                    onChange={(e) => {
+                                      setOtherDepartment(e.target.value);
+                                      setNewDepartment(e.target.value);
+                                    }}
+                                    placeholder="Digite o nome do departamento"
+                                    className="mt-2"
+                                  />
+                                )}
                               </div>
                               <Button
                                 onClick={handleUpdateDepartment}
@@ -422,12 +458,43 @@ export default function ManageUsers() {
                             <div className="space-y-4">
                               <div>
                                 <Label htmlFor="department">Departamento</Label>
-                                <Input
-                                  id="department"
-                                  value={newDepartment}
-                                  onChange={(e) => setNewDepartment(e.target.value)}
-                                  placeholder="Ex: Departamento de Biologia"
-                                />
+                                <Select
+                                  value={showOtherDepartment ? "__other__" : newDepartment}
+                                  onValueChange={(value) => {
+                                    if (value === "__other__") {
+                                      setShowOtherDepartment(true);
+                                      setNewDepartment("");
+                                    } else {
+                                      setShowOtherDepartment(false);
+                                      setOtherDepartment("");
+                                      setNewDepartment(value);
+                                    }
+                                  }}
+                                >
+                                  <SelectTrigger id="department">
+                                    <SelectValue placeholder="Selecione o departamento" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {departments?.map((dept) => (
+                                      <SelectItem key={dept.id} value={dept.name}>
+                                        {dept.name}
+                                      </SelectItem>
+                                    ))}
+                                    <SelectItem value="__other__">Outro (especificar)</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                {showOtherDepartment && (
+                                  <Input
+                                    type="text"
+                                    value={otherDepartment}
+                                    onChange={(e) => {
+                                      setOtherDepartment(e.target.value);
+                                      setNewDepartment(e.target.value);
+                                    }}
+                                    placeholder="Digite o nome do departamento"
+                                    className="mt-2"
+                                  />
+                                )}
                               </div>
                               <Button
                                 onClick={handleUpdateDepartment}

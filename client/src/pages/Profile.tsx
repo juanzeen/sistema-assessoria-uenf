@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { Loader2, User, Mail, Calendar, Shield, Building2, Lock } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -18,6 +19,10 @@ export default function Profile() {
   // Estado para edição de perfil
   const [name, setName] = useState(user?.name || "");
   const [department, setDepartment] = useState(user?.department || "");
+  const [showOtherDepartment, setShowOtherDepartment] = useState(false);
+  const [otherDepartment, setOtherDepartment] = useState("");
+
+  const { data: departments } = trpc.departments.list.useQuery({ activeOnly: true });
 
   // Estado para alteração de senha
   const [currentPassword, setCurrentPassword] = useState("");
@@ -185,13 +190,43 @@ export default function Profile() {
                   <Building2 className="inline h-4 w-4 mr-1" />
                   Departamento / Setor
                 </Label>
-                <Input
-                  id="department"
-                  type="text"
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                  placeholder="Ex: Reitoria, CCTA, LEAG..."
-                />
+                <Select
+                  value={showOtherDepartment ? "__other__" : department}
+                  onValueChange={(value) => {
+                    if (value === "__other__") {
+                      setShowOtherDepartment(true);
+                      setDepartment("");
+                    } else {
+                      setShowOtherDepartment(false);
+                      setOtherDepartment("");
+                      setDepartment(value);
+                    }
+                  }}
+                >
+                  <SelectTrigger id="department">
+                    <SelectValue placeholder="Selecione seu departamento" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {departments?.map((dept) => (
+                      <SelectItem key={dept.id} value={dept.name}>
+                        {dept.name}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="__other__">Outro (especificar)</SelectItem>
+                  </SelectContent>
+                </Select>
+                {showOtherDepartment && (
+                  <Input
+                    type="text"
+                    value={otherDepartment}
+                    onChange={(e) => {
+                      setOtherDepartment(e.target.value);
+                      setDepartment(e.target.value);
+                    }}
+                    placeholder="Digite o nome do departamento"
+                    className="mt-2"
+                  />
+                )}
               </div>
 
               <Button

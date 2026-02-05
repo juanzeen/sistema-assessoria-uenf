@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "wouter";
 
 export default function Register() {
@@ -16,6 +17,10 @@ export default function Register() {
     confirmPassword: "",
     department: "",
   });
+  const [showOtherDepartment, setShowOtherDepartment] = useState(false);
+  const [otherDepartment, setOtherDepartment] = useState("");
+
+  const { data: departments } = trpc.departments.list.useQuery({ activeOnly: true });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
@@ -130,13 +135,43 @@ export default function Register() {
 
             <div className="space-y-2">
               <Label htmlFor="department">Departamento/Setor</Label>
-              <Input
-                id="department"
-                type="text"
-                value={formData.department}
-                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                placeholder="Ex: Laboratório de Ciências, CCT, etc."
-              />
+              <Select
+                value={showOtherDepartment ? "__other__" : formData.department}
+                onValueChange={(value) => {
+                  if (value === "__other__") {
+                    setShowOtherDepartment(true);
+                    setFormData({ ...formData, department: "" });
+                  } else {
+                    setShowOtherDepartment(false);
+                    setOtherDepartment("");
+                    setFormData({ ...formData, department: value });
+                  }
+                }}
+              >
+                <SelectTrigger id="department">
+                  <SelectValue placeholder="Selecione seu departamento" />
+                </SelectTrigger>
+                <SelectContent>
+                  {departments?.map((dept) => (
+                    <SelectItem key={dept.id} value={dept.name}>
+                      {dept.name}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value="__other__">Outro (especificar)</SelectItem>
+                </SelectContent>
+              </Select>
+              {showOtherDepartment && (
+                <Input
+                  type="text"
+                  value={otherDepartment}
+                  onChange={(e) => {
+                    setOtherDepartment(e.target.value);
+                    setFormData({ ...formData, department: e.target.value });
+                  }}
+                  placeholder="Digite o nome do departamento"
+                  className="mt-2"
+                />
+              )}
             </div>
 
             <div className="space-y-2">

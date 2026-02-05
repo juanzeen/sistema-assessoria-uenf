@@ -761,3 +761,70 @@
 - [x] Adicionar cursor pointer e hover state (shadow-lg, scale)
 - [x] Prevenir navegação durante drag
 - [x] Testar navegação
+
+
+## Sistema de Gerenciamento de Departamentos
+
+### Banco de Dados
+- [ ] Criar tabela departments no schema
+- [ ] Adicionar campos: id, name, description, active, createdAt
+- [ ] Migrar dados existentes de department (texto livre) para nova tabela
+- [ ] Executar db:push para aplicar mudanças
+
+### Backend (tRPC)
+- [ ] Criar rota departments.list (listar todos)
+- [ ] Criar rota departments.create (admin)
+- [ ] Criar rota departments.update (admin)
+- [ ] Criar rota departments.delete (admin)
+- [ ] Criar rota departments.toggle (ativar/desativar)
+
+### Frontend - Página de Gerenciamento
+- [ ] Criar página /admin/departamentos
+- [ ] Listar departamentos com status (ativo/inativo)
+- [ ] Formulário para criar novo departamento
+- [ ] Editar nome e descrição de departamento
+- [ ] Desativar/ativar departamento
+- [ ] Adicionar rota no App.tsx
+
+### Integração com Formulários
+- [ ] Substituir Input por Select em Register.tsx
+- [ ] Substituir Input por Select em Profile.tsx
+- [ ] Substituir Input por Select em ManageUsers.tsx
+- [ ] Adicionar opção "Outro" com campo de texto
+- [ ] Carregar departamentos ativos via tRPC
+
+### Testes
+- [ ] Criar testes para rotas de departamentos
+- [ ] Testar criação, edição e exclusão
+- [ ] Testar integração com formulários
+
+
+## Sistema de Gerenciamento de Departamentos
+
+### Banco de Dados
+- [x] Criar tabela departments no schema
+- [x] Aplicar migrações no banco (pnpm db:push)
+- [x] Adicionar funções de CRUD no db.ts
+
+### Backend (tRPC)
+- [x] Criar rotas departments.list (público)
+- [x] Criar rotas departments.create (admin)
+- [x] Criar rotas departments.update (admin)
+- [x] Criar rotas departments.toggleStatus (admin)
+- [x] Criar rotas departments.delete (admin)
+
+### Frontend
+- [x] Criar página ManageDepartments (/admin/departamentos)
+- [x] Implementar listagem de departamentos ativos/inativos
+- [x] Implementar criação de departamentos
+- [x] Implementar edição de departamentos
+- [x] Implementar ativação/desativação
+- [x] Implementar exclusão de departamentos
+- [x] Adicionar rota no App.tsx
+
+### Integração
+- [x] Substituir campo de texto por Select no Register.tsx
+- [x] Substituir campo de texto por Select no Profile.tsx
+- [x] Substituir campo de texto por Select no ManageUsers.tsx (2 dialogs)
+- [x] Adicionar opção "Outro (especificar)" em todos os selects
+- [x] Testar fluxo completo

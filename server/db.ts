@@ -26,7 +26,9 @@ import {
   serviceQuestions,
   InsertServiceQuestion,
   requestAnswers,
-  InsertRequestAnswer
+  InsertRequestAnswer,
+  departments,
+  InsertDepartment
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1468,4 +1470,73 @@ export async function getRequestAnswers(requestId: number) {
     .leftJoin(serviceQuestions, eq(requestAnswers.questionId, serviceQuestions.id))
     .where(eq(requestAnswers.requestId, requestId))
     .orderBy(asc(serviceQuestions.order));
+}
+
+// ============================================
+// DEPARTMENTS (Departamentos)
+// ============================================
+
+/**
+ * Listar todos os departamentos
+ */
+export async function listDepartments(activeOnly: boolean = false) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  if (activeOnly) {
+    return await db.select().from(departments).where(eq(departments.active, 1)).orderBy(asc(departments.name));
+  }
+  
+  return await db.select().from(departments).orderBy(asc(departments.name));
+}
+
+/**
+ * Obter departamento por ID
+ */
+export async function getDepartmentById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(departments).where(eq(departments.id, id)).limit(1);
+  return result[0] || null;
+}
+
+/**
+ * Criar novo departamento
+ */
+export async function createDepartment(department: InsertDepartment) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(departments).values(department);
+  return result[0].insertId;
+}
+
+/**
+ * Atualizar departamento
+ */
+export async function updateDepartment(id: number, data: Partial<InsertDepartment>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(departments).set(data).where(eq(departments.id, id));
+}
+
+/**
+ * Alternar status ativo/inativo do departamento
+ */
+export async function toggleDepartmentStatus(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const dept = await getDepartmentById(id);
+  if (!dept) throw new Error("Department not found");
+  
+  await db.update(departments).set({ active: dept.active === 1 ? 0 : 1 }).where(eq(departments.id, id));
+}
+
+/**
+ * Excluir departamento
+ */
+export async function deleteDepartment(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(departments).where(eq(departments.id, id));
 }
