@@ -882,3 +882,13 @@
 - [x] Garantir que nenhum elemento ultrapasse largura da viewport
 - [x] Padding já presente via container class
 - [x] Testar em diferentes resoluções
+
+
+## Correção Urgente: Botão Nova Solicitação e Atalho Alt+N (PROBLEMA REAL)
+
+- [x] Investigar por que usuário não vê botão "Nova Solicitação" (desktop)
+- [x] Investigar por que usuário não consegue usar atalho Alt+N - Atalho já estava funcionando
+- [x] Verificar condições de renderização do botão
+- [x] Verificar se há problema de permissões ou role
+- [x] Testar com usuário comum vs admin/team
+- [x] Corrigir implementação real do problema - Adicionado botão em TeamRequests.tsx

@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { trpc } from "@/lib/trpc";
 import { SERVICE_TYPES, STATUS_LABELS, STATUS_COLORS } from "@shared/serviceTypes";
 import { PRIORITY_LABELS, PRIORITY_COLORS, PRIORITY_ORDER } from "@shared/priorities";
-import { Loader2, FileText, Calendar, User, CheckCircle } from "lucide-react";
+import { Loader2, FileText, Calendar, User, CheckCircle, Plus } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { RequestFilters, applyFilters, type RequestFiltersState } from "@/components/RequestFilters";
@@ -159,13 +159,19 @@ export default function TeamRequests() {
       <Header />
       <div className="container py-8">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              Gerenciamento de Solicitações
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              Visualize e gerencie todas as solicitações da Assessoria de Comunicação
-            </p>
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                Gerenciamento de Solicitações
+              </h1>
+              <p className="text-gray-600 dark:text-gray-400">
+                Visualize e gerencie todas as solicitações da Assessoria de Comunicação
+              </p>
+            </div>
+            <Button onClick={() => setLocation("/nova-solicitacao")}>
+              <Plus className="mr-2 h-4 w-4" />
+              Nova Solicitação
+            </Button>
           </div>
 
           {/* Componente de Filtros */}
