@@ -874,3 +874,11 @@
 - [x] Alterar overflow-x para auto permitindo scroll se necessário
 - [x] Remover max-w-full duplicados dos containers
 - [x] Testar que todo conteúdo está visível
+
+
+## Correção Urgente: Página Abrindo Larga Demais
+
+- [x] Adicionar max-width: 100vw no container principal via inline style
+- [x] Garantir que nenhum elemento ultrapasse largura da viewport
+- [x] Padding já presente via container class
+- [x] Testar em diferentes resoluções
