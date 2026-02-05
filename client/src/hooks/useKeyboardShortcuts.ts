@@ -17,16 +17,15 @@ export function useKeyboardShortcuts(shortcuts: ShortcutConfig[]) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       for (const shortcut of shortcuts) {
-        const altMatch = shortcut.alt ? event.altKey : !event.altKey;
-        const ctrlMatch = shortcut.ctrl ? (event.ctrlKey || event.metaKey) : !(event.ctrlKey || event.metaKey);
-        const shiftMatch = shortcut.shift ? event.shiftKey : !event.shiftKey;
+        // Verificar se as teclas modificadoras correspondem
+        const altMatch = shortcut.alt === true ? event.altKey : true;
+        const ctrlMatch = shortcut.ctrl === true ? (event.ctrlKey || event.metaKey) : true;
+        const shiftMatch = shortcut.shift === true ? event.shiftKey : true;
         
-        if (
-          event.key === shortcut.key &&
-          altMatch &&
-          ctrlMatch &&
-          shiftMatch
-        ) {
+        // Verificar se a tecla corresponde (case insensitive)
+        const keyMatch = event.key.toLowerCase() === shortcut.key.toLowerCase();
+        
+        if (keyMatch && altMatch && ctrlMatch && shiftMatch) {
           event.preventDefault();
           shortcut.action();
           break;

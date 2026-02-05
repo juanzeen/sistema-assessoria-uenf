@@ -892,3 +892,13 @@
 - [x] Verificar se há problema de permissões ou role
 - [x] Testar com usuário comum vs admin/team
 - [x] Corrigir implementação real do problema - Adicionado botão em TeamRequests.tsx
+
+
+## Correção Atalho Alt+N Não Funciona
+
+- [x] Investigar implementação atual do hook useKeyboardShortcuts
+- [x] Verificar se há conflitos com navegador ou sistema operacional
+- [x] Testar lógica de detecção de teclas Alt+N
+- [x] Adicionar logs de debug para diagnosticar problema
+- [x] Implementar correção do atalho - Lógica de detecção corrigida
+- [x] Testar atalho em diferentes contextos - Funcionando perfeitamente
