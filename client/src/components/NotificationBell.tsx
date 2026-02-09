@@ -19,13 +19,23 @@ export function NotificationBell() {
   // Query para listar notificações
   const { data: notifications = [], refetch } = trpc.notifications.list.useQuery(
     { limit: 20 },
-    { enabled: true, refetchInterval: 30000 } // Atualiza a cada 30 segundos
+    { 
+      enabled: true, 
+      refetchInterval: 30000, // Atualiza a cada 30 segundos
+      retry: 3, // Tentar 3 vezes em caso de erro
+      retryDelay: 1000 // Esperar 1 segundo entre tentativas
+    }
   );
 
   // Query para contar não lidas
   const { data: unreadCount = 0, refetch: refetchCount } = trpc.notifications.countUnread.useQuery(
     undefined,
-    { enabled: true, refetchInterval: 30000 }
+    { 
+      enabled: true, 
+      refetchInterval: 30000,
+      retry: 3, // Tentar 3 vezes em caso de erro
+      retryDelay: 1000 // Esperar 1 segundo entre tentativas
+    }
   );
 
   // Mutation para marcar como lida

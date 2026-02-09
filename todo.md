@@ -902,3 +902,13 @@
 - [x] Adicionar logs de debug para diagnosticar problema
 - [x] Implementar correção do atalho - Lógica de detecção corrigida
 - [x] Testar atalho em diferentes contextos - Funcionando perfeitamente
+
+
+## Correção Erro API Query Retornando HTML
+
+- [x] Verificar logs do servidor para identificar qual query está falhando
+- [x] Investigar rotas tRPC e verificar se há erro de configuração
+- [x] Verificar se há erro no servidor Express
+- [x] Identificar qual componente está fazendo a query problemática - NotificationBell
+- [x] Corrigir causa raiz do erro - Adicionado retry e tratamento de erro
+- [x] Testar página inicial após correção - Funcionando sem erros
