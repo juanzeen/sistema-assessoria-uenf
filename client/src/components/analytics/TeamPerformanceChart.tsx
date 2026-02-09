@@ -50,12 +50,20 @@ export function TeamPerformanceChart({ data, title = "Desempenho da Equipe", des
               />
               <Tooltip 
                 contentStyle={{ 
-                  backgroundColor: 'hsl(var(--background))',
-                  border: '1px solid hsl(var(--border))',
+                  backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
                   borderRadius: '6px',
+                  padding: '8px 12px',
                 }}
-                labelStyle={{ color: 'hsl(var(--foreground))' }}
-                cursor={{ fill: 'hsl(var(--muted))' }}
+                labelStyle={{ 
+                  color: '#ffffff',
+                  fontWeight: 600,
+                  marginBottom: '4px',
+                }}
+                itemStyle={{
+                  color: '#ffffff',
+                }}
+                cursor={{ fill: 'rgba(59, 130, 246, 0.1)' }}
               />
               <Legend 
                 wrapperStyle={{ fontSize: '12px' }}

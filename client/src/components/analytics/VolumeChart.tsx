@@ -41,11 +41,20 @@ export function VolumeChart({ data, title = "Volume de Solicitações", descript
               />
               <Tooltip 
                 contentStyle={{ 
-                  backgroundColor: 'hsl(var(--background))',
-                  border: '1px solid hsl(var(--border))',
+                  backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
                   borderRadius: '6px',
+                  padding: '8px 12px',
                 }}
-                labelStyle={{ color: 'hsl(var(--foreground))' }}
+                labelStyle={{ 
+                  color: '#ffffff',
+                  fontWeight: 600,
+                  marginBottom: '4px',
+                }}
+                itemStyle={{
+                  color: '#ffffff',
+                }}
+                cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '5 5' }}
               />
               <Line 
                 type="monotone" 

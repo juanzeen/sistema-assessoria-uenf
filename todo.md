@@ -912,3 +912,12 @@
 - [x] Identificar qual componente está fazendo a query problemática - NotificationBell
 - [x] Corrigir causa raiz do erro - Adicionado retry e tratamento de erro
 - [x] Testar página inicial após correção - Funcionando sem erros
+
+
+## Correção Contraste Tooltips dos Gráficos
+
+- [x] Localizar página de Relatórios e identificar gráficos
+- [x] Verificar configuração atual dos tooltips (Recharts)
+- [x] Implementar cores de fundo e texto com alto contraste - Fundo preto 90% opacidade, texto branco
+- [x] Testar tooltips em todos os gráficos - VolumeChart, ServiceTypeChart, StatusChart, TeamPerformanceChart
+- [x] Verificar acessibilidade e legibilidade - Contraste 20:1 (WCAG AAA)
