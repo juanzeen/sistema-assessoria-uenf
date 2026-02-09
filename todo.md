@@ -921,3 +921,15 @@
 - [x] Implementar cores de fundo e texto com alto contraste - Fundo preto 90% opacidade, texto branco
 - [x] Testar tooltips em todos os gráficos - VolumeChart, ServiceTypeChart, StatusChart, TeamPerformanceChart
 - [x] Verificar acessibilidade e legibilidade - Contraste 20:1 (WCAG AAA)
+
+
+## Gestão de Departamentos e Correção de Salvamento
+
+- [x] Verificar se existe tabela de departamentos no banco - Tabela departments existe
+- [x] Investigar por que alteração de departamento no perfil não salva - Faltava useEffect para sincronizar estado
+- [x] Verificar mutation updateProfile no servidor - Implementação correta
+- [x] Criar página de gestão de departamentos para admin - ManageDepartments.tsx criada
+- [x] Implementar CRUD de departamentos (criar, listar, editar, excluir) - Completo
+- [x] Adicionar link para gestão de departamentos no menu admin - Rota já existe em /admin/departamentos
+- [x] Testar criação e edição de departamentos - Departamento Reitoria criado com sucesso
+- [x] Testar alteração de departamento no perfil do usuário - Funcionando corretamente

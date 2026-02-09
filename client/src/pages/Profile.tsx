@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
@@ -23,6 +23,14 @@ export default function Profile() {
   const [otherDepartment, setOtherDepartment] = useState("");
 
   const { data: departments } = trpc.departments.list.useQuery({ activeOnly: true });
+
+  // Sincronizar estado local com dados do usuário quando atualizados
+  useEffect(() => {
+    if (user) {
+      setName(user.name || "");
+      setDepartment(user.department || "");
+    }
+  }, [user]);
 
   // Estado para alteração de senha
   const [currentPassword, setCurrentPassword] = useState("");

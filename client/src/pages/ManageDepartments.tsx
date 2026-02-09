@@ -1,395 +1,352 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useState } from "react";
 import { Header } from "@/components/Header";
-import { Button } from "@/components/ui/button";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { trpc } from "@/lib/trpc";
-import { Loader2, Shield, Building2, Plus, Edit, Trash2, Power, ArrowLeft } from "lucide-react";
-import { useLocation } from "wouter";
-import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { trpc } from "@/lib/trpc";
+import { Building2, Plus, Pencil, Trash2, Power, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
-export default function ManageDepartments() {
-  const { user, loading: authLoading } = useAuth();
-  const [, setLocation] = useLocation();
+export default function Departments() {
+  const { user } = useAuth();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [editingDepartment, setEditingDepartment] = useState<{ id: number; name: string; description?: string | null } | null>(null);
-  const [newName, setNewName] = useState("");
-  const [newDescription, setNewDescription] = useState("");
+  const [editingDepartment, setEditingDepartment] = useState<any>(null);
+  
+  // Form states
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
 
-  const { data: departments, isLoading, refetch } = trpc.departments.list.useQuery({ activeOnly: false });
-  const createMutation = trpc.departments.create.useMutation();
-  const updateMutation = trpc.departments.update.useMutation();
-  const toggleStatusMutation = trpc.departments.toggleStatus.useMutation();
-  const deleteMutation = trpc.departments.delete.useMutation();
+  // Queries
+  const { data: departments = [], refetch } = trpc.departments.list.useQuery({ activeOnly: false });
 
-  if (authLoading || isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (!user || user.role !== "admin") {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-        <Shield className="h-16 w-16 text-gray-400" />
-        <h1 className="text-2xl font-bold">Acesso Restrito</h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          Apenas administradores podem acessar esta página
-        </p>
-        <Button onClick={() => setLocation("/")}>Voltar para Início</Button>
-      </div>
-    );
-  }
-
-  const handleCreate = async () => {
-    if (!newName.trim()) {
-      toast.error("Nome do departamento é obrigatório");
-      return;
-    }
-
-    try {
-      await createMutation.mutateAsync({
-        name: newName,
-        description: newDescription || undefined,
-      });
+  // Mutations
+  const createMutation = trpc.departments.create.useMutation({
+    onSuccess: () => {
       toast.success("Departamento criado com sucesso!");
+      refetch();
       setIsCreateDialogOpen(false);
-      setNewName("");
-      setNewDescription("");
-      refetch();
-    } catch (error) {
-      toast.error("Erro ao criar departamento");
-      console.error(error);
-    }
-  };
+      resetForm();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao criar departamento");
+    },
+  });
 
-  const handleUpdate = async () => {
-    if (!editingDepartment || !newName.trim()) {
-      toast.error("Nome do departamento é obrigatório");
-      return;
-    }
-
-    try {
-      await updateMutation.mutateAsync({
-        id: editingDepartment.id,
-        name: newName,
-        description: newDescription || undefined,
-      });
+  const updateMutation = trpc.departments.update.useMutation({
+    onSuccess: () => {
       toast.success("Departamento atualizado com sucesso!");
-      setIsEditDialogOpen(false);
-      setEditingDepartment(null);
-      setNewName("");
-      setNewDescription("");
       refetch();
-    } catch (error) {
-      toast.error("Erro ao atualizar departamento");
-      console.error(error);
-    }
-  };
+      setIsEditDialogOpen(false);
+      resetForm();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao atualizar departamento");
+    },
+  });
 
-  const handleToggleStatus = async (id: number) => {
-    try {
-      await toggleStatusMutation.mutateAsync({ id });
+  const toggleStatusMutation = trpc.departments.toggleStatus.useMutation({
+    onSuccess: () => {
       toast.success("Status alterado com sucesso!");
       refetch();
-    } catch (error) {
-      toast.error("Erro ao alterar status");
-      console.error(error);
-    }
-  };
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao alterar status");
+    },
+  });
 
-  const handleDelete = async (id: number, name: string) => {
-    if (!confirm(`Tem certeza que deseja excluir o departamento "${name}"? Esta ação não pode ser desfeita.`)) {
-      return;
-    }
-
-    try {
-      await deleteMutation.mutateAsync({ id });
+  const deleteMutation = trpc.departments.delete.useMutation({
+    onSuccess: () => {
       toast.success("Departamento excluído com sucesso!");
       refetch();
-    } catch (error) {
-      toast.error("Erro ao excluir departamento");
-      console.error(error);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao excluir departamento");
+    },
+  });
+
+  const resetForm = () => {
+    setName("");
+    setDescription("");
+    setEditingDepartment(null);
+  };
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      toast.error("Nome do departamento é obrigatório");
+      return;
+    }
+    createMutation.mutate({ name: name.trim(), description: description.trim() || undefined });
+  };
+
+  const handleEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      toast.error("Nome do departamento é obrigatório");
+      return;
+    }
+    updateMutation.mutate({
+      id: editingDepartment.id,
+      name: name.trim(),
+      description: description.trim() || undefined,
+    });
+  };
+
+  const openEditDialog = (dept: any) => {
+    setEditingDepartment(dept);
+    setName(dept.name);
+    setDescription(dept.description || "");
+    setIsEditDialogOpen(true);
+  };
+
+  const handleToggleStatus = (id: number) => {
+    toggleStatusMutation.mutate({ id });
+  };
+
+  const handleDelete = (id: number, name: string) => {
+    if (confirm(`Tem certeza que deseja excluir o departamento "${name}"?`)) {
+      deleteMutation.mutate({ id });
     }
   };
 
-  const activeDepartments = departments?.filter(d => d.active === 1) || [];
-  const inactiveDepartments = departments?.filter(d => d.active === 0) || [];
+  if (!user || user.role !== 'admin') {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Header />
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Acesso Restrito</CardTitle>
+            <CardDescription>
+              Esta área é restrita aos administradores do sistema.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       <Header />
-      <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              onClick={() => setLocation("/admin/usuarios")}
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Voltar
-            </Button>
+      <div className="container py-8">
+        <div className="max-w-6xl mx-auto">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-8">
             <div>
-              <h1 className="text-3xl font-bold flex items-center gap-2">
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                 <Building2 className="h-8 w-8" />
-                Gerenciar Departamentos
+                Gestão de Departamentos
               </h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">
-                Configure os departamentos/setores da instituição
+              <p className="text-gray-600 dark:text-gray-400">
+                Crie e gerencie departamentos para organizar usuários e membros da equipe
               </p>
             </div>
+            <Button onClick={() => setIsCreateDialogOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Novo Departamento
+            </Button>
           </div>
-          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Novo Departamento
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Criar Novo Departamento</DialogTitle>
-                <DialogDescription>
-                  Adicione um novo departamento/setor à lista
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="name">Nome *</Label>
-                  <Input
-                    id="name"
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="Ex: Assessoria de Comunicação"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="description">Descrição</Label>
-                  <Textarea
-                    id="description"
-                    value={newDescription}
-                    onChange={(e) => setNewDescription(e.target.value)}
-                    placeholder="Descrição opcional do departamento"
-                    rows={3}
-                  />
-                </div>
-                <Button
-                  onClick={handleCreate}
-                  disabled={createMutation.isPending || !newName.trim()}
-                  className="w-full"
-                >
-                  {createMutation.isPending ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : null}
-                  Criar Departamento
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
 
-        {/* Departamentos Ativos */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Building2 className="h-5 w-5" />
-              Departamentos Ativos ({activeDepartments.length})
-            </CardTitle>
-            <CardDescription>
-              Departamentos disponíveis para seleção nos formulários
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {activeDepartments.length === 0 ? (
-              <p className="text-center text-gray-500 dark:text-gray-400 py-8">
-                Nenhum departamento ativo cadastrado
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {activeDepartments.map((dept) => (
-                  <div
-                    key={dept.id}
-                    className="flex items-start justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                  >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold">{dept.name}</h3>
-                        <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                          Ativo
-                        </Badge>
-                      </div>
-                      {dept.description && (
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {dept.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex gap-2 ml-4">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEditingDepartment(dept);
-                          setNewName(dept.name);
-                          setNewDescription(dept.description || "");
-                          setIsEditDialogOpen(true);
-                        }}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleToggleStatus(dept.id)}
-                        disabled={toggleStatusMutation.isPending}
-                      >
-                        <Power className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDelete(dept.id, dept.name)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Departamentos Inativos */}
-        {inactiveDepartments.length > 0 && (
+          {/* Departments Table */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-gray-400" />
-                Departamentos Inativos ({inactiveDepartments.length})
-              </CardTitle>
+              <CardTitle>Departamentos Cadastrados</CardTitle>
               <CardDescription>
-                Departamentos desativados não aparecem nos formulários
+                {departments.length} {departments.length === 1 ? 'departamento' : 'departamentos'} no sistema
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {inactiveDepartments.map((dept) => (
-                  <div
-                    key={dept.id}
-                    className="flex items-start justify-between p-4 border rounded-lg bg-gray-50 dark:bg-gray-800/50"
-                  >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold text-gray-600 dark:text-gray-400">
-                          {dept.name}
-                        </h3>
-                        <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-                          Inativo
-                        </Badge>
-                      </div>
-                      {dept.description && (
-                        <p className="text-sm text-gray-500 dark:text-gray-500">
-                          {dept.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex gap-2 ml-4">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEditingDepartment(dept);
-                          setNewName(dept.name);
-                          setNewDescription(dept.description || "");
-                          setIsEditDialogOpen(true);
-                        }}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleToggleStatus(dept.id)}
-                        disabled={toggleStatusMutation.isPending}
-                      >
-                        <Power className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDelete(dept.id, dept.name)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {departments.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>Nenhum departamento cadastrado</p>
+                  <p className="text-sm mt-2">Clique em "Novo Departamento" para começar</p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Descrição</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {departments.map((dept) => (
+                      <TableRow key={dept.id}>
+                        <TableCell className="font-medium">{dept.name}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {dept.description || <span className="italic">Sem descrição</span>}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={dept.active ? "default" : "secondary"}>
+                            {dept.active ? "Ativo" : "Inativo"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openEditDialog(dept)}
+                              title="Editar"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleToggleStatus(dept.id)}
+                              title={dept.active ? "Desativar" : "Ativar"}
+                            >
+                              <Power className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDelete(dept.id, dept.name)}
+                              title="Excluir"
+                              className="text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
-        )}
+        </div>
+      </div>
 
-        {/* Dialog de Edição */}
-        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent>
+      {/* Create Dialog */}
+      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+        <DialogContent>
+          <form onSubmit={handleCreate}>
             <DialogHeader>
-              <DialogTitle>Editar Departamento</DialogTitle>
+              <DialogTitle>Novo Departamento</DialogTitle>
               <DialogDescription>
-                Atualize as informações do departamento
+                Crie um novo departamento para organizar usuários
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="edit-name">Nome *</Label>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="create-name">Nome *</Label>
                 <Input
-                  id="edit-name"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Ex: Assessoria de Comunicação"
+                  id="create-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ex: Reitoria, CCT, CCTA..."
+                  required
                 />
               </div>
-              <div>
-                <Label htmlFor="edit-description">Descrição</Label>
+              <div className="space-y-2">
+                <Label htmlFor="create-description">Descrição</Label>
                 <Textarea
-                  id="edit-description"
-                  value={newDescription}
-                  onChange={(e) => setNewDescription(e.target.value)}
+                  id="create-description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
                   placeholder="Descrição opcional do departamento"
                   rows={3}
                 />
               </div>
-              <Button
-                onClick={handleUpdate}
-                disabled={updateMutation.isPending || !newName.trim()}
-                className="w-full"
-              >
-                {updateMutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : null}
-                Atualizar Departamento
-              </Button>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setIsCreateDialogOpen(false);
+                  resetForm();
+                }}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={createMutation.isPending}>
+                {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Criar
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <form onSubmit={handleEdit}>
+            <DialogHeader>
+              <DialogTitle>Editar Departamento</DialogTitle>
+              <DialogDescription>
+                Altere as informações do departamento
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-name">Nome *</Label>
+                <Input
+                  id="edit-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Nome do departamento"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-description">Descrição</Label>
+                <Textarea
+                  id="edit-description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Descrição opcional do departamento"
+                  rows={3}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setIsEditDialogOpen(false);
+                  resetForm();
+                }}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Salvar
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
