@@ -933,3 +933,12 @@
 - [x] Adicionar link para gestão de departamentos no menu admin - Rota já existe em /admin/departamentos
 - [x] Testar criação e edição de departamentos - Departamento Reitoria criado com sucesso
 - [x] Testar alteração de departamento no perfil do usuário - Funcionando corretamente
+
+
+## Script Seed de Departamentos UENF
+
+- [x] Criar script seed-departments.mjs com departamentos oficiais da UENF
+- [x] Incluir Reitoria, CCT, CCTA, CBB, CCH, LEAG e outros - 13 departamentos
+- [x] Adicionar verificação para não duplicar departamentos existentes
+- [x] Testar execução do script - 12 departamentos criados com sucesso
+- [x] Documentar como executar o script no README - README.md criado com documentação completa
