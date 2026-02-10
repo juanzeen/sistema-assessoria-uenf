@@ -431,7 +431,7 @@
 
 ### Frontend
 - [ ] Adicionar botões de exportação nas páginas de listagem
-- [ ] Adicionar botões de exportação no dashboard
+- [x] Adicionar botões de exportação no dashboard
 - [ ] Criar modal de opções de exportação
 - [ ] Implementar download automático do arquivo gerado
 - [ ] Adicionar indicador de progresso durante exportação
@@ -964,3 +964,15 @@
 - [x] Calcular datas de início e fim baseadas na seleção - useMemo
 - [x] Integrar filtro com query de métricas
 - [x] Testar filtros com diferentes períodos - Funcionando perfeitamente
+
+
+## Exportação de Relatórios em PDF e Excel
+
+- [x] Instalar dependências: xlsx, jspdf, html2canvas
+- [x] Criar função de exportação para Excel
+- [x] Implementar formatação de dados para planilha
+- [x] Criar função de exportação para PDF
+- [x] Capturar gráficos e tabelas para PDF
+- [x] Adicionar botões de exportação no dashboard
+- [x] Testar exportação Excel - Funcionando perfeitamente
+- [ ] Testar exportação PDF - Problema: botão não responde, função não é chamada

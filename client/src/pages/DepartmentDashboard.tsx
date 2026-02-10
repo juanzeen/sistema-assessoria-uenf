@@ -4,7 +4,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Building2, TrendingUp, Clock, CheckCircle2, Calendar } from 'lucide-react';
+import { Building2, TrendingUp, Clock, CheckCircle2, Calendar, FileDown, FileSpreadsheet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#6366f1', '#14b8a6', '#f97316'];
 
@@ -47,6 +51,133 @@ export default function DepartmentDashboard() {
     endDate: dateRange.end,
   });
 
+  // Função para exportar para Excel
+  const exportToExcel = () => {
+    if (!metrics || metrics.length === 0) return;
+
+    const periodLabel = {
+      all: 'Todo o Período',
+      month: 'Último Mês',
+      quarter: 'Último Trimestre',
+      year: 'Último Ano'
+    }[periodFilter];
+
+    // Preparar dados para a planilha
+    const worksheetData = metrics.map(m => ({
+      'Departamento': m.departmentName,
+      'Total': m.total,
+      'Pendentes': m.pending,
+      'Atribuídas': m.assigned,
+      'Em Andamento': m.inProgress,
+      'Concluídas': m.completed,
+      'Canceladas': m.cancelled,
+      'Taxa de Conclusão': m.completionRate ? `${m.completionRate}%` : '0%',
+      'Tempo Médio (dias)': m.averageCompletionTime || '-'
+    }));
+
+    // Criar workbook e worksheet
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(worksheetData);
+
+    // Adicionar worksheet ao workbook
+    XLSX.utils.book_append_sheet(wb, ws, 'Métricas por Departamento');
+
+    // Gerar e baixar arquivo
+    const fileName = `relatorio-departamentos-${periodLabel.toLowerCase().replace(/ /g, '-')}-${new Date().toISOString().split('T')[0]}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+  };
+
+  // Função para exportar para PDF
+  const exportToPDF = () => {
+    console.log('Iniciando exportação PDF...');
+    alert('Exportação PDF iniciada!');
+    setTimeout(async () => {
+    try {
+    const periodLabel = {
+      all: 'Todo o Período',
+      month: 'Último Mês',
+      quarter: 'Último Trimestre',
+      year: 'Último Ano'
+    }[periodFilter];
+
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    
+    // Título
+    pdf.setFontSize(18);
+    pdf.text('Dashboard por Departamento', pageWidth / 2, 15, { align: 'center' });
+    
+    pdf.setFontSize(12);
+    pdf.text(`Período: ${periodLabel}`, pageWidth / 2, 22, { align: 'center' });
+    pdf.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, pageWidth / 2, 28, { align: 'center' });
+
+    let yPosition = 35;
+
+    // Capturar cards de resumo
+    const cardsElement = document.querySelector('.summary-cards');
+    if (cardsElement) {
+      const canvas = await html2canvas(cardsElement as HTMLElement, { scale: 2 });
+      const imgData = canvas.toDataURL('image/png');
+      const imgWidth = pageWidth - 20;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      
+      if (yPosition + imgHeight > pageHeight - 10) {
+        pdf.addPage();
+        yPosition = 10;
+      }
+      
+      pdf.addImage(imgData, 'PNG', 10, yPosition, imgWidth, imgHeight);
+      yPosition += imgHeight + 10;
+    }
+
+    // Capturar gráficos
+    const chartsElement = document.querySelector('.charts-container');
+    if (chartsElement) {
+      if (yPosition > pageHeight - 80) {
+        pdf.addPage();
+        yPosition = 10;
+      }
+      
+      const canvas = await html2canvas(chartsElement as HTMLElement, { scale: 2 });
+      const imgData = canvas.toDataURL('image/png');
+      const imgWidth = pageWidth - 20;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      
+      if (yPosition + imgHeight > pageHeight - 10) {
+        pdf.addPage();
+        yPosition = 10;
+      }
+      
+      pdf.addImage(imgData, 'PNG', 10, yPosition, imgWidth, imgHeight);
+      yPosition += imgHeight + 10;
+    }
+
+    // Capturar tabela
+    const tableElement = document.querySelector('.metrics-table');
+    if (tableElement) {
+      pdf.addPage();
+      yPosition = 10;
+      
+      const canvas = await html2canvas(tableElement as HTMLElement, { scale: 2 });
+      const imgData = canvas.toDataURL('image/png');
+      const imgWidth = pageWidth - 20;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      
+      pdf.addImage(imgData, 'PNG', 10, yPosition, imgWidth, imgHeight);
+    }
+
+    // Salvar PDF
+    const fileName = `relatorio-departamentos-${periodLabel.toLowerCase().replace(/ /g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`;
+    pdf.save(fileName);
+    console.log('PDF salvo com sucesso!');
+    } catch (error) {
+      console.error('Erro ao exportar PDF:', error);
+      alert('Erro ao gerar PDF. Por favor, tente novamente.');
+    }
+    }, 100);
+  };
+
   if (isLoading) {
     return (
       <div className="container py-8">
@@ -88,26 +219,39 @@ export default function DepartmentDashboard() {
             </p>
           </div>
           
-          {/* Filtro de Período */}
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-            <Select value={periodFilter} onValueChange={(value: PeriodFilter) => setPeriodFilter(value)}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Selecione o período" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todo o Período</SelectItem>
-                <SelectItem value="month">Último Mês</SelectItem>
-                <SelectItem value="quarter">Último Trimestre</SelectItem>
-                <SelectItem value="year">Último Ano</SelectItem>
-              </SelectContent>
-            </Select>
+          {/* Filtro de Período e Botões de Exportação */}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <Select value={periodFilter} onValueChange={(value: PeriodFilter) => setPeriodFilter(value)}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Selecione o período" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todo o Período</SelectItem>
+                  <SelectItem value="month">Último Mês</SelectItem>
+                  <SelectItem value="quarter">Último Trimestre</SelectItem>
+                  <SelectItem value="year">Último Ano</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="flex gap-2">
+              <Button onClick={exportToExcel} variant="outline" size="sm">
+                <FileSpreadsheet className="h-4 w-4 mr-2" />
+                Excel
+              </Button>
+              <Button onClick={exportToPDF} variant="outline" size="sm">
+                <FileDown className="h-4 w-4 mr-2" />
+                PDF
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Cards de resumo */}
-      <div className="grid gap-4 md:grid-cols-4 mb-8">
+      <div className="summary-cards grid gap-4 md:grid-cols-4 mb-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Departamentos Ativos</CardTitle>
@@ -166,7 +310,7 @@ export default function DepartmentDashboard() {
       </div>
 
       {/* Gráficos */}
-      <div className="grid gap-6 md:grid-cols-2 mb-8">
+      <div className="charts-container grid gap-6 md:grid-cols-2 mb-8">
         <Card>
           <CardHeader>
             <CardTitle>Volume de Solicitações por Departamento</CardTitle>
@@ -243,7 +387,7 @@ export default function DepartmentDashboard() {
       </div>
 
       {/* Tabela detalhada */}
-      <Card>
+      <Card className="metrics-table">
         <CardHeader>
           <CardTitle>Métricas Detalhadas por Departamento</CardTitle>
           <CardDescription>Análise completa de desempenho e volume</CardDescription>
