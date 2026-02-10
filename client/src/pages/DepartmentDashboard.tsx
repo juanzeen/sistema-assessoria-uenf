@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import autoTable from 'jspdf-autotable';
 
 const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#6366f1', '#14b8a6', '#f97316'];
 
@@ -89,93 +90,53 @@ export default function DepartmentDashboard() {
 
   // Função para exportar para PDF
   const exportToPDF = () => {
-    console.log('Iniciando exportação PDF...');
-    alert('Exportação PDF iniciada!');
-    setTimeout(async () => {
     try {
-    const periodLabel = {
-      all: 'Todo o Período',
-      month: 'Último Mês',
-      quarter: 'Último Trimestre',
-      year: 'Último Ano'
-    }[periodFilter];
+      const periodLabel = {
+        all: 'Todo o Período',
+        month: 'Último Mês',
+        quarter: 'Último Trimestre',
+        year: 'Último Ano'
+      }[periodFilter];
 
-    const pdf = new jsPDF('p', 'mm', 'a4');
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    
-    // Título
-    pdf.setFontSize(18);
-    pdf.text('Dashboard por Departamento', pageWidth / 2, 15, { align: 'center' });
-    
-    pdf.setFontSize(12);
-    pdf.text(`Período: ${periodLabel}`, pageWidth / 2, 22, { align: 'center' });
-    pdf.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, pageWidth / 2, 28, { align: 'center' });
+      const pdf = new jsPDF('p', 'mm', 'a4') as any;
+      
+      // Título
+      pdf.setFontSize(18);
+      pdf.text('Dashboard por Departamento', 105, 15, { align: 'center' });
+      
+      pdf.setFontSize(12);
+      pdf.text(`Período: ${periodLabel}`, 105, 22, { align: 'center' });
+      pdf.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 105, 28, { align: 'center' });
 
-    let yPosition = 35;
+      // Tabela de métricas
+      const tableData = (metrics || []).map((dept: any) => [
+        dept.departmentName || 'Sem Departamento',
+        dept.total.toString(),
+        dept.pending.toString(),
+        dept.assigned.toString(),
+        dept.inProgress.toString(),
+        dept.completed.toString(),
+        dept.cancelled.toString(),
+        `${dept.completionRate}%`,
+        dept.avgTime ? `${dept.avgTime} dias` : '-'
+      ]);
 
-    // Capturar cards de resumo
-    const cardsElement = document.querySelector('.summary-cards');
-    if (cardsElement) {
-      const canvas = await html2canvas(cardsElement as HTMLElement, { scale: 2 });
-      const imgData = canvas.toDataURL('image/png');
-      const imgWidth = pageWidth - 20;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      
-      if (yPosition + imgHeight > pageHeight - 10) {
-        pdf.addPage();
-        yPosition = 10;
-      }
-      
-      pdf.addImage(imgData, 'PNG', 10, yPosition, imgWidth, imgHeight);
-      yPosition += imgHeight + 10;
-    }
+      autoTable(pdf, {
+        startY: 35,
+        head: [['Departamento', 'Total', 'Pendentes', 'Atribuídas', 'Em Andamento', 'Concluídas', 'Canceladas', 'Taxa Conclusão', 'Tempo Médio']],
+        body: tableData,
+        theme: 'grid',
+        headStyles: { fillColor: [59, 130, 246] },
+        styles: { fontSize: 9 }
+      });
 
-    // Capturar gráficos
-    const chartsElement = document.querySelector('.charts-container');
-    if (chartsElement) {
-      if (yPosition > pageHeight - 80) {
-        pdf.addPage();
-        yPosition = 10;
-      }
-      
-      const canvas = await html2canvas(chartsElement as HTMLElement, { scale: 2 });
-      const imgData = canvas.toDataURL('image/png');
-      const imgWidth = pageWidth - 20;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      
-      if (yPosition + imgHeight > pageHeight - 10) {
-        pdf.addPage();
-        yPosition = 10;
-      }
-      
-      pdf.addImage(imgData, 'PNG', 10, yPosition, imgWidth, imgHeight);
-      yPosition += imgHeight + 10;
-    }
-
-    // Capturar tabela
-    const tableElement = document.querySelector('.metrics-table');
-    if (tableElement) {
-      pdf.addPage();
-      yPosition = 10;
-      
-      const canvas = await html2canvas(tableElement as HTMLElement, { scale: 2 });
-      const imgData = canvas.toDataURL('image/png');
-      const imgWidth = pageWidth - 20;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      
-      pdf.addImage(imgData, 'PNG', 10, yPosition, imgWidth, imgHeight);
-    }
-
-    // Salvar PDF
-    const fileName = `relatorio-departamentos-${periodLabel.toLowerCase().replace(/ /g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`;
-    pdf.save(fileName);
-    console.log('PDF salvo com sucesso!');
+      // Salvar PDF
+      const fileName = `relatorio-departamentos-${periodLabel.toLowerCase().replace(/ /g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`;
+      pdf.save(fileName);
     } catch (error) {
       console.error('Erro ao exportar PDF:', error);
       alert('Erro ao gerar PDF. Por favor, tente novamente.');
     }
-    }, 100);
   };
 
   if (isLoading) {

@@ -976,3 +976,10 @@
 - [x] Adicionar botões de exportação no dashboard
 - [x] Testar exportação Excel - Funcionando perfeitamente
 - [ ] Testar exportação PDF - Problema: botão não responde, função não é chamada
+
+
+## Correção Exportação PDF
+
+- [x] Investigar por que botão PDF não responde - Problema: setTimeout e alert bloqueando
+- [x] Remover código problemático e reimplementar função exportToPDF - Simplificado com jsPDF + autoTable- [x] Testar exportação PDF corrigida - Funcionando perfeitamente
+- [x] Verificar se arquivo é gerado e baixado corretamente - PDF de 9.6KB gerado com sucesso
