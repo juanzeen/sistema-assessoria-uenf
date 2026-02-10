@@ -1298,6 +1298,16 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getTeamPerformance(input.startDate, input.endDate);
       }),
+
+    // Métricas por departamento
+    departmentMetrics: teamProcedure
+      .input(z.object({
+        startDate: z.number().optional(),
+        endDate: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getDepartmentMetrics(input.startDate, input.endDate);
+      }),
   }),
 
   templates: router({

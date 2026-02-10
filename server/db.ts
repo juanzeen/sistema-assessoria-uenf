@@ -1540,3 +1540,162 @@ export async function deleteDepartment(id: number) {
   if (!db) throw new Error("Database not available");
   await db.delete(departments).where(eq(departments.id, id));
 }
+
+
+// ============================================================================
+// DEPARTMENT METRICS
+// ============================================================================
+
+/**
+ * Obter métricas de solicitações por departamento
+ */
+export async function getDepartmentMetrics(startDate?: number, endDate?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const conditions = [];
+  
+  if (startDate) {
+    conditions.push(gte(requests.createdAt, startDate));
+  }
+  if (endDate) {
+    conditions.push(lte(requests.createdAt, endDate));
+  }
+
+  // Buscar todas as solicitações com informações do usuário criador
+  const allRequests = await db
+    .select({
+      id: requests.id,
+      status: requests.status,
+      createdAt: requests.createdAt,
+      completedAt: requests.completedAt,
+      requesterId: requests.requesterId,
+      userDepartment: users.department,
+    })
+    .from(requests)
+    .leftJoin(users, eq(requests.requesterId, users.id))
+    .where(conditions.length > 0 ? and(...conditions) : undefined);
+
+  // Buscar todos os departamentos
+  const allDepartments = await db
+    .select()
+    .from(departments)
+    .where(eq(departments.active, 1));
+
+  // Agrupar por departamento
+  const metrics: Record<string, {
+    departmentName: string;
+    total: number;
+    pending: number;
+    assigned: number;
+    inProgress: number;
+    completed: number;
+    cancelled: number;
+    averageCompletionTime: number; // em dias
+    completionRate: number; // percentual
+  }> = {};
+
+  // Inicializar métricas para todos os departamentos
+  allDepartments.forEach(dept => {
+    metrics[dept.name] = {
+      departmentName: dept.name,
+      total: 0,
+      pending: 0,
+      assigned: 0,
+      inProgress: 0,
+      completed: 0,
+      cancelled: 0,
+      averageCompletionTime: 0,
+      completionRate: 0,
+    };
+  });
+
+  // Adicionar categoria "Sem Departamento" para usuários sem departamento
+  metrics['Sem Departamento'] = {
+    departmentName: 'Sem Departamento',
+    total: 0,
+    pending: 0,
+    assigned: 0,
+    inProgress: 0,
+    completed: 0,
+    cancelled: 0,
+    averageCompletionTime: 0,
+    completionRate: 0,
+  };
+
+  // Processar solicitações
+  allRequests.forEach(request => {
+    const deptName = request.userDepartment || 'Sem Departamento';
+    
+    if (!metrics[deptName]) {
+      metrics[deptName] = {
+        departmentName: deptName,
+        total: 0,
+        pending: 0,
+        assigned: 0,
+        inProgress: 0,
+        completed: 0,
+        cancelled: 0,
+        averageCompletionTime: 0,
+        completionRate: 0,
+      };
+    }
+
+    metrics[deptName].total++;
+
+    switch (request.status) {
+      case 'pending':
+        metrics[deptName].pending++;
+        break;
+      case 'assigned':
+        metrics[deptName].assigned++;
+        break;
+      case 'in_progress':
+        metrics[deptName].inProgress++;
+        break;
+      case 'completed':
+        metrics[deptName].completed++;
+        break;
+      case 'cancelled':
+        metrics[deptName].cancelled++;
+        break;
+    }
+  });
+
+  // Calcular tempo médio de conclusão e taxa de conclusão para cada departamento
+  for (const deptName in metrics) {
+    const deptRequests = allRequests.filter(
+      r => (r.userDepartment || 'Sem Departamento') === deptName
+    );
+
+    const completedRequests = deptRequests.filter(
+      r => r.status === 'completed' && r.completedAt
+    );
+
+    if (completedRequests.length > 0) {
+      const totalTime = completedRequests.reduce((sum, request) => {
+        if (request.completedAt && request.createdAt) {
+          const created = new Date(request.createdAt).getTime();
+          const completed = new Date(request.completedAt).getTime();
+          return sum + (completed - created);
+        }
+        return sum;
+      }, 0);
+
+      metrics[deptName].averageCompletionTime = Math.round(
+        (totalTime / completedRequests.length / (1000 * 60 * 60 * 24)) * 10
+      ) / 10; // Dias, 1 casa decimal
+    }
+
+    if (metrics[deptName].total > 0) {
+      metrics[deptName].completionRate = Math.round(
+        (metrics[deptName].completed / metrics[deptName].total) * 100
+      );
+    }
+  }
+
+  // Filtrar departamentos sem solicitações e ordenar por total
+  return Object.values(metrics)
+    .filter(m => m.total > 0)
+    .sort((a, b) => b.total - a.total);
+}

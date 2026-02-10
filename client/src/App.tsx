@@ -29,6 +29,7 @@ import Kanban from "./pages/Kanban";
 import ManageQuestions from "./pages/ManageQuestions";
 import Accessibility from "./pages/Accessibility";
 import Search from "./pages/Search";
+import DepartmentDashboard from "./pages/DepartmentDashboard";
 
 function Router() {
   return (
@@ -57,6 +58,7 @@ function Router() {
       <Route path="/equipe/kanban" component={Kanban} />
       <Route path="/equipe/perguntas" component={ManageQuestions} />
       <Route path="/equipe/relatorios" component={Reports} />
+      <Route path="/equipe/departamentos" component={DepartmentDashboard} />
       <Route path="/equipe/configuracoes" component={EmailConfig} />
       <Route path="/equipe/templates" component={Templates} />
       

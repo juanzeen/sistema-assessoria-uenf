@@ -942,3 +942,16 @@
 - [x] Adicionar verificação para não duplicar departamentos existentes
 - [x] Testar execução do script - 12 departamentos criados com sucesso
 - [x] Documentar como executar o script no README - README.md criado com documentação completa
+
+
+## Dashboard de Métricas por Departamento
+
+- [x] Criar query no backend para obter métricas por departamento
+- [x] Implementar cálculo de volume de solicitações por departamento
+- [x] Implementar cálculo de tempo médio de atendimento por departamento
+- [x] Implementar cálculo de taxa de conclusão por departamento
+- [x] Criar página DepartmentDashboard.tsx
+- [x] Criar componente de gráfico de volume por departamento - BarChart e PieChart
+- [x] Criar componente de tabela com métricas detalhadas
+- [x] Adicionar rota para dashboard de departamentos - /equipe/departamentos
+- [x] Testar dashboard com dados reais - Dashboard funcionando perfeitamente
