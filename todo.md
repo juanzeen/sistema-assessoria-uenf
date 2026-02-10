@@ -955,3 +955,12 @@
 - [x] Criar componente de tabela com métricas detalhadas
 - [x] Adicionar rota para dashboard de departamentos - /equipe/departamentos
 - [x] Testar dashboard com dados reais - Dashboard funcionando perfeitamente
+
+
+## Filtro por Período no Dashboard de Departamentos
+
+- [x] Adicionar componente Select para filtro de período
+- [x] Implementar opções: Último Mês, Último Trimestre, Último Ano, Todo o Período
+- [x] Calcular datas de início e fim baseadas na seleção - useMemo
+- [x] Integrar filtro com query de métricas
+- [x] Testar filtros com diferentes períodos - Funcionando perfeitamente

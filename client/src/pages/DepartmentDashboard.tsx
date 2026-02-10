@@ -1,14 +1,46 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { trpc } from '@/lib/trpc';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Building2, TrendingUp, Clock, CheckCircle2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Building2, TrendingUp, Clock, CheckCircle2, Calendar } from 'lucide-react';
 
 const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#6366f1', '#14b8a6', '#f97316'];
 
+type PeriodFilter = 'all' | 'month' | 'quarter' | 'year';
+
 export default function DepartmentDashboard() {
-  const [dateRange, setDateRange] = useState<{ start?: number; end?: number }>({});
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('all');
+
+  // Calcular datas baseadas no filtro selecionado
+  const dateRange = useMemo(() => {
+    const now = new Date();
+    const endDate = now.getTime();
+    let startDate: number | undefined;
+
+    switch (periodFilter) {
+      case 'month':
+        // Último mês (30 dias)
+        startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).getTime();
+        break;
+      case 'quarter':
+        // Último trimestre (90 dias)
+        startDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000).getTime();
+        break;
+      case 'year':
+        // Último ano (365 dias)
+        startDate = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000).getTime();
+        break;
+      case 'all':
+      default:
+        // Todo o período
+        startDate = undefined;
+        break;
+    }
+
+    return { start: startDate, end: endDate };
+  }, [periodFilter]);
 
   const { data: metrics, isLoading } = trpc.analytics.departmentMetrics.useQuery({
     startDate: dateRange.start,
@@ -48,10 +80,30 @@ export default function DepartmentDashboard() {
   return (
     <div className="container py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Dashboard por Departamento</h1>
-        <p className="text-muted-foreground">
-          Análise de métricas de solicitações segmentadas por departamento
-        </p>
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Dashboard por Departamento</h1>
+            <p className="text-muted-foreground">
+              Análise de métricas de solicitações segmentadas por departamento
+            </p>
+          </div>
+          
+          {/* Filtro de Período */}
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <Select value={periodFilter} onValueChange={(value: PeriodFilter) => setPeriodFilter(value)}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Selecione o período" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todo o Período</SelectItem>
+                <SelectItem value="month">Último Mês</SelectItem>
+                <SelectItem value="quarter">Último Trimestre</SelectItem>
+                <SelectItem value="year">Último Ano</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
       </div>
 
       {/* Cards de resumo */}
