@@ -983,3 +983,17 @@
 - [x] Investigar por que botão PDF não responde - Problema: setTimeout e alert bloqueando
 - [x] Remover código problemático e reimplementar função exportToPDF - Simplificado com jsPDF + autoTable- [x] Testar exportação PDF corrigida - Funcionando perfeitamente
 - [x] Verificar se arquivo é gerado e baixado corretamente - PDF de 9.6KB gerado com sucesso
+
+
+## Guia de Migração para Outra Plataforma
+
+- [x] Criar documento MIGRATION.md com guia completo
+- [x] Documentar requisitos de infraestrutura
+- [x] Listar todas as variáveis de ambiente necessárias
+- [x] Documentar adaptações no código para remover dependências Manus
+- [x] Criar env.template com template de configuração
+- [x] Documentar setup de banco de dados
+- [x] Documentar configuração de SMTP
+- [x] Documentar configuração de armazenamento S3
+- [x] Criar script de migração de banco de dados - Usar pnpm db:push
+- [x] Documentar processo de deploy

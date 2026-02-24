@@ -1,0 +1,122 @@
+# ==============================================
+# SISTEMA DE SOLICITAÇÕES - ASSESSORIA UENF
+# Template de Variáveis de Ambiente
+# ==============================================
+
+# ======================
+# BANCO DE DADOS
+# ======================
+# MySQL (recomendado)
+DATABASE_URL=mysql://usuario:senha@localhost:3306/assessoria_uenf
+
+# PostgreSQL (alternativa)
+# DATABASE_URL=postgresql://usuario:senha@localhost:5432/assessoria_uenf
+
+# ======================
+# AUTENTICAÇÃO
+# ======================
+# Gere uma string aleatória de 32+ caracteres
+# Comando: openssl rand -base64 32
+JWT_SECRET=sua-chave-secreta-minimo-32-caracteres-aqui
+
+# ======================
+# OAUTH (OPCIONAL)
+# ======================
+# Necessário apenas se quiser manter login OAuth
+# Caso contrário, use apenas autenticação por e-mail/senha
+OAUTH_SERVER_URL=https://api.manus.im
+VITE_OAUTH_PORTAL_URL=https://login.manus.im
+VITE_APP_ID=seu-app-id-oauth
+OWNER_OPEN_ID=id-do-proprietario
+OWNER_NAME=Nome do Proprietário
+
+# ======================
+# E-MAIL (SMTP)
+# ======================
+# Gmail (recomendado para testes)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=seu-email@gmail.com
+SMTP_PASSWORD=sua-senha-de-app-google
+SMTP_FROM_EMAIL=seu-email@gmail.com
+SMTP_FROM_NAME=Assessoria de Comunicação UENF
+
+# SendGrid (alternativa para produção)
+# SMTP_HOST=smtp.sendgrid.net
+# SMTP_PORT=587
+# SMTP_USER=apikey
+# SMTP_PASSWORD=SG.sua-api-key-sendgrid
+
+# AWS SES (alternativa para produção)
+# SMTP_HOST=email-smtp.us-east-1.amazonaws.com
+# SMTP_PORT=587
+# SMTP_USER=sua-access-key-id
+# SMTP_PASSWORD=sua-secret-access-key
+
+# Mailgun (alternativa)
+# SMTP_HOST=smtp.mailgun.org
+# SMTP_PORT=587
+# SMTP_USER=postmaster@seu-dominio.mailgun.org
+# SMTP_PASSWORD=sua-senha-mailgun
+
+# ======================
+# ARMAZENAMENTO S3
+# ======================
+# AWS S3
+S3_ENDPOINT=https://s3.amazonaws.com
+S3_REGION=us-east-1
+S3_BUCKET=seu-bucket-name
+S3_ACCESS_KEY_ID=sua-access-key
+S3_SECRET_ACCESS_KEY=sua-secret-key
+
+# DigitalOcean Spaces (alternativa)
+# S3_ENDPOINT=https://nyc3.digitaloceanspaces.com
+# S3_REGION=us-east-1
+# S3_BUCKET=seu-space-name
+# S3_ACCESS_KEY_ID=sua-access-key
+# S3_SECRET_ACCESS_KEY=sua-secret-key
+
+# Cloudflare R2 (alternativa)
+# S3_ENDPOINT=https://seu-account-id.r2.cloudflarestorage.com
+# S3_REGION=auto
+# S3_BUCKET=seu-bucket-name
+# S3_ACCESS_KEY_ID=sua-access-key
+# S3_SECRET_ACCESS_KEY=sua-secret-key
+
+# ======================
+# APLICAÇÃO
+# ======================
+NODE_ENV=production
+PORT=3000
+VITE_APP_TITLE=Sistema de Solicitações - Assessoria UENF
+VITE_APP_LOGO=/logo.png
+
+# ======================
+# APIs EXTERNAS (OPCIONAL)
+# ======================
+# OpenAI (para funcionalidades de IA)
+OPENAI_API_KEY=sk-sua-chave-openai
+
+# Google Maps (para funcionalidades de mapas)
+GOOGLE_MAPS_API_KEY=sua-chave-google-maps
+
+# ======================
+# ANALYTICS (OPCIONAL)
+# ======================
+# Google Analytics, Plausible, etc.
+VITE_ANALYTICS_WEBSITE_ID=seu-website-id
+VITE_ANALYTICS_ENDPOINT=https://seu-analytics.com
+
+# ======================
+# OBSERVAÇÃO IMPORTANTE
+# ======================
+# As seguintes variáveis são específicas da plataforma Manus
+# e NÃO funcionarão em outras hospedagens:
+#
+# - BUILT_IN_FORGE_API_KEY
+# - BUILT_IN_FORGE_API_URL
+# - VITE_FRONTEND_FORGE_API_KEY
+# - VITE_FRONTEND_FORGE_API_URL
+#
+# Você precisará remover ou substituir funcionalidades que dependem delas.
+# Consulte MIGRATION.md para detalhes sobre adaptações necessárias.
