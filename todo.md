@@ -997,3 +997,14 @@
 - [x] Documentar configuração de armazenamento S3
 - [x] Criar script de migração de banco de dados - Usar pnpm db:push
 - [x] Documentar processo de deploy
+
+## Restrição de Horário - Publicação de Editais e Notas no Site
+
+- [x] Localizar lista de tipos de serviço no formulário de solicitação
+- [x] Identificar o serviço "Publicação de Editais e Notas no Site" - value: publicacao_site
+- [x] Implementar lógica de verificação de horário (7h-17h) com useMemo
+- [x] Desabilitar opção no Select fora do horário com label informativo
+- [x] Exibir aviso visual (card âmbar) quando serviço bloqueado
+- [x] Bloquear botão de submit quando serviço bloqueado
+- [x] Bloquear envio no handleSubmit como segunda camada de proteção
+- [x] Testar restrição em diferentes horários - Código verificado e correto

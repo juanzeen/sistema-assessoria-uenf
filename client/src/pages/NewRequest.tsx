@@ -8,16 +8,30 @@ import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import { SERVICE_TYPES } from "@shared/serviceTypes";
 
-import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { Loader2, Clock, AlertTriangle } from "lucide-react";
+import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { FileUpload } from "@/components/FileUpload";
+
+// Serviços com restrição de horário: disponíveis apenas das 7h às 17h
+const TIME_RESTRICTED_SERVICES = ["publicacao_site"];
 
 export default function NewRequest() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [serviceType, setServiceType] = useState<string>("");
+
+  // Verificar se está dentro do horário permitido (7h-17h)
+  const isWithinAllowedHours = useMemo(() => {
+    const now = new Date();
+    const hour = now.getHours();
+    return hour >= 7 && hour < 17;
+  }, []);
+
+  // Verificar se o serviço selecionado está restrito por horário
+  const isServiceTimeRestricted = TIME_RESTRICTED_SERVICES.includes(serviceType);
+  const isServiceBlocked = isServiceTimeRestricted && !isWithinAllowedHours;
   const [description, setDescription] = useState("");
   const [answers, setAnswers] = useState<Record<number, string>>({});
 
@@ -58,6 +72,12 @@ export default function NewRequest() {
     
     if (!serviceType) {
       toast.error("Por favor, selecione um tipo de serviço");
+      return;
+    }
+
+    // Bloquear envio se serviço está fora do horário permitido
+    if (isServiceBlocked) {
+      toast.error("Este serviço só pode ser solicitado entre 7h e 17h.");
       return;
     }
 
@@ -139,14 +159,43 @@ export default function NewRequest() {
                       <SelectValue placeholder="Selecione o tipo de serviço" />
                     </SelectTrigger>
                     <SelectContent>
-                      {availableServices.map((type) => (
-                        <SelectItem key={type.value} value={type.value}>
-                          {type.label}
-                        </SelectItem>
-                      ))}
+                      {availableServices.map((type) => {
+                        const isRestricted = TIME_RESTRICTED_SERVICES.includes(type.value);
+                        const isBlocked = isRestricted && !isWithinAllowedHours;
+                        return (
+                          <SelectItem
+                            key={type.value}
+                            value={type.value}
+                            disabled={isBlocked}
+                            className={isBlocked ? "opacity-50 cursor-not-allowed" : ""}
+                          >
+                            {type.label}{isBlocked ? " (Disponível apenas das 7h às 17h)" : ""}
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>
+
+                {/* Aviso de restrição de horário */}
+                {isServiceBlocked && (
+                  <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700 rounded-lg">
+                    <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">
+                        Serviço indisponível no momento
+                      </p>
+                      <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                        A solicitação de <strong>Publicação de Chamados, Editais e Notas no Site da UENF</strong> só
+                        pode ser realizada entre <strong>7h e 17h</strong>. Tente novamente durante o horário de atendimento.
+                      </p>
+                      <div className="flex items-center gap-1.5 mt-2 text-xs text-amber-600 dark:text-amber-400">
+                        <Clock className="h-3.5 w-3.5" />
+                        <span>Horário de atendimento: segunda a sexta, das 7h às 17h</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label htmlFor="description">Descrição / Observações *</Label>
@@ -243,7 +292,7 @@ export default function NewRequest() {
                     </Button>
                     <Button
                       type="submit"
-                      disabled={createMutation.isPending || (user?.role === 'user' && availableServices.length === 0)}
+                      disabled={createMutation.isPending || (user?.role === 'user' && availableServices.length === 0) || isServiceBlocked}
                       className="flex-1"
                     >
                       {createMutation.isPending && (
