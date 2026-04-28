@@ -99,7 +99,9 @@ export const appRouter = router({
         });
 
         // Enviar e-mail de verificação ao solicitante
-        const verificationUrl = `${process.env.VITE_FRONTEND_FORGE_API_URL || 'http://localhost:3000'}/verificar-email?token=${verificationToken}`;
+        // Usar o domínio publicado do sistema (domínio primário configurado)
+        const appBaseUrl = process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space';
+        const verificationUrl = `${appBaseUrl}/verificar-email?token=${verificationToken}`;
         await sendEmail({
           to: input.email,
           subject: "Verifique seu e-mail - Sistema de Solicitações UENF",
@@ -289,7 +291,8 @@ export const appRouter = router({
         }
 
         // Enviar e-mail
-        const verificationLink = `${process.env.VITE_OAUTH_PORTAL_URL || "http://localhost:3000"}/verificar-email?token=${verificationToken}`;
+        const appBaseUrl2 = process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space';
+        const verificationLink = `${appBaseUrl2}/verificar-email?token=${verificationToken}`;
         await sendEmail({
           to: input.email,
           subject: "Verifique seu e-mail - Assessoria UENF",
@@ -345,7 +348,7 @@ export const appRouter = router({
         }
 
         // Enviar e-mail
-        const resetLink = `${process.env.VITE_OAUTH_PORTAL_URL || "http://localhost:3000"}/redefinir-senha?token=${resetToken}`;
+        const resetLink = `${process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space'}/redefinir-senha?token=${resetToken}`;
         await sendEmail({
           to: input.email,
           subject: "Recuperação de Senha - Assessoria UENF",
@@ -1185,7 +1188,7 @@ export const appRouter = router({
                 <blockquote style="border-left: 4px solid #2563eb; padding-left: 16px; margin: 16px 0;">
                   ${input.content}
                 </blockquote>
-                <p><a href="${process.env.VITE_OAUTH_PORTAL_URL}/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
+                <p><a href="${process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space'}/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
               `,
             });
           }
@@ -1204,7 +1207,7 @@ export const appRouter = router({
                   <blockquote style="border-left: 4px solid #2563eb; padding-left: 16px; margin: 16px 0;">
                     ${input.content}
                   </blockquote>
-                  <p><a href="${process.env.VITE_OAUTH_PORTAL_URL}/equipe/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
+                  <p><a href="${process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space'}/equipe/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
                 `,
               });
             }
@@ -1407,7 +1410,7 @@ export const appRouter = router({
               <p>Olá <strong>${user.name}</strong>,</p>
               <p>Seu cadastro no Sistema de Solicitações da Assessoria de Comunicação da UENF foi aprovado.</p>
               <p>Você já pode fazer login e criar suas solicitações.</p>
-              <p>Acesse: <a href="${process.env.VITE_OAUTH_PORTAL_URL || ""}/login">Fazer Login</a></p>
+              <p>Acesse: <a href="${process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space'}/login">Fazer Login</a></p>
               <p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>
             `,
           });
