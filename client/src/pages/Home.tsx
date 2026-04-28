@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
-import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid, HelpCircle } from "lucide-react";
+import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid, HelpCircle, BookOpen } from "lucide-react";
 import { useLocation } from "wouter";
 import { NotificationBell } from "@/components/NotificationBell";
 
@@ -327,6 +327,35 @@ export default function Home() {
           ) : (
             // Dashboard para usuários
             <div className="grid md:grid-cols-2 gap-6">
+              {/* Botão de Regras e Prazos em destaque */}
+              <div className="md:col-span-2">
+                <Card className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 hover:shadow-lg transition-shadow">
+                  <CardContent className="pt-5 pb-5">
+                    <div className="flex flex-col sm:flex-row items-center gap-4">
+                      <div className="flex items-center gap-3 flex-1">
+                        <BookOpen className="h-10 w-10 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                        <div>
+                          <p className="font-semibold text-amber-900 dark:text-amber-200 text-base">
+                            Antes de solicitar, leia as regras e prazos!
+                          </p>
+                          <p className="text-sm text-amber-700 dark:text-amber-300">
+                            Conheça os prazos mínimos e as regras para cada tipo de serviço da ASCOM.
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        className="bg-amber-600 hover:bg-amber-700 text-white border-amber-600 hover:border-amber-700 flex-shrink-0 gap-2"
+                        onClick={() => window.open('https://d2xsxph8kpxj0f.cloudfront.net/310519663150628663/GcBRsyUAmQAnd4Y93qK9Fn/regras-prazos-ascom-uenf_b4fff0a6.pdf', '_blank')}
+                      >
+                        <BookOpen className="h-4 w-4" />
+                        Regras e Prazos para Solicitar
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
               <Card 
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/nova-solicitacao")}
