@@ -24,40 +24,45 @@ export default function Profile() {
   const { user } = useAuth();
   const utils = trpc.useUtils();
 
-  // Estado para edição de perfil básico
-  const [name, setName] = useState(user?.name || "");
-  const [department, setDepartment] = useState(user?.department || "");
+  // Buscar dados completos do perfil diretamente do me endpoint
+  const { data: meData, isLoading: meLoading } = trpc.auth.me.useQuery(undefined, {
+    refetchOnWindowFocus: true,
+  });
+
+  // Campos básicos
+  const [name, setName] = useState("");
+  const [department, setDepartment] = useState("");
   const [showOtherDepartment, setShowOtherDepartment] = useState(false);
   const [otherDepartment, setOtherDepartment] = useState("");
 
-  // Estado para campos de perfil do solicitante
-  const [whatsapp, setWhatsapp] = useState((user as any)?.whatsapp || "");
-  const [funcao, setFuncao] = useState<string>((user as any)?.funcao || "");
-  const [setor, setSetor] = useState((user as any)?.setor || "");
-  const [chefiaName, setChefiaName] = useState((user as any)?.chefiaImediataName || "");
-  const [chefiaEmail, setChefiaEmail] = useState((user as any)?.chefiaImediataEmail || "");
+  // Campos institucionais (todos os usuários com role=user)
+  const [whatsapp, setWhatsapp] = useState("");
+  const [funcao, setFuncao] = useState("");
+  const [setor, setSetor] = useState("");
+  const [chefiaName, setChefiaName] = useState("");
+  const [chefiaEmail, setChefiaEmail] = useState("");
 
-  const { data: departments } = trpc.departments.list.useQuery({ activeOnly: true });
-
-  // Sincronizar estado local com dados do usuário quando atualizados
-  useEffect(() => {
-    if (user) {
-      setName(user.name || "");
-      setDepartment(user.department || "");
-      setWhatsapp((user as any)?.whatsapp || "");
-      setFuncao((user as any)?.funcao || "");
-      setSetor((user as any)?.setor || "");
-      setChefiaName((user as any)?.chefiaImediataName || "");
-      setChefiaEmail((user as any)?.chefiaImediataEmail || "");
-    }
-  }, [user]);
-
-  // Estado para alteração de senha
+  // Senha
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  // Mutations
+  // Sincronizar estado com dados do me endpoint (que inclui todos os campos do banco)
+  useEffect(() => {
+    if (meData) {
+      const u = meData as any;
+      setName(u.name || "");
+      setDepartment(u.department || "");
+      setWhatsapp(u.whatsapp || "");
+      setFuncao(u.funcao || "");
+      setSetor(u.setor || "");
+      setChefiaName(u.chefiaImediataName || "");
+      setChefiaEmail(u.chefiaImediataEmail || "");
+    }
+  }, [meData]);
+
+  const { data: departments } = trpc.departments.list.useQuery({ activeOnly: true });
+
   const updateProfileMutation = trpc.auth.updateProfile.useMutation({
     onSuccess: () => {
       toast.success("Perfil atualizado com sucesso!");
@@ -94,7 +99,8 @@ export default function Profile() {
       toast.error("Por favor, preencha seu nome.");
       return;
     }
-    const payload: Record<string, string> = { name, department };
+    const payload: Record<string, string> = { name };
+    if (department) payload.department = department;
     if (whatsapp) payload.whatsapp = whatsapp;
     if (funcao) payload.funcao = funcao;
     if (setor) payload.setor = setor;
@@ -120,7 +126,7 @@ export default function Profile() {
     changePasswordMutation.mutate({ currentPassword, newPassword });
   };
 
-  if (!user) {
+  if (!user || meLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -144,7 +150,6 @@ export default function Profile() {
           Gerencie suas informações pessoais e configurações de conta
         </p>
       </div>
-
       <div className="space-y-6">
         {/* Informações da Conta */}
         <Card>
@@ -166,7 +171,6 @@ export default function Profile() {
                   <p className="text-sm text-muted-foreground">{user.email || "Não informado"}</p>
                 </div>
               </div>
-
               <div className="flex items-center gap-3">
                 <Shield className="h-5 w-5 text-muted-foreground" />
                 <div>
@@ -174,7 +178,6 @@ export default function Profile() {
                   <p className="text-sm text-muted-foreground">{roleLabels[user.role]}</p>
                 </div>
               </div>
-
               <div className="flex items-center gap-3">
                 <Calendar className="h-5 w-5 text-muted-foreground" />
                 <div>
@@ -184,7 +187,6 @@ export default function Profile() {
                   </p>
                 </div>
               </div>
-
               <div className="flex items-center gap-3">
                 <Lock className="h-5 w-5 text-muted-foreground" />
                 <div>
@@ -224,11 +226,11 @@ export default function Profile() {
                 />
               </div>
 
-              {/* Departamento */}
+              {/* Departamento (campo legado) */}
               <div className="space-y-2">
                 <Label htmlFor="department">
                   <Building2 className="inline h-4 w-4 mr-1" />
-                  Departamento / Setor
+                  Departamento / Setor (legado)
                 </Label>
                 <Select
                   value={showOtherDepartment ? "__other__" : department}
@@ -269,11 +271,16 @@ export default function Profile() {
                 )}
               </div>
 
-              {/* Campos exclusivos para solicitantes */}
+              {/* Dados Institucionais — visíveis para solicitantes (role=user) */}
               {isRequestor && (
                 <>
                   <Separator />
-                  <p className="text-sm font-medium text-muted-foreground">Dados Institucionais</p>
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold">Dados Institucionais</p>
+                    <p className="text-xs text-muted-foreground">
+                      Informações necessárias para o atendimento das solicitações
+                    </p>
+                  </div>
 
                   {/* WhatsApp */}
                   <div className="space-y-2">
@@ -318,7 +325,7 @@ export default function Profile() {
                       id="setor"
                       value={setor}
                       onChange={(e) => setSetor(e.target.value)}
-                      placeholder="Ex.: Laboratório de Física, Núcleo de Pesquisa, Unidade Administrativa..."
+                      placeholder="Ex.: Laboratório de Física, Núcleo de Pesquisa, Unidade Administrativa, Projeto de Extensão..."
                       className="resize-none"
                       rows={2}
                     />
@@ -330,11 +337,12 @@ export default function Profile() {
                       <UserCheck className="h-4 w-4 text-muted-foreground" />
                       Chefia Imediata
                     </Label>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <Label htmlFor="chefiaName" className="text-xs text-muted-foreground">Nome</Label>
                         <Input
                           id="chefiaName"
+                          type="text"
                           value={chefiaName}
                           onChange={(e) => setChefiaName(e.target.value)}
                           placeholder="Nome da chefia imediata"
@@ -374,7 +382,7 @@ export default function Profile() {
         </Card>
 
         {/* Alterar Senha (apenas para usuários de e-mail/senha) */}
-        {user.passwordHash !== null && (
+        {(user as any).passwordHash !== null && (user as any).loginMethod !== "oauth" && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -398,9 +406,7 @@ export default function Profile() {
                     required
                   />
                 </div>
-
                 <Separator />
-
                 <div className="space-y-2">
                   <Label htmlFor="newPassword">Nova Senha *</Label>
                   <Input
@@ -415,7 +421,6 @@ export default function Profile() {
                     A senha deve ter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas e números.
                   </p>
                 </div>
-
                 <div className="space-y-2">
                   <Label htmlFor="confirmPassword">Confirmar Nova Senha *</Label>
                   <Input
@@ -427,7 +432,6 @@ export default function Profile() {
                     required
                   />
                 </div>
-
                 <Button
                   type="submit"
                   disabled={changePasswordMutation.isPending}
