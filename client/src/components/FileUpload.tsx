@@ -47,9 +47,9 @@ export function FileUpload({ requestId, onUploadComplete }: FileUploadProps) {
     if (files.length === 0) return;
 
     for (const file of files) {
-      // Validar tamanho (10MB)
-      if (file.size > 10 * 1024 * 1024) {
-        toast.error(`${file.name}: Arquivo muito grande. Máximo: 10MB`);
+      // Validar tamanho (15MB)
+      if (file.size > 15 * 1024 * 1024) {
+        toast.error(`${file.name}: Arquivo muito grande. Máximo: 15MB`);
         continue;
       }
 
@@ -147,7 +147,7 @@ export function FileUpload({ requestId, onUploadComplete }: FileUploadProps) {
       )}
 
       <p className="text-xs text-gray-500">
-        Formatos aceitos: Imagens, PDF, Word, Excel, PowerPoint, TXT • Tamanho máximo: 10MB
+        Formatos aceitos: Imagens, PDF, Word, Excel, PowerPoint, TXT • Tamanho máximo: 15MB
       </p>
     </div>
   );

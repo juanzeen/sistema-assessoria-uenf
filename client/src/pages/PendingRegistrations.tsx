@@ -30,16 +30,16 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const SERVICE_TYPES = [
+  { value: "cobertura_jornalistica", label: "Cobertura Jornalística" },
   { value: "cobertura_fotografica", label: "Cobertura Fotográfica" },
-  { value: "cobertura_video", label: "Cobertura de Vídeo" },
-  { value: "design_grafico", label: "Design Gráfico" },
-  { value: "assessoria_imprensa", label: "Assessoria de Imprensa" },
-  { value: "redes_sociais", label: "Redes Sociais" },
-  { value: "producao_conteudo", label: "Produção de Conteúdo" },
-  { value: "evento_institucional", label: "Evento Institucional" },
-  { value: "comunicacao_interna", label: "Comunicação Interna" },
-  { value: "identidade_visual", label: "Identidade Visual" },
-  { value: "outros", label: "Outros" },
+  { value: "gravacao_audiovisual", label: "Gravação Audiovisual" },
+  { value: "planejamento_estrategico", label: "Planejamento Estratégico" },
+  { value: "criacao_identidade_visual", label: "Criação de Identidade Visual" },
+  { value: "divulgacao_redes_sociais", label: "Divulgação em Redes Sociais" },
+  { value: "producao_videos", label: "Produção de Vídeos" },
+  { value: "publicacao_site", label: "Publicação no Site" },
+  { value: "divulgacao_servicos", label: "Divulgação de Serviços" },
+  { value: "divulgacao_eventos", label: "Divulgação de Eventos" },
 ];
 
 export default function PendingRegistrations() {

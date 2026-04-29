@@ -1627,11 +1627,11 @@ export const appRouter = router({
         const buffer = Buffer.from(input.fileData, 'base64');
         const fileSize = buffer.length;
         
-        // Validar tamanho (max 10MB)
-        if (fileSize > 10 * 1024 * 1024) {
+        // Validar tamanho (max 15MB)
+        if (fileSize > 15 * 1024 * 1024) {
           throw new TRPCError({ 
             code: 'BAD_REQUEST', 
-            message: 'Arquivo muito grande. Tamanho máximo: 10MB' 
+            message: 'Arquivo muito grande. Tamanho máximo: 15MB' 
           });
         }
         
