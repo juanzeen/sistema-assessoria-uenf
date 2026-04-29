@@ -5,22 +5,37 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-import { Loader2, User, Mail, Calendar, Shield, Building2, Lock } from "lucide-react";
+import { Loader2, User, Mail, Calendar, Shield, Building2, Lock, Phone, Briefcase, UserCheck } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const FUNCAO_OPTIONS = [
+  { value: "docente", label: "Docente" },
+  { value: "servidor", label: "Servidor" },
+  { value: "funcionario", label: "Funcionário" },
+  { value: "bolsista", label: "Bolsista" },
+  { value: "estagiario", label: "Estagiário" },
+];
 
 export default function Profile() {
   const { user } = useAuth();
-
   const utils = trpc.useUtils();
 
-  // Estado para edição de perfil
+  // Estado para edição de perfil básico
   const [name, setName] = useState(user?.name || "");
   const [department, setDepartment] = useState(user?.department || "");
   const [showOtherDepartment, setShowOtherDepartment] = useState(false);
   const [otherDepartment, setOtherDepartment] = useState("");
+
+  // Estado para campos de perfil do solicitante
+  const [whatsapp, setWhatsapp] = useState((user as any)?.whatsapp || "");
+  const [funcao, setFuncao] = useState<string>((user as any)?.funcao || "");
+  const [setor, setSetor] = useState((user as any)?.setor || "");
+  const [chefiaName, setChefiaName] = useState((user as any)?.chefiaImediataName || "");
+  const [chefiaEmail, setChefiaEmail] = useState((user as any)?.chefiaImediataEmail || "");
 
   const { data: departments } = trpc.departments.list.useQuery({ activeOnly: true });
 
@@ -29,6 +44,11 @@ export default function Profile() {
     if (user) {
       setName(user.name || "");
       setDepartment(user.department || "");
+      setWhatsapp((user as any)?.whatsapp || "");
+      setFuncao((user as any)?.funcao || "");
+      setSetor((user as any)?.setor || "");
+      setChefiaName((user as any)?.chefiaImediataName || "");
+      setChefiaEmail((user as any)?.chefiaImediataEmail || "");
     }
   }, [user]);
 
@@ -60,35 +80,43 @@ export default function Profile() {
     },
   });
 
+  const formatWhatsapp = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 11);
+    if (digits.length <= 2) return digits;
+    if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+    if (digits.length <= 11) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+    return value;
+  };
+
   const handleUpdateProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    
     if (!name.trim()) {
       toast.error("Por favor, preencha seu nome.");
       return;
     }
-
-    updateProfileMutation.mutate({ name, department });
+    const payload: Record<string, string> = { name, department };
+    if (whatsapp) payload.whatsapp = whatsapp;
+    if (funcao) payload.funcao = funcao;
+    if (setor) payload.setor = setor;
+    if (chefiaName) payload.chefiaImediataName = chefiaName;
+    if (chefiaEmail) payload.chefiaImediataEmail = chefiaEmail;
+    updateProfileMutation.mutate(payload as any);
   };
 
   const handleChangePassword = (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!currentPassword || !newPassword || !confirmPassword) {
       toast.error("Por favor, preencha todos os campos de senha.");
       return;
     }
-
     if (newPassword !== confirmPassword) {
       toast.error("A nova senha e a confirmação devem ser iguais.");
       return;
     }
-
     if (newPassword.length < 8) {
       toast.error("A senha deve ter no mínimo 8 caracteres.");
       return;
     }
-
     changePasswordMutation.mutate({ currentPassword, newPassword });
   };
 
@@ -105,6 +133,8 @@ export default function Profile() {
     team: "Membro de Equipe",
     user: "Solicitante",
   };
+
+  const isRequestor = user.role === "user";
 
   return (
     <div className="container max-w-4xl py-8">
@@ -176,11 +206,12 @@ export default function Profile() {
               Informações Pessoais
             </CardTitle>
             <CardDescription>
-              Atualize seu nome e departamento
+              Atualize seu nome, departamento e dados de contato
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleUpdateProfile} className="space-y-4">
+            <form onSubmit={handleUpdateProfile} className="space-y-5">
+              {/* Nome */}
               <div className="space-y-2">
                 <Label htmlFor="name">Nome Completo *</Label>
                 <Input
@@ -193,6 +224,7 @@ export default function Profile() {
                 />
               </div>
 
+              {/* Departamento */}
               <div className="space-y-2">
                 <Label htmlFor="department">
                   <Building2 className="inline h-4 w-4 mr-1" />
@@ -236,6 +268,92 @@ export default function Profile() {
                   />
                 )}
               </div>
+
+              {/* Campos exclusivos para solicitantes */}
+              {isRequestor && (
+                <>
+                  <Separator />
+                  <p className="text-sm font-medium text-muted-foreground">Dados Institucionais</p>
+
+                  {/* WhatsApp */}
+                  <div className="space-y-2">
+                    <Label htmlFor="whatsapp" className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-muted-foreground" />
+                      WhatsApp
+                    </Label>
+                    <Input
+                      id="whatsapp"
+                      type="text"
+                      value={whatsapp}
+                      onChange={(e) => setWhatsapp(formatWhatsapp(e.target.value))}
+                      placeholder="(22) 99999-9999"
+                    />
+                  </div>
+
+                  {/* Função */}
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-2">
+                      <Briefcase className="h-4 w-4 text-muted-foreground" />
+                      Função
+                    </Label>
+                    <Select value={funcao} onValueChange={setFuncao}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione sua função" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {FUNCAO_OPTIONS.map(opt => (
+                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Setor */}
+                  <div className="space-y-2">
+                    <Label htmlFor="setor" className="flex items-center gap-2">
+                      <Building2 className="h-4 w-4 text-muted-foreground" />
+                      Setor ao qual está vinculado
+                    </Label>
+                    <Textarea
+                      id="setor"
+                      value={setor}
+                      onChange={(e) => setSetor(e.target.value)}
+                      placeholder="Ex.: Laboratório de Física, Núcleo de Pesquisa, Unidade Administrativa..."
+                      className="resize-none"
+                      rows={2}
+                    />
+                  </div>
+
+                  {/* Chefia Imediata */}
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-2">
+                      <UserCheck className="h-4 w-4 text-muted-foreground" />
+                      Chefia Imediata
+                    </Label>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label htmlFor="chefiaName" className="text-xs text-muted-foreground">Nome</Label>
+                        <Input
+                          id="chefiaName"
+                          value={chefiaName}
+                          onChange={(e) => setChefiaName(e.target.value)}
+                          placeholder="Nome da chefia imediata"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="chefiaEmail" className="text-xs text-muted-foreground">E-mail</Label>
+                        <Input
+                          id="chefiaEmail"
+                          type="email"
+                          value={chefiaEmail}
+                          onChange={(e) => setChefiaEmail(e.target.value)}
+                          placeholder="email.chefia@uenf.br"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <Button
                 type="submit"
@@ -340,7 +458,7 @@ export default function Profile() {
                     Autenticação via OAuth Manus
                   </p>
                   <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
-                    Você faz login através do sistema OAuth Manus. Para alterar sua senha, 
+                    Você faz login através do sistema OAuth Manus. Para alterar sua senha,
                     acesse as configurações da sua conta Manus.
                   </p>
                 </div>

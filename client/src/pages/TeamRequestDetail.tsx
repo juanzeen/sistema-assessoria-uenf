@@ -437,15 +437,40 @@ export default function TeamRequestDetail() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-500 dark:text-gray-400 text-sm">Solicitante</Label>
-                    <p className="font-medium text-sm md:text-base" style={{wordBreak: 'break-word', overflowWrap: 'break-word'}}>{request.requester?.name || request.requester?.email}</p>
-                    {request.requester?.email && (
-                      <p className="text-sm text-gray-600 dark:text-gray-400">{request.requester.email}</p>
-                    )}
-                    {request.requester?.department && (
-                      <p className="text-sm text-gray-600 dark:text-gray-400">{request.requester.department}</p>
-                    )}
+                  <div className="md:col-span-2 border rounded-lg p-3 bg-muted/30">
+                    <Label className="text-gray-500 dark:text-gray-400 text-sm font-semibold">Dados do Solicitante</Label>
+                    <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+                      <p className="font-medium text-sm md:text-base" style={{wordBreak: 'break-word', overflowWrap: 'break-word'}}>{request.requester?.name || request.requester?.email}</p>
+                      {request.requester?.email && (
+                        <p className="text-sm text-gray-600 dark:text-gray-400">{request.requester.email}</p>
+                      )}
+                      {(request.requester as any)?.whatsapp && (
+                        <p className="text-sm text-gray-600 dark:text-gray-400">WhatsApp: {(request.requester as any).whatsapp}</p>
+                      )}
+                      {(request.requester as any)?.funcao && (
+                        <p className="text-sm text-gray-600 dark:text-gray-400">Função: {{
+                          docente: 'Docente',
+                          servidor: 'Servidor',
+                          funcionario: 'Funcionário',
+                          bolsista: 'Bolsista',
+                          estagiario: 'Estagiário',
+                        }[(request.requester as any).funcao as string] || (request.requester as any).funcao}</p>
+                      )}
+                      {(request.requester as any)?.setor && (
+                        <p className="text-sm text-gray-600 dark:text-gray-400">Setor: {(request.requester as any).setor}</p>
+                      )}
+                      {(request.requester as any)?.chefiaImediataName && (
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          Chefia: {(request.requester as any).chefiaImediataName}
+                          {(request.requester as any)?.chefiaImediataEmail && (
+                            <span className="ml-1 text-xs">({(request.requester as any).chefiaImediataEmail})</span>
+                          )}
+                        </p>
+                      )}
+                      {request.requester?.department && (
+                        <p className="text-sm text-gray-600 dark:text-gray-400">Departamento: {request.requester.department}</p>
+                      )}
+                    </div>
                   </div>
                   <div>
                     <Label className="text-gray-500 dark:text-gray-400 text-sm">Data de Criação</Label>

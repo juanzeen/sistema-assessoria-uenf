@@ -441,6 +441,11 @@ export const appRouter = router({
       .input(z.object({
         name: z.string().min(1).optional(),
         department: z.string().optional(),
+        whatsapp: z.string().min(10, "WhatsApp inválido").max(20).optional(),
+        funcao: z.enum(["docente", "servidor", "funcionario", "bolsista", "estagiario"]).optional(),
+        setor: z.string().min(2, "Setor é obrigatório").optional(),
+        chefiaImediataName: z.string().min(3, "Nome da chefia é obrigatório").optional(),
+        chefiaImediataEmail: z.string().email("E-mail da chefia inválido").optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const database = await db.getDb();
@@ -454,6 +459,11 @@ export const appRouter = router({
         const updateData: Record<string, unknown> = {};
         if (input.name !== undefined) updateData.name = input.name;
         if (input.department !== undefined) updateData.department = input.department;
+        if (input.whatsapp !== undefined) updateData.whatsapp = input.whatsapp;
+        if (input.funcao !== undefined) updateData.funcao = input.funcao;
+        if (input.setor !== undefined) updateData.setor = input.setor;
+        if (input.chefiaImediataName !== undefined) updateData.chefiaImediataName = input.chefiaImediataName;
+        if (input.chefiaImediataEmail !== undefined) updateData.chefiaImediataEmail = input.chefiaImediataEmail;
 
         if (Object.keys(updateData).length === 0) {
           throw new TRPCError({
