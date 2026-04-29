@@ -12,6 +12,13 @@ export const users = mysqlTable("users", {
   loginMethod: varchar("loginMethod", { length: 64 }).default("email"), // "email" ou "oauth"
   role: mysqlEnum("role", ["user", "admin", "team"]).default("user").notNull(),
   department: text("department"), // Departamento/setor do usuário
+  // Campos de perfil da segunda etapa de cadastro
+  whatsapp: varchar("whatsapp", { length: 20 }), // Número do WhatsApp
+  funcao: mysqlEnum("funcao", ["docente", "servidor", "funcionario", "bolsista", "estagiario"]), // Função na instituição
+  setor: text("setor"), // Laboratório, Núcleo, Unidade Administrativa, Projeto etc.
+  chefiaImediataName: text("chefiaImediataName"), // Nome da chefia imediata
+  chefiaImediataEmail: varchar("chefiaImediataEmail", { length: 320 }), // E-mail da chefia imediata
+  profileCompleted: int("profileCompleted").default(0).notNull(), // 0 = perfil incompleto, 1 = perfil completo
   blocked: int("blocked").default(0).notNull(), // 0 = ativo, 1 = bloqueado
   approved: int("approved").default(1).notNull(), // 0 = pendente, 1 = aprovado (OAuth aprovado automaticamente)
   emailVerified: int("emailVerified").default(0).notNull(), // 0 = não verificado, 1 = verificado

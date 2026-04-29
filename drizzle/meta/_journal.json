@@ -127,6 +127,13 @@
       "when": 1770294899165,
       "tag": "0017_shocking_dormammu",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1777491146967,
+      "tag": "0018_rare_serpent_society",
+      "breakpoints": true
     }
   ]
 }

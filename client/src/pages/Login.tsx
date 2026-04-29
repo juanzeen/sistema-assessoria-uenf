@@ -32,10 +32,14 @@ export default function Login() {
   });
 
   const loginMutation = trpc.auth.login.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
       setError("");
-      // Redirecionar para home após login bem-sucedido
-      window.location.href = "/";
+      // Se perfil incompleto, redirecionar para segunda etapa de cadastro
+      if (data.needsProfileCompletion) {
+        window.location.href = "/completar-perfil";
+      } else {
+        window.location.href = "/";
+      }
     },
     onError: (err) => {
       setError(err.message);

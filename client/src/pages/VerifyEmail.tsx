@@ -64,13 +64,13 @@ export default function VerifyEmail() {
               </Alert>
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground text-center">
-                  Seu e-mail foi verificado com sucesso! Aguarde a aprovação do administrador para acessar o sistema.
+                  Seu e-mail foi verificado! Agora faça login para completar seu cadastro e ter acesso imediato ao sistema.
                 </p>
                 <Button
                   onClick={() => navigate("/login")}
                   className="w-full"
                 >
-                  Ir para Login
+                  Continuar para Login
                 </Button>
               </div>
             </>

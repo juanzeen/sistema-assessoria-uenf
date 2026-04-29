@@ -30,6 +30,7 @@ import ManageQuestions from "./pages/ManageQuestions";
 import Accessibility from "./pages/Accessibility";
 import Search from "./pages/Search";
 import DepartmentDashboard from "./pages/DepartmentDashboard";
+import CompleteProfile from "./pages/CompleteProfile";
 
 function Router() {
   return (
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/cadastro" component={Register} />
       <Route path="/verificar-email" component={VerifyEmail} />
+      <Route path="/completar-perfil" component={CompleteProfile} />
       <Route path="/esqueci-senha" component={ForgotPassword} />
       <Route path="/redefinir-senha" component={ResetPassword} />
       

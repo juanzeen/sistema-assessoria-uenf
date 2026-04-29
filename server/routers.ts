@@ -39,7 +39,25 @@ const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
 export const appRouter = router({
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query(async (opts) => {
+      if (!opts.ctx.user) return null;
+      // Buscar dados completos do perfil incluindo novos campos
+      const database = await db.getDb();
+      if (!database) return opts.ctx.user;
+      const userRows = await database.select().from(users).where(eq(users.id, opts.ctx.user.id)).limit(1);
+      if (!userRows || userRows.length === 0) return opts.ctx.user;
+      const u = userRows[0];
+      return {
+        ...opts.ctx.user,
+        whatsapp: u.whatsapp,
+        funcao: u.funcao,
+        setor: u.setor,
+        chefiaImediataName: u.chefiaImediataName,
+        chefiaImediataEmail: u.chefiaImediataEmail,
+        profileCompleted: u.profileCompleted,
+        approved: u.approved,
+      };
+    }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
@@ -113,7 +131,7 @@ export const appRouter = router({
             <p>Ou copie e cole este link no seu navegador:</p>
             <p>${verificationUrl}</p>
             <p>Este link é válido por 24 horas.</p>
-            <p>Após a verificação, seu cadastro será analisado pelo administrador.</p>
+            <p>Após a verificação, faça login e complete seus dados de perfil para ter acesso imediato ao sistema.</p>
           `,
         });
 
@@ -156,13 +174,9 @@ export const appRouter = router({
           });
         }
 
-        // Verificar se está aprovado
-        if (user.approved === 0) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "Seu cadastro ainda não foi aprovado pelo administrador",
-          });
-        }
+        // Verificar se perfil foi completado (nova segunda etapa)
+        // Se emailVerified=1 mas profileCompleted=0, permitir login para completar perfil
+        const needsProfileCompletion = user.emailVerified === 1 && (user.profileCompleted === 0 || user.profileCompleted === null);
 
         // Verificar se está bloqueado
         if (user.blocked === 1) {
@@ -187,16 +201,17 @@ export const appRouter = router({
 
         return {
           success: true,
+          needsProfileCompletion,
           user: {
             id: user.id,
             name: user.name,
             email: user.email,
             role: user.role,
             department: user.department,
+            profileCompleted: user.profileCompleted,
           },
         };
       }),
-
     // Verificar e-mail
     verifyEmail: publicProcedure
       .input(z.object({
@@ -238,23 +253,9 @@ export const appRouter = router({
           }).where(eq(users.id, user.id));
         }
 
-        // Enviar e-mail ao admin notificando novo cadastro verificado
-        const adminEmail = process.env.SMTP_FROM_EMAIL || "assessoria@uenf.br";
-        await sendEmail({
-          to: adminEmail,
-          subject: "Novo cadastro pendente de aprovação",
-          html: `
-            <h2>Novo Cadastro Verificado</h2>
-            <p><strong>Nome:</strong> ${user.name}</p>
-            <p><strong>E-mail:</strong> ${user.email}</p>
-            <p><strong>Departamento:</strong> ${user.department || "Não informado"}</p>
-            <p>O usuário verificou o e-mail. Acesse o sistema para aprovar ou rejeitar este cadastro.</p>
-          `,
-        });
-
         return {
           success: true,
-          message: "E-mail verificado com sucesso! Aguarde a aprovação do administrador.",
+          message: "E-mail verificado com sucesso! Faça login para completar seu cadastro.",
         };
       }),
 
@@ -466,6 +467,55 @@ export const appRouter = router({
         return {
           success: true,
           message: "Perfil atualizado com sucesso",
+        };
+      }),
+
+    // Completar perfil da segunda etapa de cadastro (aprova automaticamente com todos os serviços)
+    completeProfile: protectedProcedure
+      .input(z.object({
+        name: z.string().min(3, "Nome deve ter no mínimo 3 caracteres"),
+        whatsapp: z.string().min(10, "WhatsApp inválido").max(20),
+        funcao: z.enum(["docente", "servidor", "funcionario", "bolsista", "estagiario"]),
+        setor: z.string().min(2, "Setor é obrigatório"),
+        chefiaImediataName: z.string().min(3, "Nome da chefia é obrigatório"),
+        chefiaImediataEmail: z.string().email("E-mail da chefia inválido"),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const database = await db.getDb();
+        if (!database) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Banco de dados não disponível",
+          });
+        }
+        // Atualizar perfil e marcar como completo + aprovado
+        await database.update(users).set({
+          name: input.name,
+          whatsapp: input.whatsapp,
+          funcao: input.funcao,
+          setor: input.setor,
+          chefiaImediataName: input.chefiaImediataName,
+          chefiaImediataEmail: input.chefiaImediataEmail,
+          profileCompleted: 1,
+          approved: 1,
+        }).where(eq(users.id, ctx.user.id));
+        // Conceder permissão para todos os serviços automaticamente
+        const allServiceTypes = [
+          "cobertura_jornalistica",
+          "cobertura_fotografica",
+          "gravacao_audiovisual",
+          "planejamento_estrategico",
+          "criacao_identidade_visual",
+          "divulgacao_redes_sociais",
+          "producao_videos",
+          "publicacao_site",
+          "divulgacao_servicos",
+          "divulgacao_eventos",
+        ];
+        await db.setUserServicePermissions(ctx.user.id, allServiceTypes, ctx.user.id);
+        return {
+          success: true,
+          message: "Perfil completado com sucesso! Você já pode solicitar serviços.",
         };
       }),
 
