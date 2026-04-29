@@ -21,7 +21,6 @@ import EmailConfig from "./pages/EmailConfig";
 import Templates from "./pages/Templates";
 import ManageUsers from "./pages/ManageUsers";
 import ManageDepartments from "./pages/ManageDepartments";
-import PendingRegistrations from "./pages/PendingRegistrations";
 import Profile from "./pages/Profile";
 import MassMessages from "./pages/MassMessages";
 import Calendar from "./pages/Calendar";
@@ -67,7 +66,6 @@ function Router() {
       {/* Rotas para admin */}
       <Route path="/admin/usuarios" component={ManageUsers} />
       <Route path="/admin/departamentos" component={ManageDepartments} />
-      <Route path="/admin/cadastros-pendentes" component={PendingRegistrations} />
       <Route path="/admin/mensagens" component={MassMessages} />
       
       <Route path="/404" component={NotFound} />

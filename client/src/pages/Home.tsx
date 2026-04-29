@@ -292,22 +292,6 @@ export default function Home() {
                   
                   <Card 
                     className="hover:shadow-lg transition-shadow cursor-pointer"
-                    onClick={() => setLocation("/admin/cadastros-pendentes")}
-                  >
-                    <CardHeader>
-                      <Clock className="h-12 w-12 text-amber-500 mb-4" />
-                      <CardTitle>Cadastros Pendentes</CardTitle>
-                      <CardDescription>
-                        Aprove ou rejeite novos cadastros de solicitantes
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Button className="w-full">Acessar</Button>
-                    </CardContent>
-                  </Card>
-                  
-                  <Card 
-                    className="hover:shadow-lg transition-shadow cursor-pointer"
                     onClick={() => setLocation("/admin/mensagens")}
                   >
                     <CardHeader>
