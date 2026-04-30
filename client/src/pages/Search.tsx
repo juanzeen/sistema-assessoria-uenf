@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { Search as SearchIcon, X, FileText, Loader2, Clock, Trash2, ArrowLeft } from "lucide-react";
+import { Search as SearchIcon, X, FileText, Loader2, Clock, Trash2 } from "lucide-react";
+import { Header } from "@/components/Header";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
@@ -66,23 +67,15 @@ export default function Search() {
   }, [navigate]);
 
   return (
-    <div className="container max-w-4xl py-8">
-      {/* Header da página */}
-      <div className="flex items-center gap-4 mb-8">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={handleBack}
-          className="h-10 w-10"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div>
-          <h1 className="text-3xl font-bold">Buscar Solicitações</h1>
-          <p className="text-muted-foreground mt-1">
-            Encontre solicitações por número, descrição ou solicitante
-          </p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <Header />
+      <div className="container max-w-4xl py-8">
+      {/* Título da página */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold">Buscar Solicitações</h1>
+        <p className="text-muted-foreground mt-1">
+          Encontre solicitações por número, descrição ou solicitante
+        </p>
       </div>
 
       {/* Campo de busca */}
@@ -207,6 +200,7 @@ export default function Search() {
           </p>
         </div>
       )}
+      </div>
     </div>
   );
 }

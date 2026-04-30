@@ -143,7 +143,9 @@ export default function Profile() {
   const isRequestor = user.role === "user";
 
   return (
-    <div className="container max-w-4xl py-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <Header />
+      <div className="container max-w-4xl py-8">
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">Meu Perfil</h1>
         <p className="text-muted-foreground">
@@ -470,6 +472,7 @@ export default function Profile() {
             </CardContent>
           </Card>
         )}
+      </div>
       </div>
     </div>
   );
