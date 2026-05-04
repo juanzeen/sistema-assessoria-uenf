@@ -69,7 +69,7 @@ export const Header = memo(() => {
   // Callbacks estáveis com useCallback
   const handleLogout = useCallback(async () => {
     await logout();
-    navigate("/login");
+    navigate("/");
   }, [logout, navigate]);
 
   const handleBack = useCallback(() => {

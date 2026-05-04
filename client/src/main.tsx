@@ -17,9 +17,9 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 
   if (!isUnauthorized) return;
 
-  // Redirecionar para a página de login do próprio sistema, não para o portal OAuth externo
-  if (!window.location.pathname.startsWith("/login")) {
-    window.location.href = "/login";
+  // Redirecionar para a Home do sistema (fundo azul), não para o portal OAuth externo
+  if (window.location.pathname !== "/") {
+    window.location.href = "/";
   }
 };
 

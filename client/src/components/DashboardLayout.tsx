@@ -54,7 +54,7 @@ export default function DashboardLayout({
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate("/login");
+      navigate("/");
     }
   }, [loading, user, navigate]);
 
