@@ -11,10 +11,12 @@ import {
 import { trpc } from "../lib/trpc";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { useAuth } from "../_core/hooks/useAuth";
 
 export function NotificationBell() {
   const [, setLocation] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const { user } = useAuth();
 
   // Query para listar notificações
   const { data: notifications = [], refetch } = trpc.notifications.list.useQuery(
@@ -72,7 +74,11 @@ export function NotificationBell() {
 
     // Navegar para a solicitação se houver
     if (notification.requestId) {
-      setLocation(`/solicitacoes/${notification.requestId}`);
+      const isTeam = user?.role === "admin" || user?.role === "team";
+      const path = isTeam
+        ? `/equipe/solicitacao/${notification.requestId}`
+        : `/solicitacao/${notification.requestId}`;
+      setLocation(path);
       setIsOpen(false);
     }
   };
