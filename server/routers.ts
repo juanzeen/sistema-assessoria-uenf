@@ -75,14 +75,6 @@ export const appRouter = router({
         department: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
-        // Validar domínio do e-mail (apenas @uenf.br)
-        if (!input.email.toLowerCase().endsWith('@uenf.br')) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Apenas e-mails institucionais @uenf.br são permitidos",
-          });
-        }
-
         // Validar força da senha
         const passwordValidation = authService.validatePasswordStrength(input.password);
         if (!passwordValidation.valid) {
