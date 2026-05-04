@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Loader2, CheckCircle2, User, Phone, Briefcase, Building2, UserCheck, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -14,9 +13,6 @@ const FUNCAO_OPTIONS = [
 ];
 
 export default function CompleteProfile() {
-  const [, navigate] = useLocation();
-  const utils = trpc.useUtils();
-
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [funcao, setFuncao] = useState("");
@@ -28,8 +24,8 @@ export default function CompleteProfile() {
   const completeProfileMutation = trpc.auth.completeProfile.useMutation({
     onSuccess: async () => {
       toast.success("Perfil completado! Bem-vindo ao sistema.");
-      await utils.auth.me.invalidate();
-      navigate("/");
+      // Usar reload completo para evitar conflito de DOM durante remontagem
+      window.location.href = "/";
     },
     onError: (error) => {
       toast.error(error.message || "Erro ao salvar perfil");
