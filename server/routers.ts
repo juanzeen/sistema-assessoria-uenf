@@ -1826,6 +1826,22 @@ export const appRouter = router({
           sentAt: now,
         });
         
+        // Criar notificações no sistema para cada destinatário (garante que todos vejam no sino)
+        const notificationPromises = recipients.map(recipient =>
+          db.createNotification({
+            userId: recipient.id,
+            title: input.subject,
+            message: input.body.length > 300 ? input.body.substring(0, 297) + '...' : input.body,
+            type: 'info',
+            read: 0,
+            createdAt: now,
+          }).catch(err => {
+            console.error(`Erro ao criar notificação para usuário ${recipient.id}:`, err);
+            return null;
+          })
+        );
+        await Promise.all(notificationPromises);
+
         // Enviar e-mails em lote
         const emailPromises = recipients.map(recipient => 
           sendEmail({
