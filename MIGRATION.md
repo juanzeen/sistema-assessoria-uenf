@@ -101,28 +101,12 @@ VITE_APP_ID=seu-app-id-oauth
 OWNER_OPEN_ID=id-do-proprietario
 OWNER_NAME=Nome do Proprietário
 
-# ======================
-# E-MAIL (SMTP)
-# ======================
-# Gmail
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=seu-email@gmail.com
 SMTP_PASSWORD=sua-senha-de-app-google
 SMTP_FROM_EMAIL=seu-email@gmail.com
 SMTP_FROM_NAME=Assessoria UENF
-
-# SendGrid (alternativa)
-# SMTP_HOST=smtp.sendgrid.net
-# SMTP_PORT=587
-# SMTP_USER=apikey
-# SMTP_PASSWORD=sua-api-key-sendgrid
-
-# AWS SES (alternativa)
-# SMTP_HOST=email-smtp.us-east-1.amazonaws.com
-# SMTP_PORT=587
-# SMTP_USER=sua-access-key-id
-# SMTP_PASSWORD=sua-secret-access-key
 
 # ======================
 # ARMAZENAMENTO S3
@@ -134,53 +118,12 @@ S3_BUCKET=seu-bucket-name
 S3_ACCESS_KEY_ID=sua-access-key
 S3_SECRET_ACCESS_KEY=sua-secret-key
 
-# DigitalOcean Spaces (alternativa)
-# S3_ENDPOINT=https://nyc3.digitaloceanspaces.com
-# S3_REGION=us-east-1
-# S3_BUCKET=seu-space-name
-# S3_ACCESS_KEY_ID=sua-access-key
-# S3_SECRET_ACCESS_KEY=sua-secret-key
-
-# ======================
-# APLICAÇÃO
-# ======================
 NODE_ENV=production
 PORT=3000
 VITE_APP_TITLE=Sistema de Solicitações - UENF
 VITE_APP_LOGO=/logo.png
 
-# ======================
-# ANALYTICS (OPCIONAL)
-# ======================
-# Se quiser adicionar analytics próprio
-# VITE_ANALYTICS_WEBSITE_ID=seu-website-id
-# VITE_ANALYTICS_ENDPOINT=https://seu-analytics.com
-
-# ======================
-# APIs MANUS (REMOVER)
-# ======================
-# Estas variáveis NÃO funcionarão fora da Manus
-# Você precisará remover ou substituir funcionalidades que as usam
-# BUILT_IN_FORGE_API_KEY=
-# BUILT_IN_FORGE_API_URL=
-# VITE_FRONTEND_FORGE_API_KEY=
-# VITE_FRONTEND_FORGE_API_URL=
 ```
-
-### Como Gerar JWT_SECRET
-
-```bash
-# Linux/Mac
-openssl rand -base64 32
-
-# Node.js
-node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
-
-# Online
-# https://generate-secret.vercel.app/32
-```
-
----
 
 ## 🔧 Adaptações Necessárias no Código
 
@@ -596,15 +539,15 @@ Para dúvidas sobre plataformas de hospedagem:
 
 ## ✅ Checklist de Migração
 
-- [ ] Código exportado do Manus
-- [ ] Repositório Git configurado
-- [ ] Arquivo `.env` criado com todas as variáveis
+- [X] Código exportado do Manus
+- [X] Repositório Git configurado
+- [X] Arquivo `.env` criado com todas as variáveis
 - [ ] Banco de dados criado e configurado
 - [ ] Migrações executadas (`pnpm db:push`)
 - [ ] Departamentos populados (script seed)
 - [ ] SMTP configurado e testado
 - [ ] S3 configurado e testado
-- [ ] Dependências de APIs Manus removidas/substituídas
+- [X] Dependências de APIs Manus removidas/substituídas
 - [ ] Testes locais realizados (`pnpm dev`)
 - [ ] Deploy realizado na plataforma escolhida
 - [ ] Variáveis de ambiente configuradas na plataforma
