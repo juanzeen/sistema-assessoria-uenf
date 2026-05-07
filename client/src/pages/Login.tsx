@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
-import { getLoginUrl } from "@/const";
+// import { getLoginUrl } from "@/const";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -176,15 +176,6 @@ export default function Login() {
                 <Link href="/cadastro" className="text-primary hover:underline">
                   Criar conta
                 </Link>
-              </div>
-
-              <div className="text-center">
-                <a
-                  href={getLoginUrl()}
-                  className="text-sm text-muted-foreground hover:text-primary hover:underline"
-                >
-                  Entrar como Administrador/Equipe (OAuth)
-                </a>
               </div>
             </div>
           </form>

@@ -103,7 +103,7 @@ describe("Página de Busca Dedicada", () => {
     it("deve importar Search no App.tsx", () => {
       const appPath = join(process.cwd(), "client/src/App.tsx");
       const content = readFileSync(appPath, "utf-8");
-      expect(content).toContain('import Search from "./pages/Search"');
+      expect(content).toContain('import Search from "../pages/Search"');
     });
   });
 

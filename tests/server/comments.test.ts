@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import * as db from "./db";
-import { users } from "../drizzle/schema";
+import * as db from "../../server/db";
+import { users } from "../../drizzle/schema";
 
 describe("Comments System", () => {
   let testUserId: number;

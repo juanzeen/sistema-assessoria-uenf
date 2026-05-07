@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { appRouter } from "./routers";
-import type { TrpcContext } from "./_core/context";
-import * as authService from "./auth";
+import { appRouter } from "../../server/routers";
+import type { TrpcContext } from "../../server/_core/context";
+import * as authService from "../../server/auth";
 
 type AuthenticatedUser = NonNullable<TrpcContext["user"]>;
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import * as db from './db';
-import { users, requests } from '../drizzle/schema';
+import * as db from '../../server/db';
+import { users, requests } from '../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 
 describe('Analytics Functions', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import * as db from "./db";
+import * as db from "../../server/db";
 
 describe("Sistema de Perguntas Customizadas", () => {
   describe("Criação e Gerenciamento de Perguntas", () => {

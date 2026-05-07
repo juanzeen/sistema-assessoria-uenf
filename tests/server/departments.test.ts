@@ -3,13 +3,13 @@ import { describe, it, expect } from "vitest";
 describe("Sistema de Gerenciamento de Departamentos", () => {
   describe("1. Estrutura de Banco de Dados", () => {
     it("deve ter tabela departments no schema", () => {
-      const schema = require("../drizzle/schema");
+      const schema = require("../../drizzle/schema");
       expect(schema.departments).toBeDefined();
       expect(typeof schema.departments).toBe("object");
     });
 
     it("deve ter campos corretos na tabela departments", () => {
-      const schema = require("../drizzle/schema");
+      const schema = require("../../drizzle/schema");
       const deptTable = schema.departments;
       
       // Verificar que a tabela tem as propriedades esperadas
@@ -22,7 +22,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     });
 
     it("deve ter funções CRUD no db.ts", () => {
-      const db = require("./db");
+      const db = require("../db");
       expect(typeof db.listDepartments).toBe("function");
       expect(typeof db.createDepartment).toBe("function");
       expect(typeof db.updateDepartment).toBe("function");
@@ -33,27 +33,27 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
 
   describe("2. Rotas tRPC (Backend)", () => {
     it("deve ter rota departments.list (público)", () => {
-      const { appRouter } = require("./routers");
+      const { appRouter } = require("../routers");
       expect(appRouter._def.procedures).toHaveProperty("departments.list");
     });
 
     it("deve ter rota departments.create (admin)", () => {
-      const { appRouter } = require("./routers");
+      const { appRouter } = require("../routers");
       expect(appRouter._def.procedures).toHaveProperty("departments.create");
     });
 
     it("deve ter rota departments.update (admin)", () => {
-      const { appRouter } = require("./routers");
+      const { appRouter } = require("../routers");
       expect(appRouter._def.procedures).toHaveProperty("departments.update");
     });
 
     it("deve ter rota departments.toggleStatus (admin)", () => {
-      const { appRouter } = require("./routers");
+      const { appRouter } = require("../routers");
       expect(appRouter._def.procedures).toHaveProperty("departments.toggleStatus");
     });
 
     it("deve ter rota departments.delete (admin)", () => {
-      const { appRouter } = require("./routers");
+      const { appRouter } = require("../routers");
       expect(appRouter._def.procedures).toHaveProperty("departments.delete");
     });
   });
@@ -62,17 +62,17 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter página ManageDepartments", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       expect(fs.existsSync(pagePath)).toBe(true);
     });
 
     it("deve ter rota /admin/departamentos no App.tsx", () => {
       const fs = require("fs");
       const path = require("path");
-      const appPath = path.join(__dirname, "../client/src/App.tsx");
+      const appPath = path.join(__dirname, "../../client/src/App.tsx");
       const appContent = fs.readFileSync(appPath, "utf-8");
       
-      expect(appContent).toContain('import ManageDepartments from "./pages/ManageDepartments"');
+      expect(appContent).toContain('import ManageDepartments from "../../server/pages/ManageDepartments"');
       expect(appContent).toContain('/admin/departamentos');
       expect(appContent).toContain('component={ManageDepartments}');
     });
@@ -80,7 +80,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve importar componentes UI necessários", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("from \"@/components/ui/button\"");
@@ -93,7 +93,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve usar trpc.departments.list para carregar departamentos", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("trpc.departments.list.useQuery");
@@ -102,7 +102,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve usar mutations para criar/editar/deletar", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("trpc.departments.create.useMutation");
@@ -116,7 +116,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve usar Select no Register.tsx", () => {
       const fs = require("fs");
       const path = require("path");
-      const registerPath = path.join(__dirname, "../client/src/pages/Register.tsx");
+      const registerPath = path.join(__dirname, "../../client/src/pages/Register.tsx");
       const registerContent = fs.readFileSync(registerPath, "utf-8");
       
       expect(registerContent).toContain("from \"@/components/ui/select\"");
@@ -130,7 +130,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter opção 'Outro (especificar)' no Register.tsx", () => {
       const fs = require("fs");
       const path = require("path");
-      const registerPath = path.join(__dirname, "../client/src/pages/Register.tsx");
+      const registerPath = path.join(__dirname, "../../client/src/pages/Register.tsx");
       const registerContent = fs.readFileSync(registerPath, "utf-8");
       
       expect(registerContent).toContain("__other__");
@@ -141,7 +141,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve usar Select no Profile.tsx", () => {
       const fs = require("fs");
       const path = require("path");
-      const profilePath = path.join(__dirname, "../client/src/pages/Profile.tsx");
+      const profilePath = path.join(__dirname, "../../client/src/pages/Profile.tsx");
       const profileContent = fs.readFileSync(profilePath, "utf-8");
       
       expect(profileContent).toContain("from \"@/components/ui/select\"");
@@ -152,7 +152,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter opção 'Outro (especificar)' no Profile.tsx", () => {
       const fs = require("fs");
       const path = require("path");
-      const profilePath = path.join(__dirname, "../client/src/pages/Profile.tsx");
+      const profilePath = path.join(__dirname, "../../client/src/pages/Profile.tsx");
       const profileContent = fs.readFileSync(profilePath, "utf-8");
       
       expect(profileContent).toContain("__other__");
@@ -163,7 +163,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve usar Select no ManageUsers.tsx", () => {
       const fs = require("fs");
       const path = require("path");
-      const usersPath = path.join(__dirname, "../client/src/pages/ManageUsers.tsx");
+      const usersPath = path.join(__dirname, "../../client/src/pages/ManageUsers.tsx");
       const usersContent = fs.readFileSync(usersPath, "utf-8");
       
       expect(usersContent).toContain("from \"@/components/ui/select\"");
@@ -174,7 +174,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter opção 'Outro (especificar)' no ManageUsers.tsx", () => {
       const fs = require("fs");
       const path = require("path");
-      const usersPath = path.join(__dirname, "../client/src/pages/ManageUsers.tsx");
+      const usersPath = path.join(__dirname, "../../client/src/pages/ManageUsers.tsx");
       const usersContent = fs.readFileSync(usersPath, "utf-8");
       
       expect(usersContent).toContain("__other__");
@@ -187,7 +187,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter botão 'Novo Departamento'", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("Novo Departamento");
@@ -197,7 +197,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter seção de departamentos ativos", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("Departamentos Ativos");
@@ -207,7 +207,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter seção de departamentos inativos", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("Departamentos Inativos");
@@ -217,7 +217,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter botões de ação (Editar, Ativar/Desativar, Excluir)", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("<Edit");
@@ -228,7 +228,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter dialogs de criação e edição", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("isCreateDialogOpen");
@@ -239,7 +239,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve validar que nome é obrigatório", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("!newName.trim()");
@@ -249,7 +249,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter confirmação antes de excluir", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("confirm(");
@@ -259,7 +259,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve mostrar toasts de sucesso/erro", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain("toast.success");
@@ -269,7 +269,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
     it("deve ter restrição de acesso apenas para admin", () => {
       const fs = require("fs");
       const path = require("path");
-      const pagePath = path.join(__dirname, "../client/src/pages/ManageDepartments.tsx");
+      const pagePath = path.join(__dirname, "../../client/src/pages/ManageDepartments.tsx");
       const pageContent = fs.readFileSync(pagePath, "utf-8");
       
       expect(pageContent).toContain('user.role !== "admin"');
@@ -282,9 +282,9 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
       const fs = require("fs");
       const path = require("path");
       
-      const registerPath = path.join(__dirname, "../client/src/pages/Register.tsx");
-      const profilePath = path.join(__dirname, "../client/src/pages/Profile.tsx");
-      const usersPath = path.join(__dirname, "../client/src/pages/ManageUsers.tsx");
+      const registerPath = path.join(__dirname, "../../client/src/pages/Register.tsx");
+      const profilePath = path.join(__dirname, "../../client/src/pages/Profile.tsx");
+      const usersPath = path.join(__dirname, "../../client/src/pages/ManageUsers.tsx");
       
       const registerContent = fs.readFileSync(registerPath, "utf-8");
       const profileContent = fs.readFileSync(profilePath, "utf-8");
@@ -299,7 +299,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
       const fs = require("fs");
       const path = require("path");
       
-      const registerPath = path.join(__dirname, "../client/src/pages/Register.tsx");
+      const registerPath = path.join(__dirname, "../../client/src/pages/Register.tsx");
       const registerContent = fs.readFileSync(registerPath, "utf-8");
       
       expect(registerContent).toContain("departments?.map");
@@ -311,7 +311,7 @@ describe("Sistema de Gerenciamento de Departamentos", () => {
       const fs = require("fs");
       const path = require("path");
       
-      const registerPath = path.join(__dirname, "../client/src/pages/Register.tsx");
+      const registerPath = path.join(__dirname, "../../client/src/pages/Register.tsx");
       const registerContent = fs.readFileSync(registerPath, "utf-8");
       
       expect(registerContent).toContain("showOtherDepartment &&");

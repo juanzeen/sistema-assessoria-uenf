@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { verifyEmailConnection } from "./_core/email";
+import { verifyEmailConnection } from "../../server/_core/email";
 
 describe("SMTP Configuration", () => {
   it("should verify SMTP connection with provided credentials", async () => {

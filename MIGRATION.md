@@ -355,17 +355,17 @@ Edite `server/_core/env.ts` para incluir novas variáveis:
 // Adicionar ao schema
 export const envSchema = z.object({
   // ... variáveis existentes ...
-  
+
   // S3
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default('us-east-1'),
   S3_BUCKET: z.string(),
   S3_ACCESS_KEY_ID: z.string(),
   S3_SECRET_ACCESS_KEY: z.string(),
-  
+
   // OpenAI (se usar)
   OPENAI_API_KEY: z.string().optional(),
-  
+
   // Google Maps (se usar)
   GOOGLE_MAPS_API_KEY: z.string().optional(),
 });

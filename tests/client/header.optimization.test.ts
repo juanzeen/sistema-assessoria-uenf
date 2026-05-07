@@ -11,14 +11,14 @@ describe("Header Component Optimizations", () => {
   describe("Estrutura e Exports", () => {
     it("deve exportar o componente Header como named export", async () => {
       // Importar dinamicamente para verificar exports
-      const headerModule = await import("../client/src/components/Header.tsx");
+      const headerModule = await import("../../client/src/components/Header.tsx");
       
       expect(headerModule).toHaveProperty("Header");
       expect(typeof headerModule.Header).toBe("function");
     });
 
     it("deve ter displayName definido para React DevTools", async () => {
-      const { Header } = await import("../client/src/components/Header.tsx");
+      const { Header } = await import("../../client/src/components/Header.tsx");
       
       expect(Header.displayName).toBe("Header");
     });
@@ -26,7 +26,7 @@ describe("Header Component Optimizations", () => {
 
   describe("Memoização", () => {
     it("deve usar React.memo no componente Header", async () => {
-      const { Header } = await import("../client/src/components/Header.tsx");
+      const { Header } = await import("../../client/src/components/Header.tsx");
       
       // Verificar se o componente foi memoizado
       // React.memo adiciona propriedades específicas ao componente

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import * as db from "./db";
+import * as db from "../../server/db";
 
 // Mock das funções de banco de dados
-vi.mock("./db", () => ({
+vi.mock("../db", () => ({
   getRequestById: vi.fn(),
   updateRequest: vi.fn(),
   createActivityLog: vi.fn(),

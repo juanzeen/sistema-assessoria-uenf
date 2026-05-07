@@ -17,9 +17,9 @@ import * as authService from "./auth";
 // Procedure para verificar se o usuário é da equipe
 const teamProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== 'team' && ctx.user.role !== 'admin') {
-    throw new TRPCError({ 
+    throw new TRPCError({
       code: 'FORBIDDEN',
-      message: 'Acesso restrito à equipe da Assessoria de Comunicação' 
+      message: 'Acesso restrito à equipe da Assessoria de Comunicação'
     });
   }
   return next({ ctx });
@@ -28,9 +28,9 @@ const teamProcedure = protectedProcedure.use(({ ctx, next }) => {
 // Procedure para verificar se o usuário é administrador
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== 'admin') {
-    throw new TRPCError({ 
+    throw new TRPCError({
       code: 'FORBIDDEN',
-      message: 'Acesso restrito a administradores' 
+      message: 'Acesso restrito a administradores'
     });
   }
   return next({ ctx });
@@ -65,7 +65,7 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
-    
+
     // Cadastro de solicitante
     register: publicProcedure
       .input(z.object({
@@ -110,7 +110,7 @@ export const appRouter = router({
 
         // Enviar e-mail de verificação ao solicitante
         // Usar o domínio publicado do sistema (domínio primário configurado)
-        const appBaseUrl = process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space';
+        const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:3000';
         const verificationUrl = `${appBaseUrl}/verificar-email?token=${verificationToken}`;
         await sendEmail({
           to: input.email,
@@ -239,9 +239,9 @@ export const appRouter = router({
         // Atualizar status de verificação
         const database = await db.getDb();
         if (database) {
-          await database.update(users).set({ 
+          await database.update(users).set({
             emailVerified: 1,
-            verificationToken: null 
+            verificationToken: null
           }).where(eq(users.id, user.id));
         }
 
@@ -284,7 +284,7 @@ export const appRouter = router({
         }
 
         // Enviar e-mail
-        const appBaseUrl2 = process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space';
+        const appBaseUrl2 = process.env.APP_BASE_URL || 'http://localhost:3000';
         const verificationLink = `${appBaseUrl2}/verificar-email?token=${verificationToken}`;
         await sendEmail({
           to: input.email,
@@ -334,14 +334,14 @@ export const appRouter = router({
         // Salvar token no banco
         const database = await db.getDb();
         if (database) {
-          await database.update(users).set({ 
+          await database.update(users).set({
             resetToken,
             resetTokenExpiry: new Date(Date.now() + 60 * 60 * 1000) // 1 hora
           }).where(eq(users.id, user.id));
         }
 
         // Enviar e-mail
-        const resetLink = `${process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space'}/redefinir-senha?token=${resetToken}`;
+        const resetLink = `${process.env.APP_BASE_URL || 'https://localhost:3000'}/redefinir-senha?token=${resetToken}`;
         await sendEmail({
           to: input.email,
           subject: "Recuperação de Senha - Assessoria UENF",
@@ -402,7 +402,7 @@ export const appRouter = router({
         // Atualizar senha no banco
         const database = await db.getDb();
         if (database) {
-          await database.update(users).set({ 
+          await database.update(users).set({
             passwordHash: newPasswordHash,
             resetToken: null,
             resetTokenExpiry: null
@@ -619,7 +619,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
-        
+
         // Validar permissões de serviço (apenas para usuários comuns)
         if (ctx.user.role === 'user') {
           const hasPermission = await db.hasServicePermission(ctx.user.id, input.serviceType);
@@ -630,7 +630,7 @@ export const appRouter = router({
             });
           }
         }
-        
+
         // Criar solicitação
         const requestId = await db.createRequest({
           requesterId: ctx.user.id,
@@ -652,7 +652,7 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendNewRequestEmail(Number(requestId));
-        
+
         // Criar notificação in-app para a equipe
         await db.notifyTeamNewRequest(
           Number(requestId),
@@ -682,21 +682,21 @@ export const appRouter = router({
       }))
       .query(async ({ ctx, input }) => {
         const searchTerm = input.query.toLowerCase();
-        
+
         // Buscar todas as solicitações acessíveis ao usuário
-        const requests = ctx.user.role === 'user' 
+        const requests = ctx.user.role === 'user'
           ? await db.getRequestsByRequesterId(ctx.user.id)
           : await db.getAllRequests();
-        
+
         // Filtrar por número, descrição ou solicitante
         const filtered = await Promise.all(
           requests.map(async (request) => {
             const requester = await db.getUserById(request.requesterId);
             const matchesId = request.id.toString().includes(searchTerm);
             const matchesDescription = request.description.toLowerCase().includes(searchTerm);
-            const matchesRequester = requester?.name?.toLowerCase().includes(searchTerm) || 
+            const matchesRequester = requester?.name?.toLowerCase().includes(searchTerm) ||
                                     requester?.email?.toLowerCase().includes(searchTerm);
-            
+
             if (matchesId || matchesDescription || matchesRequester) {
               return {
                 ...request,
@@ -706,7 +706,7 @@ export const appRouter = router({
             return null;
           })
         );
-        
+
         // Remover nulls e limitar a 10 resultados
         return filtered.filter(r => r !== null).slice(0, 10);
       }),
@@ -715,10 +715,10 @@ export const appRouter = router({
     myRequests: protectedProcedure.query(async ({ ctx }) => {
       // Solicitantes (user) veem apenas suas próprias solicitações
       // Equipe e admin veem todas
-      const requests = ctx.user.role === 'user' 
+      const requests = ctx.user.role === 'user'
         ? await db.getRequestsByRequesterId(ctx.user.id)
         : await db.getAllRequests();
-      
+
       // Para cada solicitação, buscar informações adicionais
       const enrichedRequests = await Promise.all(
         requests.map(async (request) => {
@@ -732,21 +732,21 @@ export const appRouter = router({
               };
             })
           );
-          
+
           return {
             ...request,
             assignments: assignedUsers,
           };
         })
       );
-      
+
       return enrichedRequests;
     }),
 
     // Listar todas as solicitações (para equipe)
     all: teamProcedure.query(async () => {
       const requests = await db.getAllRequests();
-      
+
       const enrichedRequests = await Promise.all(
         requests.map(async (request) => {
           const requester = await db.getUserById(request.requesterId);
@@ -760,7 +760,7 @@ export const appRouter = router({
               };
             })
           );
-          
+
           return {
             ...request,
             requester,
@@ -768,14 +768,14 @@ export const appRouter = router({
           };
         })
       );
-      
+
       return enrichedRequests;
     }),
 
     // Listar solicitações atribuídas ao usuário da equipe
     myAssignments: teamProcedure.query(async ({ ctx }) => {
       const result = await db.getRequestsByAssignedUserId(ctx.user.id);
-      
+
       const enrichedRequests = await Promise.all(
         result.map(async (item) => {
           const requester = await db.getUserById(item.request.requesterId);
@@ -789,7 +789,7 @@ export const appRouter = router({
               };
             })
           );
-          
+
           return {
             ...item.request,
             requester,
@@ -798,7 +798,7 @@ export const appRouter = router({
           };
         })
       );
-      
+
       return enrichedRequests;
     }),
 
@@ -810,12 +810,12 @@ export const appRouter = router({
         if (!request) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
         }
-        
+
         // Solicitantes (user) só podem ver suas próprias solicitações
         if (ctx.user.role === 'user' && request.requesterId !== ctx.user.id) {
-          throw new TRPCError({ 
-            code: 'FORBIDDEN', 
-            message: 'Você não tem permissão para visualizar esta solicitação' 
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Você não tem permissão para visualizar esta solicitação'
           });
         }
 
@@ -866,15 +866,15 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
-        
+
         // Verificar se já existe um responsável principal
         const existingAssignments = await db.getAssignmentsByRequestId(input.requestId);
         const hasPrimary = existingAssignments.some(a => a.isPrimary === 1);
-        
+
         if (input.isPrimary && hasPrimary) {
-          throw new TRPCError({ 
-            code: 'BAD_REQUEST', 
-            message: 'Esta solicitação já possui um responsável principal' 
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Esta solicitação já possui um responsável principal'
           });
         }
 
@@ -903,7 +903,7 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendAssignmentEmail(input.requestId, input.isPrimary);
-        
+
         // Criar notificação in-app para o responsável
         const request = await db.getRequestById(input.requestId);
         if (request) {
@@ -945,7 +945,7 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendAssignmentEmail(input.requestId, false);
-        
+
         // Criar notificação in-app para o co-responsável
         const request = await db.getRequestById(input.requestId);
         if (request) {
@@ -967,18 +967,18 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
-        
+
         // Buscar solicitação atual
         const request = await db.getRequestById(input.requestId);
         if (!request) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
         }
-        
+
         const previousPriority = request.priority;
-        
+
         // Atualizar prioridade no banco
         await db.updateRequest(input.requestId, { priority: input.priority });
-        
+
         // Registrar no log
         await db.createActivityLog({
           requestId: input.requestId,
@@ -987,14 +987,14 @@ export const appRouter = router({
           comment: `Alterou a prioridade de "${PRIORITY_LABELS[previousPriority]}" para "${PRIORITY_LABELS[input.priority]}"`,
           createdAt: now,
         });
-        
+
         // Criar notificação in-app para o solicitante
         await db.notifyRequesterPriorityChange(
           request.requesterId,
           input.requestId,
           input.priority
         );
-        
+
         return { success: true };
       }),
 
@@ -1006,21 +1006,21 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
-        
+
         // Buscar solicitação atual
         const request = await db.getRequestById(input.requestId);
         if (!request) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
         }
-        
+
         // Atualizar deadline no banco
         await db.updateRequest(input.requestId, { deadline: input.deadline });
-        
+
         // Registrar no log
-        const deadlineText = input.deadline 
+        const deadlineText = input.deadline
           ? new Date(input.deadline).toLocaleDateString('pt-BR')
           : "removido";
-        
+
         await db.createActivityLog({
           requestId: input.requestId,
           userId: ctx.user.id,
@@ -1028,7 +1028,7 @@ export const appRouter = router({
           comment: `Definiu o prazo para: ${deadlineText}`,
           createdAt: now,
         });
-        
+
         return { success: true };
       }),
 
@@ -1042,13 +1042,13 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
         const request = await db.getRequestById(input.requestId);
-        
+
         if (!request) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
         }
 
         const previousStatus = request.status;
-        
+
         // Atualizar status
         const completedAt = input.status === "completed" ? now : undefined;
         await db.updateRequestStatus(input.requestId, input.status, completedAt);
@@ -1066,7 +1066,7 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendStatusUpdateEmail(input.requestId, input.comment);
-        
+
         // Criar notificação in-app para o solicitante
         await db.notifyRequesterStatusChange(
           request.requesterId,
@@ -1089,12 +1089,12 @@ export const appRouter = router({
         if (!request) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
         }
-        
+
         // Solicitantes (user) só podem comentar em suas próprias solicitações
         if (ctx.user.role === 'user' && request.requesterId !== ctx.user.id) {
-          throw new TRPCError({ 
-            code: 'FORBIDDEN', 
-            message: 'Você não tem permissão para comentar nesta solicitação' 
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Você não tem permissão para comentar nesta solicitação'
           });
         }
         const now = Date.now();
@@ -1109,10 +1109,10 @@ export const appRouter = router({
 
         // Enviar e-mail de notificação
         await emailService.sendCommentEmail(input.requestId, ctx.user.id, input.comment);
-        
+
         // Criar notificações in-app
         const commenterName = ctx.user.name || ctx.user.email || "Usuário";
-        
+
         if (ctx.user.role === 'user') {
           // Solicitante comentou -> notificar equipe atribuída
           await db.notifyTeamNewComment(input.requestId, commenterName);
@@ -1177,13 +1177,13 @@ export const appRouter = router({
       const allRequests = await db.getAllRequests();
       let totalAttachments = 0;
       let totalSize = 0;
-      
+
       for (const request of allRequests) {
         const attachments = await db.getAttachmentsByRequestId(request.id);
         totalAttachments += attachments.length;
         totalSize += attachments.reduce((sum, att) => sum + att.fileSize, 0);
       }
-      
+
       return {
         totalAttachments,
         totalSize,
@@ -1205,17 +1205,17 @@ export const appRouter = router({
         if (!request) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
         }
-        
+
         // Solicitantes (user) só podem comentar em suas próprias solicitações
         if (ctx.user.role === 'user' && request.requesterId !== ctx.user.id) {
-          throw new TRPCError({ 
-            code: 'FORBIDDEN', 
-            message: 'Você não tem permissão para comentar nesta solicitação' 
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Você não tem permissão para comentar nesta solicitação'
           });
         }
 
         const now = Date.now();
-        
+
         // Criar comentário
         await db.createComment({
           requestId: input.requestId,
@@ -1240,7 +1240,7 @@ export const appRouter = router({
                 <blockquote style="border-left: 4px solid #2563eb; padding-left: 16px; margin: 16px 0;">
                   ${input.content}
                 </blockquote>
-                <p><a href="${process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space'}/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
+                <p><a href="${process.env.APP_BASE_URL || 'http://localhost:3000'}/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
               `,
             });
           }
@@ -1259,7 +1259,7 @@ export const appRouter = router({
                   <blockquote style="border-left: 4px solid #2563eb; padding-left: 16px; margin: 16px 0;">
                     ${input.content}
                   </blockquote>
-                  <p><a href="${process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space'}/equipe/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
+                  <p><a href="${process.env.APP_BASE_URL || 'http://localhost:3000'}/equipe/solicitacoes/${request.id}" style="color: #2563eb;">Ver solicitação completa</a></p>
                 `,
               });
             }
@@ -1278,12 +1278,12 @@ export const appRouter = router({
         if (!request) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Solicitação não encontrada' });
         }
-        
+
         // Solicitantes (user) só podem ver timeline de suas próprias solicitações
         if (ctx.user.role === 'user' && request.requesterId !== ctx.user.id) {
-          throw new TRPCError({ 
-            code: 'FORBIDDEN', 
-            message: 'Você não tem permissão para visualizar esta solicitação' 
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Você não tem permissão para visualizar esta solicitação'
           });
         }
 
@@ -1375,7 +1375,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
-        
+
         const templateId = await db.createEmailTemplate({
           name: input.name,
           subject: input.subject,
@@ -1384,7 +1384,7 @@ export const appRouter = router({
           createdAt: now,
           updatedAt: now,
         });
-        
+
         return { templateId };
       }),
 
@@ -1439,18 +1439,18 @@ export const appRouter = router({
 
     // Aprovar cadastro de solicitante (apenas admin)
     approveRegistration: adminProcedure
-      .input(z.object({ 
+      .input(z.object({
         userId: z.number(),
         serviceTypes: z.array(z.string()).optional().default([]),
       }))
       .mutation(async ({ ctx, input }) => {
         await db.approveRequestor(input.userId);
-        
+
         // Definir permissões de serviços se fornecidas
         if (input.serviceTypes && input.serviceTypes.length > 0) {
           await db.setUserServicePermissions(input.userId, input.serviceTypes, ctx.user.id);
         }
-        
+
         // Buscar informações do usuário para notificação
         const user = await db.getUserById(input.userId);
         if (user && user.email) {
@@ -1462,15 +1462,15 @@ export const appRouter = router({
               <p>Olá <strong>${user.name}</strong>,</p>
               <p>Seu cadastro no Sistema de Solicitações da Assessoria de Comunicação da UENF foi aprovado.</p>
               <p>Você já pode fazer login e criar suas solicitações.</p>
-              <p>Acesse: <a href="${process.env.APP_BASE_URL || 'https://solicitacoes-ascom-uenf.manus.space'}/login">Fazer Login</a></p>
+              <p>Acesse: <a href="${process.env.APP_BASE_URL}/login">Fazer Login</a></p>
               <p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>
             `,
           });
         }
-        
+
         // Criar notificação in-app para o usuário aprovado
         await db.notifyUserApproval(input.userId);
-        
+
         return { success: true };
       }),
 
@@ -1480,10 +1480,10 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         // Buscar informações do usuário antes de excluir
         const user = await db.getUserById(input.userId);
-        
+
         // Excluir cadastro
         await db.rejectRequestor(input.userId);
-        
+
         // Enviar e-mail informando rejeição
         if (user && user.email) {
           await sendEmail({
@@ -1499,7 +1499,7 @@ export const appRouter = router({
             `,
           });
         }
-        
+
         return { success: true };
       }),
 
@@ -1515,7 +1515,7 @@ export const appRouter = router({
       .input(z.object({ userId: z.number() }))
       .mutation(async ({ input }) => {
         await db.updateUserRole(input.userId, "team");
-        
+
         // Buscar informações do usuário para notificação
         const user = await db.getUserById(input.userId);
         if (user && user.email) {
@@ -1525,7 +1525,7 @@ export const appRouter = router({
             html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Você foi promovido a <strong>Membro de Equipe</strong> da Assessoria de Comunicação da UENF.</p><p>Agora você tem acesso a todas as funcionalidades de gerenciamento de solicitações.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
           });
         }
-        
+
         return { success: true };
       }),
 
@@ -1534,7 +1534,7 @@ export const appRouter = router({
       .input(z.object({ userId: z.number() }))
       .mutation(async ({ input }) => {
         await db.updateUserRole(input.userId, "user");
-        
+
         // Buscar informações do usuário para notificação
         const user = await db.getUserById(input.userId);
         if (user && user.email) {
@@ -1544,7 +1544,7 @@ export const appRouter = router({
             html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Suas permissões foram alteradas para <strong>Solicitante</strong> na Assessoria de Comunicação da UENF.</p><p>Você ainda pode criar e acompanhar suas solicitações normalmente.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
           });
         }
-        
+
         return { success: true };
       }),
 
@@ -1565,9 +1565,9 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const user = await db.getUserById(input.userId);
         if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'Usuário não encontrado' });
-        
+
         await db.blockUser(input.userId);
-        
+
         // Enviar e-mail de notificação
         if (user.email) {
           await sendEmail({
@@ -1576,7 +1576,7 @@ export const appRouter = router({
             html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Sua conta foi <strong>bloqueada</strong> pelo administrador.</p><p>Entre em contato com a Assessoria de Comunicação para mais informações.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
           });
         }
-        
+
         return { success: true };
       }),
 
@@ -1586,9 +1586,9 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const user = await db.getUserById(input.userId);
         if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'Usuário não encontrado' });
-        
+
         await db.unblockUser(input.userId);
-        
+
         // Enviar e-mail de notificação
         if (user.email) {
           await sendEmail({
@@ -1597,7 +1597,7 @@ export const appRouter = router({
             html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Sua conta foi <strong>desbloqueada</strong>.</p><p>Você já pode acessar o sistema normalmente.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
           });
         }
-        
+
         return { success: true };
       }),
 
@@ -1607,7 +1607,7 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const user = await db.getUserById(input.userId);
         if (!user) throw new TRPCError({ code: 'NOT_FOUND', message: 'Usuário não encontrado' });
-        
+
         // Enviar e-mail de notificação antes de excluir
         if (user.email) {
           await sendEmail({
@@ -1616,7 +1616,7 @@ export const appRouter = router({
             html: `<p>Olá <strong>${user.name || user.email}</strong>,</p><p>Sua conta foi <strong>excluída</strong> do sistema.</p><p>Entre em contato com a Assessoria de Comunicação para mais informações.</p><p>Atenciosamente,<br>Assessoria de Comunicação UENF</p>`,
           });
         }
-        
+
         await db.deleteUser(input.userId);
         return { success: true };
       }),
@@ -1674,26 +1674,26 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
-        
+
         // Decodificar base64
         const buffer = Buffer.from(input.fileData, 'base64');
         const fileSize = buffer.length;
-        
+
         // Validar tamanho (max 15MB)
         if (fileSize > 15 * 1024 * 1024) {
-          throw new TRPCError({ 
-            code: 'BAD_REQUEST', 
-            message: 'Arquivo muito grande. Tamanho máximo: 15MB' 
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Arquivo muito grande. Tamanho máximo: 15MB'
           });
         }
-        
+
         // Gerar chave única para o arquivo
         const ext = input.fileName.split('.').pop() || '';
         const fileKey = `requests/${input.requestId}/${nanoid()}.${ext}`;
-        
+
         // Upload para S3
         const { url } = await storagePut(fileKey, buffer, input.mimeType);
-        
+
         // Salvar no banco
         const attachmentId = await db.createAttachment({
           requestId: input.requestId,
@@ -1705,7 +1705,7 @@ export const appRouter = router({
           mimeType: input.mimeType,
           createdAt: now,
         });
-        
+
         // Registrar no log
         await db.createActivityLog({
           requestId: input.requestId,
@@ -1714,10 +1714,10 @@ export const appRouter = router({
           comment: `Anexou o arquivo: ${input.fileName}`,
           createdAt: now,
         });
-        
-        return { 
+
+        return {
           attachmentId: Number(attachmentId),
-          url 
+          url
         };
       }),
 
@@ -1735,25 +1735,25 @@ export const appRouter = router({
         // Buscar anexo para verificar permissões
         const attachments = await db.getAttachmentsByRequestId(0); // Buscar todos
         const attachment = attachments.find(a => a.id === input.id);
-        
+
         if (!attachment) {
           throw new TRPCError({ code: 'NOT_FOUND', message: 'Anexo não encontrado' });
         }
-        
+
         // Verificar permissão: apenas quem fez upload, equipe ou admin podem excluir
         const isOwner = attachment.userId === ctx.user.id;
         const isTeamOrAdmin = ctx.user.role === 'team' || ctx.user.role === 'admin';
-        
+
         if (!isOwner && !isTeamOrAdmin) {
-          throw new TRPCError({ 
-            code: 'FORBIDDEN', 
-            message: 'Você não tem permissão para excluir este anexo' 
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Você não tem permissão para excluir este anexo'
           });
         }
-        
+
         // Excluir anexo
         await db.deleteAttachment(input.id);
-        
+
         // Registrar no log
         await db.createActivityLog({
           requestId: attachment.requestId,
@@ -1762,7 +1762,7 @@ export const appRouter = router({
           comment: `Removeu o arquivo: ${attachment.fileName}`,
           createdAt: Date.now(),
         });
-        
+
         return { success: true };
       }),
   }),
@@ -1778,10 +1778,10 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const now = Date.now();
-        
+
         // Buscar destinatários baseado no tipo
         let recipients: any[] = [];
-        
+
         if (input.recipientType === "all") {
           recipients = await db.getAllUsers();
         } else if (input.recipientType === "team") {
@@ -1796,17 +1796,17 @@ export const appRouter = router({
           );
           recipients = recipients.filter(Boolean);
         }
-        
+
         // Filtrar apenas usuários com e-mail
         recipients = recipients.filter(u => u.email);
-        
+
         if (recipients.length === 0) {
-          throw new TRPCError({ 
-            code: 'BAD_REQUEST', 
-            message: 'Nenhum destinatário válido encontrado' 
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Nenhum destinatário válido encontrado'
           });
         }
-        
+
         // Salvar mensagem no banco
         const messageId = await db.createMassMessage({
           subject: input.subject,
@@ -1817,7 +1817,7 @@ export const appRouter = router({
           sentBy: ctx.user.id,
           sentAt: now,
         });
-        
+
         // Criar notificações no sistema para cada destinatário (garante que todos vejam no sino)
         const notificationPromises = recipients.map(recipient =>
           db.createNotification({
@@ -1835,7 +1835,7 @@ export const appRouter = router({
         await Promise.all(notificationPromises);
 
         // Enviar e-mails em lote
-        const emailPromises = recipients.map(recipient => 
+        const emailPromises = recipients.map(recipient =>
           sendEmail({
             to: recipient.email!,
             subject: input.subject,
@@ -1855,13 +1855,13 @@ export const appRouter = router({
             return null;
           })
         );
-        
+
         await Promise.all(emailPromises);
-        
-        return { 
-          success: true, 
+
+        return {
+          success: true,
           messageId: Number(messageId),
-          recipientCount: recipients.length 
+          recipientCount: recipients.length
         };
       }),
 
@@ -1909,14 +1909,14 @@ export const appRouter = router({
         // Verificar se a notificação pertence ao usuário
         const notifications = await db.getNotificationsByUserId(ctx.user.id);
         const notification = notifications.find(n => n.id === input.id);
-        
+
         if (!notification) {
-          throw new TRPCError({ 
-            code: 'NOT_FOUND', 
-            message: 'Notificação não encontrada' 
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'Notificação não encontrada'
           });
         }
-        
+
         await db.markNotificationAsRead(input.id);
         return { success: true };
       }),
@@ -1935,14 +1935,14 @@ export const appRouter = router({
         // Verificar se a notificação pertence ao usuário
         const notifications = await db.getNotificationsByUserId(ctx.user.id);
         const notification = notifications.find(n => n.id === input.id);
-        
+
         if (!notification) {
-          throw new TRPCError({ 
-            code: 'NOT_FOUND', 
-            message: 'Notificação não encontrada' 
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'Notificação não encontrada'
           });
         }
-        
+
         await db.deleteNotification(input.id);
         return { success: true };
       }),
