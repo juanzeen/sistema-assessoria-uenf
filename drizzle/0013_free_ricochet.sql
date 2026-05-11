@@ -1,1 +1,0 @@
-ALTER TABLE `userServicePermissions` MODIFY COLUMN `serviceType` enum('cobertura_jornalistica','cobertura_fotografica','gravacao_audiovisual','planejamento_estrategico','criacao_identidade_visual','divulgacao_redes_sociais','producao_videos','publicacao_site','divulgacao_servicos','divulgacao_eventos') NOT NULL;

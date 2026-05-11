@@ -1,1 +1,0 @@
-ALTER TABLE `requests` ADD `priorityLevel` enum('low','medium','high','urgent') DEFAULT 'medium' NOT NULL;

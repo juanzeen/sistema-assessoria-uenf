@@ -38,7 +38,7 @@ export default function Home() {
             <Button
               size="lg"
               className="bg-white text-blue-700 hover:bg-blue-50 text-lg px-8 py-6"
-              onClick={() => window.location.href = getLoginUrl()}
+              onClick={() => window.location.href = "/login"}
             >
               Entrar no Sistema
             </Button>
@@ -137,8 +137,8 @@ export default function Home() {
               Bem-vindo, {user?.name || user?.email}!
             </h1>
             <p className="text-gray-600 dark:text-gray-400 text-lg">
-              {isTeamMember 
-                ? "Gerencie as solicitações da Assessoria de Comunicação" 
+              {isTeamMember
+                ? "Gerencie as solicitações da Assessoria de Comunicação"
                 : "Solicite serviços da Assessoria de Comunicação da UENF"}
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function Home() {
           {isTeamMember ? (
             // Dashboard para equipe
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/equipe/solicitacoes")}
               >
@@ -175,7 +175,7 @@ export default function Home() {
                 </CardContent>
               </Card>
 
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/equipe/calendario")}
               >
@@ -191,7 +191,7 @@ export default function Home() {
                 </CardContent>
               </Card>
 
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/equipe/kanban")}
               >
@@ -207,7 +207,7 @@ export default function Home() {
                 </CardContent>
               </Card>
 
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/equipe/relatorios")}
               >
@@ -223,7 +223,7 @@ export default function Home() {
                 </CardContent>
               </Card>
 
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/equipe/templates")}
               >
@@ -239,7 +239,7 @@ export default function Home() {
                 </CardContent>
               </Card>
 
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/equipe/configuracoes")}
               >
@@ -255,7 +255,7 @@ export default function Home() {
                 </CardContent>
               </Card>
 
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/equipe/perguntas")}
               >
@@ -274,7 +274,7 @@ export default function Home() {
               {/* Cards exclusivos para Admin */}
               {user.role === "admin" && (
                 <>
-                  <Card 
+                  <Card
                     className="hover:shadow-lg transition-shadow cursor-pointer"
                     onClick={() => setLocation("/admin/usuarios")}
                   >
@@ -289,8 +289,8 @@ export default function Home() {
                       <Button className="w-full">Acessar</Button>
                     </CardContent>
                   </Card>
-                  
-                  <Card 
+
+                  <Card
                     className="hover:shadow-lg transition-shadow cursor-pointer"
                     onClick={() => setLocation("/admin/mensagens")}
                   >
@@ -340,7 +340,7 @@ export default function Home() {
                 </Card>
               </div>
 
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/nova-solicitacao")}
               >
@@ -361,7 +361,7 @@ export default function Home() {
                 </CardContent>
               </Card>
 
-              <Card 
+              <Card
                 className="hover:shadow-lg transition-shadow cursor-pointer"
                 onClick={() => setLocation("/minhas-solicitacoes")}
               >
@@ -388,14 +388,14 @@ export default function Home() {
             </CardHeader>
             <CardContent className="prose dark:prose-invert max-w-none">
               <p>
-                Este sistema foi desenvolvido para facilitar a comunicação entre os servidores, 
-                funcionários e colaboradores da UENF e a Assessoria de Comunicação. Através dele, 
-                você pode solicitar diversos serviços de comunicação e acompanhar o andamento de 
+                Este sistema foi desenvolvido para facilitar a comunicação entre os servidores,
+                funcionários e colaboradores da UENF e a Assessoria de Comunicação. Através dele,
+                você pode solicitar diversos serviços de comunicação e acompanhar o andamento de
                 cada solicitação em tempo real.
               </p>
               <p>
-                Todas as solicitações são registradas e encaminhadas automaticamente por e-mail 
-                para os especialistas responsáveis. Você receberá notificações sobre cada etapa 
+                Todas as solicitações são registradas e encaminhadas automaticamente por e-mail
+                para os especialistas responsáveis. Você receberá notificações sobre cada etapa
                 do atendimento, garantindo total transparência no processo.
               </p>
             </CardContent>

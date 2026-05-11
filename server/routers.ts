@@ -14,6 +14,7 @@ import { nanoid } from "nanoid";
 import { PRIORITY_LABELS } from "@shared/priorities";
 import * as authService from "./auth";
 
+
 // Procedure para verificar se o usuário é da equipe
 const teamProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== 'team' && ctx.user.role !== 'admin') {
@@ -43,9 +44,13 @@ export const appRouter = router({
       if (!opts.ctx.user) return null;
       // Buscar dados completos do perfil incluindo novos campos
       const database = await db.getDb();
-      if (!database) return opts.ctx.user;
+      if (!database) {
+        return opts.ctx.user;
+      }
       const userRows = await database.select().from(users).where(eq(users.id, opts.ctx.user.id)).limit(1);
-      if (!userRows || userRows.length === 0) return opts.ctx.user;
+      if (!userRows || userRows.length === 0) {
+        return opts.ctx.user;
+      }
       const u = userRows[0];
       return {
         ...opts.ctx.user,

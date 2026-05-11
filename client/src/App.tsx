@@ -60,8 +60,12 @@ function ProfileCompletionGuard() {
     const u = meData as any;
     // Apenas solicitantes (role=user) precisam completar o perfil
     if (u.role !== "user") return;
+
     // Se já completou o perfil, não redirecionar
-    if (u.profileCompleted === 1 || u.profileCompleted === true) return;
+    // Verificação robusta para aceitar 1 (número), "1" (string) ou true (boolean)
+    const isComplete = Number(u.profileCompleted) === 1 || u.profileCompleted === true;
+    if (isComplete) return;
+
     // Se já está em rota pública/auth, não redirecionar
     if (PUBLIC_ROUTES.some((r) => location.startsWith(r))) return;
     // Redirecionar para completar perfil

@@ -165,8 +165,8 @@ export async function createRequest(data: InsertRequest) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(requests).values(data).returning({ insertId: requests.id });
-  return result[0].insertId;
+  const result = await db.insert(requests).values(data).returning({ id: requests.id });
+  return result[0].id;
 }
 
 export async function getRequestById(id: number) {
@@ -213,7 +213,7 @@ export async function updateRequestAssignedAt(id: number, assignedAt: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  await db.update(requests).set({
+  await db.update(requests).set({ 
     assignedAt,
     updatedAt: Date.now()
   }).where(eq(requests.id, id));
@@ -237,8 +237,8 @@ export async function createAssignment(data: InsertAssignment) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(assignments).values(data).returning({ insertId: requests.id });
-  return result[0].insertId;
+  const result = await db.insert(assignments).values(data).returning({ id: assignments.id });
+  return result[0].id;
 }
 
 export async function getAssignmentsByRequestId(requestId: number) {
@@ -271,8 +271,8 @@ export async function createActivityLog(data: InsertActivityLog) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(activityLog).values(data).returning({ insertId: requests.id });
-  return result[0].insertId;
+  const result = await db.insert(activityLog).values(data).returning({ id: activityLog.id });
+  return result[0].id;
 }
 
 export async function getActivityLogByRequestId(requestId: number) {
@@ -283,7 +283,6 @@ export async function getActivityLogByRequestId(requestId: number) {
     .where(eq(activityLog.requestId, requestId))
     .orderBy(desc(activityLog.createdAt));
 }
-
 // ============ Email Config ============
 
 export async function getEmailConfigByServiceType(serviceType: string) {
@@ -370,12 +369,12 @@ export async function getAverageCompletionTime() {
 
   const result = await db
     .select({
-      avgTime: sql<number>`AVG(completedAt - createdAt)`,
+      avgTime: sql<number>`AVG("completedAt" - "createdAt")`,
     })
     .from(requests)
     .where(and(
       eq(requests.status, 'completed'),
-      sql`completedAt IS NOT NULL`
+      sql`"completedAt" IS NOT NULL`
     ));
 
   return result[0]?.avgTime ? Number(result[0].avgTime) : null;
@@ -387,8 +386,8 @@ export async function createAttachment(data: InsertAttachment) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(attachments).values(data).returning({ insertId: requests.id });
-  return result[0].insertId;
+  const result = await db.insert(attachments).values(data).returning({ id: attachments.id });
+  return result[0].id;
 }
 
 export async function getAttachmentsByRequestId(requestId: number) {
@@ -413,8 +412,8 @@ export async function createEmailTemplate(data: InsertEmailTemplate) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(emailTemplates).values(data).returning({ insertId: requests.id });
-  return Number(result[0].insertId);
+  const result = await db.insert(emailTemplates).values(data).returning({ id: emailTemplates.id });
+  return Number(result[0].id);
 }
 
 export async function getAllEmailTemplates() {
@@ -982,8 +981,8 @@ export async function createMassMessage(data: InsertMassMessage) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(massMessages).values(data).returning({ insertId: requests.id });
-  return Number(result[0].insertId);
+  const result = await db.insert(massMessages).values(data).returning({ id: massMessages.id });
+  return Number(result[0].id);
 }
 
 export async function getMassMessages(limit: number = 50) {
@@ -1143,8 +1142,8 @@ export async function createNotification(data: InsertNotification) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(notifications).values(data).returning({ insertId: requests.id });
-  return result[0].insertId;
+  const result = await db.insert(notifications).values(data).returning({ id: notifications.id });
+  return result[0].id;
 }
 
 /**
@@ -1378,8 +1377,8 @@ export async function notifyRequesterPriorityChange(userId: number, requestId: n
 export async function createServiceQuestion(data: InsertServiceQuestion) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  const [result] = await db.insert(serviceQuestions).values(data).returning({ insertId: requests.id });
-  return result.insertId;
+  const [result] = await db.insert(serviceQuestions).values(data).returning({ id: serviceQuestions.id });
+  return result.id;
 }
 
 /**
@@ -1509,8 +1508,8 @@ export async function getDepartmentById(id: number) {
 export async function createDepartment(department: InsertDepartment) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  const result = await db.insert(departments).values(department).returning({ insertId: requests.id });
-  return result[0].insertId;
+  const result = await db.insert(departments).values(department).returning({ id: departments.id });
+  return result[0].id;
 }
 
 /**

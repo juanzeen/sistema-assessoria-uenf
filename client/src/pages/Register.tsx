@@ -40,10 +40,10 @@ export default function Register() {
     setError("");
 
     // Validar domínio do e-mail
-    if (!formData.email.toLowerCase().endsWith('@uenf.br')) {
-      setError("Apenas e-mails institucionais @uenf.br são permitidos");
-      return;
-    }
+    // if (!formData.email.toLowerCase().endsWith('@uenf.br')) {
+    //   setError("Apenas e-mails institucionais @uenf.br são permitidos");
+    //   return;
+    // }
 
     // Validar senhas
     if (formData.password !== formData.confirmPassword) {
