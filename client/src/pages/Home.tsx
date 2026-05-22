@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
-import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid, HelpCircle, BookOpen } from "lucide-react";
+import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid, HelpCircle, BookOpen, Hotel } from "lucide-react";
 import { useLocation } from "wouter";
 import { NotificationBell } from "@/components/NotificationBell";
 
@@ -12,6 +12,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
 
   const isTeamMember = user && (user.role === 'team' || user.role === 'admin');
+  const isAdmin = user && user.role === 'admin'
 
   if (loading) {
     return (
@@ -299,6 +300,21 @@ export default function Home() {
                       <CardTitle>Mensagens em Massa</CardTitle>
                       <CardDescription>
                         Envie comunicações para diferentes grupos de usuários
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button className="w-full">Acessar</Button>
+                    </CardContent>
+                  </Card>
+                  <Card
+                    className="hover:shadow-lg transition-shadow cursor-pointer"
+                    onClick={() => setLocation("/admin/departamentos")}
+                  >
+                    <CardHeader>
+                      <Hotel className="h-12 w-12 text-green-500 mb-4" />
+                      <CardTitle>Gestão de Departamentos</CardTitle>
+                      <CardDescription>
+                        Gerencie e crie novos departamentos
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
