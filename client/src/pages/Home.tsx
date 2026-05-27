@@ -271,6 +271,21 @@ export default function Home() {
                   <Button className="w-full">Acessar</Button>
                 </CardContent>
               </Card>
+              <Card
+                className="hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => setLocation("/equipe/departamentos")}
+              >
+                <CardHeader>
+                  <Hotel className="h-12 w-12 text-blue-500 mb-4" />
+                  <CardTitle>Dashboard Departamentos</CardTitle>
+                  <CardDescription>
+                    Dashboard específico por departamento
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button className="w-full">Acessar</Button>
+                </CardContent>
+              </Card>
 
               {/* Cards exclusivos para Admin */}
               {user.role === "admin" && (

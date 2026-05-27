@@ -216,7 +216,7 @@ export default function ManageQuestions() {
             </CardContent>
           </Card>
 
-          <div className="flex justify-between items-center mb-4">
+          <div className="flex flex-col gap-5 sm:flex-row justify-between items-center mb-4">
             <h2 className="text-xl font-semibold">
               Perguntas para{" "}
               {SERVICE_TYPES.find(t => t.value === selectedService)?.label}
@@ -270,7 +270,7 @@ export default function ManageQuestions() {
                       </div>
 
                       <div className="flex-1">
-                        <div className="flex items-start justify-between">
+                        <div className="flex flex-col gap-2 sm:flex-row items-start justify-between">
                           <div>
                             <p className="font-medium">{question.question}</p>
                             <div className="flex gap-2 mt-1">

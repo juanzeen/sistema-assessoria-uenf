@@ -248,7 +248,7 @@ export default function DepartmentDashboard() {
 
       <div className="container max-w-6xl mx-auto py-8">
         <div className="mb-8">
-          <div className="flex items-start justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row items-start justify-between">
             <div>
               <h1 className="text-3xl font-bold mb-2">
                 Dashboard por Departamento
@@ -259,7 +259,7 @@ export default function DepartmentDashboard() {
             </div>
 
             {/* Filtro de Período e Botões de Exportação */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <Select

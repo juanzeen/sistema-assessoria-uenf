@@ -32,7 +32,7 @@ export default function Departments() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<any>(null);
-  
+
   // Form states
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -152,7 +152,7 @@ export default function Departments() {
       <div className="container py-8">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col gap-6 sm:flex-row items-center justify-between mb-8 ">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                 <Building2 className="h-8 w-8" />

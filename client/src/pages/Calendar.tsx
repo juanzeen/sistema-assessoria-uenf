@@ -86,20 +86,20 @@ export default function Calendar() {
   const eventStyleGetter = (event: CalendarEvent) => {
     const priority = event.resource.priority;
     const status = event.resource.status;
-    
+
     let backgroundColor = "#3b82f6"; // Azul padrão
-    
+
     // Cor por prioridade
     if (priority === "urgent") backgroundColor = "#ef4444"; // Vermelho
     else if (priority === "high") backgroundColor = "#f97316"; // Laranja
     else if (priority === "medium") backgroundColor = "#3b82f6"; // Azul
     else if (priority === "low") backgroundColor = "#10b981"; // Verde
-    
+
     // Opacidade por status
     let opacity = 1;
     if (status === "completed") opacity = 0.5;
     else if (status === "cancelled") opacity = 0.3;
-    
+
     // Verificar se está atrasado
     const isOverdue = event.start < new Date() && status !== "completed" && status !== "cancelled";
     if (isOverdue) {
@@ -278,7 +278,7 @@ export default function Calendar() {
                 </Badge>
               </div>
             </div>
-            <Button 
+            <Button
               onClick={() => setLocation(`/equipe/solicitacao/${selectedEvent?.resource.requestId}`)}
               className="w-full"
             >
