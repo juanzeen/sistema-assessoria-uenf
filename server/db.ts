@@ -213,7 +213,7 @@ export async function updateRequestAssignedAt(id: number, assignedAt: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  await db.update(requests).set({ 
+  await db.update(requests).set({
     assignedAt,
     updatedAt: Date.now()
   }).where(eq(requests.id, id));
@@ -404,6 +404,15 @@ export async function deleteAttachment(id: number) {
   if (!db) throw new Error("Database not available");
 
   await db.delete(attachments).where(eq(attachments.id, id));
+}
+
+export async function getAttachmentById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.select().from(attachments).where(eq(attachments.id, id)).limit(1)
+
+  return result.length > 0 ? result[0] : undefined
 }
 
 // ============ Email Templates ============

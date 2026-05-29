@@ -6,4 +6,6 @@ export const ENV = {
   oAuthServerUrl: process.env.OAUTH_SERVER_URL ?? "",
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
   isProduction: process.env.NODE_ENV === "production",
+  gcpProjectId: process.env.GCP_PROJECT_ID ?? "",
+  gcpBucketname: process.env.GCP_BUCKET_NAME ?? ""
 };
