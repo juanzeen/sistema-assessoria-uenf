@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
-import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid, HelpCircle, BookOpen, Hotel } from "lucide-react";
+import { FileText, BarChart3, Mail, Users, Clock, CheckCircle, UserCircle, Calendar as CalendarIcon, LayoutGrid, HelpCircle, BookOpen, Hotel, Settings } from "lucide-react";
 import { useLocation } from "wouter";
 import { NotificationBell } from "@/components/NotificationBell";
 
@@ -245,7 +245,7 @@ export default function Home() {
                 onClick={() => setLocation("/equipe/configuracoes")}
               >
                 <CardHeader>
-                  <Mail className="h-12 w-12 text-orange-500 mb-4" />
+                  <Settings className="h-12 w-12 text-orange-500 mb-4" />
                   <CardTitle>Configurações</CardTitle>
                   <CardDescription>
                     Configure e-mails por especialidade de serviço
