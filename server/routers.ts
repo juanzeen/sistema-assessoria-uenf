@@ -80,13 +80,13 @@ export const appRouter = router({
       .input(
         z.object({
           name: z.string().min(3, "Nome deve ter no mínimo 3 caracteres"),
-          email: z.string().email("E-mail inválido"),
+          email: z.email({pattern: /@uenf\.br$/, message: "Somente emails @uenf.br são aceitos" }),
           password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres"),
           department: z.string().optional(),
         })
       )
       .mutation(async ({ input }) => {
-        // Validar força da senha
+
         const passwordValidation = authService.validatePasswordStrength(
           input.password
         );
@@ -153,7 +153,7 @@ export const appRouter = router({
     login: publicProcedure
       .input(
         z.object({
-          email: z.string().email("E-mail inválido"),
+          email: z.email({pattern: /@uenf\.br$/, message: "Somente emails @uenf.br são aceitos" }),
           password: z.string(),
         })
       )

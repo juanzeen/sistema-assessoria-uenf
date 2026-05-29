@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
+import {isJson} from "@/lib/utils"
 // import { getLoginUrl } from "@/const";
 
 export default function Login() {
@@ -42,7 +43,8 @@ export default function Login() {
       }
     },
     onError: (err) => {
-      setError(err.message);
+        const normalizedError = isJson(err.message) ? JSON.parse(err.message)[0].message : err.message
+        setError(normalizedError);
       // Se o erro for de e-mail não verificado, mostrar opção de reenvio
       if (err.message.includes("e-mail ainda não foi verificado")) {
         setShowResendVerification(true);

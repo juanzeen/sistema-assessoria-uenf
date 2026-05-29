@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "wouter";
+import {isJson} from "@/lib/utils"
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -30,7 +31,8 @@ export default function Register() {
       setError("");
     },
     onError: (err) => {
-      setError(err.message);
+      const normalizedError = isJson(err.message) ? JSON.parse(err.message)[0].message : err.message
+      setError(normalizedError);
       setSuccess(false);
     },
   });
