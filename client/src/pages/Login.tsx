@@ -8,8 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
-import {isJson} from "@/lib/utils"
-// import { getLoginUrl } from "@/const";
+import { isJson } from "@/lib/utils"
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -159,6 +158,14 @@ export default function Login() {
               ) : (
                 "Entrar"
               )}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => window.location.href = 'http://localhost:3000/api/oauth/google'}
+              className="w-full bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
+              disabled={loginMutation.isPending}
+            >
+              Login com Google
             </Button>
 
             <div className="relative my-6">

@@ -17,18 +17,15 @@ export async function createContext(
   let user: User | null = null;
 
   try {
-    // Manus SDK Authentication - Commented out for local/standard migration
-    // user = await sdk.authenticateRequest(opts.req);
-
-    // Primary: authenticate via local JWT (email/password)
     const cookieHeader = opts.req.headers.cookie;
+
     if (cookieHeader) {
       const cookies = parseCookieHeader(cookieHeader);
       const sessionCookie = cookies[COOKIE_NAME];
       if (sessionCookie) {
         const decoded = authService.verifyToken(sessionCookie);
-        if (decoded?.userId) {
-          user = (await db.getUserById(decoded.userId)) ?? null;
+        if (decoded?.sub) {
+          user = (await db.getUserByOpenId(decoded?.sub)) ?? null;
         }
       }
     }
