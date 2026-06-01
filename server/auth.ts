@@ -34,10 +34,16 @@ export function generateToken(userId: number, email: string): string {
 /**
  * Verifica e decodifica token JWT
  */
-export function verifyToken(token: string): { sub: string; email: string } | null {
+export function verifyToken(token: string): { sub: string; name: string } | { userId: number; email: string } | null {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as { sub: string; email: string };
-    return decoded;
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (!decoded.sub) {
+      return decoded as {userId: number, email: string}
+    }
+    if (decoded.sub) {
+      return decoded as {sub: string, name: string};
+    }
+    return null
   } catch (error) {
     return null;
   }

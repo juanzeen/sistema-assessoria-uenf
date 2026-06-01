@@ -2,8 +2,8 @@ import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import type { Express, Request, Response } from "express";
 import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
-import { googleOAuthService } from "./google-oauth"; // Importando o novo serviço
-import { nanoid } from "nanoid"; // Boa prática para o State
+import { googleOAuthService } from "./google-oauth";
+import { nanoid } from "nanoid";
 import {parse as parseCookieHeader} from "cookie"
 
 function getQueryParam(req: Request, key: string): string | undefined {
@@ -63,7 +63,6 @@ export function registerOAuthRoutes(app: Express) {
         return;
       }
 
-      // Faz o Upsert no seu Postgres via Drizzle
       await db.upsertUser({
         openId: userInfo.openId,
         name: userInfo.name || null,
@@ -72,20 +71,16 @@ export function registerOAuthRoutes(app: Express) {
         lastSignedIn: new Date(),
       });
 
-      // Cria a sessão com a sua lógica local herdada
       const sessionToken = await googleOAuthService.createSessionToken(userInfo.openId, {
         name: userInfo.name || "",
         expiresInMs: ONE_YEAR_MS,
       });
 
-      // Limpa o cookie temporário do state
       res.clearCookie("oauth_state", {httpOnly: true});
 
-      // Define o cookie de login final do usuário
       const cookieOptions = getSessionCookieOptions(req);
       res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
 
-      // Sucesso! Manda o usuário para a Dashboard inicial do sistema
       res.redirect(302, "/");
     } catch (error) {
       console.error("[OAuth] Callback failed", error);

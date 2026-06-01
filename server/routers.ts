@@ -153,7 +153,7 @@ export const appRouter = router({
     login: publicProcedure
       .input(
         z.object({
-          email: z.email({pattern: /@uenf\.br$/, message: "Somente emails @uenf.br são aceitos" }),
+          email: z.email("Coloque um email válido"),
           password: z.string(),
         })
       )

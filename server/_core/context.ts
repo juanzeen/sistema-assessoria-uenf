@@ -24,8 +24,12 @@ export async function createContext(
       const sessionCookie = cookies[COOKIE_NAME];
       if (sessionCookie) {
         const decoded = authService.verifyToken(sessionCookie);
-        if (decoded?.sub) {
-          user = (await db.getUserByOpenId(decoded?.sub)) ?? null;
+        if (decoded) {
+          if ("sub" in decoded) {
+            user = (await db.getUserByOpenId(decoded.sub)) ?? null;
+          } else if ("userId" in decoded) {
+            user = (await db.getUserById(decoded.userId)) ?? null;
+          }
         }
       }
     }
