@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Header } from "@/components/Header";
 import { Calendar as BigCalendar, dateFnsLocalizer, View } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay, addMonths, subMonths } from "date-fns";
@@ -41,6 +42,7 @@ interface CalendarEvent {
 }
 
 export default function Calendar() {
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState<View>("month");
@@ -118,6 +120,22 @@ export default function Calendar() {
       },
     };
   };
+
+    if (!user || (user.role !== 'team' && user.role !== 'admin')) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center">
+        <Header />
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle>Acesso Restrito</CardTitle>
+              <CardDescription>
+                Esta área é restrita aos membros da equipe da Assessoria de Comunicação.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+      );
+    }
 
   if (isLoading) {
     return (

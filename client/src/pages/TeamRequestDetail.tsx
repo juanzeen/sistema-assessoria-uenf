@@ -33,7 +33,7 @@ export default function TeamRequestDetail() {
   const [newDeadline, setNewDeadline] = useState("");
 
   const requestId = params?.id ? parseInt(params.id) : 0;
-  
+
   const { data: request, isLoading, refetch } = trpc.requests.getById.useQuery(
     { id: requestId },
     { enabled: requestId > 0 }
@@ -147,7 +147,7 @@ export default function TeamRequestDetail() {
 
   if (!user || (user.role !== 'team' && user.role !== 'admin')) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex flex-col items-center gap-20">
       <Header />
         <Card className="w-full max-w-md">
           <CardHeader>
@@ -199,8 +199,8 @@ export default function TeamRequestDetail() {
       <Header />
       <div className="container py-4 md:py-8">
         <div className="max-w-5xl mx-auto w-full">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             onClick={() => setLocation("/equipe/solicitacoes")}
             className="mb-6"
           >
@@ -260,7 +260,7 @@ export default function TeamRequestDetail() {
                               </SelectContent>
                             </Select>
                           </div>
-                          <Button 
+                          <Button
                             onClick={handleUpdatePriority}
                             disabled={updatePriorityMutation.isPending || !newPriority}
                             className="w-full"
@@ -312,7 +312,7 @@ export default function TeamRequestDetail() {
                               rows={3}
                             />
                           </div>
-                          <Button 
+                          <Button
                             onClick={handleUpdateStatus}
                             disabled={updateStatusMutation.isPending || !newStatus}
                             className="w-full"
@@ -350,7 +350,7 @@ export default function TeamRequestDetail() {
                               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                             />
                           </div>
-                          <Button 
+                          <Button
                             onClick={() => {
                               if (newDeadline) {
                                 const deadlineTimestamp = new Date(newDeadline).setHours(23, 59, 59, 999);
@@ -369,7 +369,7 @@ export default function TeamRequestDetail() {
                             Definir Prazo
                           </Button>
                           {request.deadline && (
-                            <Button 
+                            <Button
                               variant="outline"
                               onClick={() => {
                                 updateDeadlineMutation.mutate({
@@ -418,7 +418,7 @@ export default function TeamRequestDetail() {
                                 </SelectContent>
                               </Select>
                             </div>
-                            <Button 
+                            <Button
                               onClick={handleAddCoResponsible}
                               disabled={addCoResponsibleMutation.isPending || !selectedCoResponsible}
                               className="w-full"
@@ -557,8 +557,8 @@ export default function TeamRequestDetail() {
                 <CardDescription>Adicione arquivos relacionados à solicitação</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <FileUpload 
-                  requestId={request.id} 
+                <FileUpload
+                  requestId={request.id}
                   onUploadComplete={() => refetch()}
                 />
                 <div className="border-t pt-6">

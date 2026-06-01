@@ -132,7 +132,7 @@ export default function Departments() {
 
   if (!user || user.role !== 'admin') {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex flex-col items-center justify-center">
         <Header />
         <Card className="w-full max-w-md">
           <CardHeader>

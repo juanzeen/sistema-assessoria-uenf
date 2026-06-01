@@ -11,10 +11,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { ArrowLeft, Send, Users, Clock, Mail } from "lucide-react";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 type RecipientType = "all" | "team" | "user" | "specific";
 
 export default function MassMessages() {
+  const {user} = useAuth()
   const [, setLocation] = useLocation();
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -96,6 +98,23 @@ export default function MassMessages() {
     };
     return labels[type as RecipientType] || type;
   };
+
+
+    if (!user || user.role !== 'admin') {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center">
+          <Header />
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle>Acesso Restrito</CardTitle>
+              <CardDescription>
+                Esta área é restrita aos administradores do sistema.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+      );
+    }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6">

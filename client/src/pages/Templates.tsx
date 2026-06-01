@@ -107,16 +107,12 @@ export default function Templates() {
     }
   };
 
-  if (!user) {
-    return null;
-  }
-
   // Apenas equipe e admin podem acessar
-  if (user.role !== "team" && user.role !== "admin") {
+  if (!user || (user.role !== "team" && user.role !== "admin")) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex items-center justify-center">
       <Header />
-        <Card className="max-w-md">
+        <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Acesso Restrito</CardTitle>
             <CardDescription>

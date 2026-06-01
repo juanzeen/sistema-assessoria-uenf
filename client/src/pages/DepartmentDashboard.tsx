@@ -50,6 +50,7 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import autoTable from "jspdf-autotable";
 import { Header } from "@/components/Header";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 const COLORS = [
   "#3b82f6",
@@ -66,7 +67,7 @@ type PeriodFilter = "all" | "month" | "quarter" | "year";
 
 export default function DepartmentDashboard() {
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("all");
-
+  const {user} = useAuth()
   // Calcular datas baseadas no filtro selecionado
   const dateRange = useMemo(() => {
     const now = new Date();
@@ -208,6 +209,22 @@ export default function DepartmentDashboard() {
       alert("Erro ao gerar PDF. Por favor, tente novamente.");
     }
   };
+
+        if (!user || (user.role !== 'team' && user.role !== 'admin')) {
+          return (
+            <div className="min-h-screen flex flex-col items-center justify-center">
+            <Header />
+              <Card className="w-full max-w-md">
+                <CardHeader>
+                  <CardTitle>Acesso Restrito</CardTitle>
+                  <CardDescription>
+                    Esta área é restrita aos membros da equipe da Assessoria de Comunicação.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </div>
+          );
+        }
 
   if (isLoading) {
     return (
