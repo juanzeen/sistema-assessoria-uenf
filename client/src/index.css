@@ -113,21 +113,9 @@
   --sidebar-ring: oklch(0.488 0.243 264.376);
 }
 
-/* Variáveis de acessibilidade */
 :root {
   --base-font-size: 16px;
   --spacing-multiplier: 1;
-}
-
-/* Alto contraste */
-.high-contrast {
-  --border: oklch(0.5 0 0);
-  --input: oklch(0.5 0 0);
-}
-
-.high-contrast.dark {
-  --border: oklch(0.7 0 0);
-  --input: oklch(0.7 0 0);
 }
 
 @layer base {
