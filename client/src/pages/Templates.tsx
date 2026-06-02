@@ -131,7 +131,7 @@ export default function Templates() {
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col gap-5 sm:flex-row items-center justify-between mb-8">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+              <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
                 Templates de E-mail
               </h1>
               <p className="text-gray-600 dark:text-gray-400 mt-2">

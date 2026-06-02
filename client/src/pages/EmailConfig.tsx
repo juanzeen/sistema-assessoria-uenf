@@ -48,6 +48,14 @@ export default function EmailConfig() {
     });
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+      <Header />
+        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+      </div>
+    );
+  }
   if (!user || (user.role !== 'team' && user.role !== 'admin')) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -64,14 +72,6 @@ export default function EmailConfig() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-      <Header />
-        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">

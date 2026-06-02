@@ -53,7 +53,7 @@ export default function TeamRequests() {
 
   if (!user || (user.role !== 'team' && user.role !== 'admin')) {
     return (
-      <div className="min-h-screen flex flex-col items-center gap-20">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-20">
       <Header />
         <Card className="w-full max-w-md">
           <CardHeader>

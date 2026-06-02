@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { ArrowLeft, Send, Users, Clock, Mail } from "lucide-react";
+import {Send, Users, Clock, Loader2 } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 type RecipientType = "all" | "team" | "user" | "specific";
@@ -25,7 +25,7 @@ export default function MassMessages() {
   const [showPreview, setShowPreview] = useState(false);
 
   const { data: users = [] } = trpc.users.list.useQuery();
-  const { data: messages = [], refetch } = trpc.massMessages.list.useQuery({ limit: 20 });
+  const { data: messages = [], refetch, isLoading } = trpc.massMessages.list.useQuery({ limit: 20 });
   const sendMutation = trpc.massMessages.send.useMutation({
     onSuccess: (data) => {
       toast.success(`Mensagem enviada para ${data.recipientCount} destinatário(s)!`);
@@ -100,6 +100,15 @@ export default function MassMessages() {
   };
 
 
+      if (isLoading) {
+        return (
+          <div className="min-h-screen flex items-center justify-center">
+          <Header />
+            <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+          </div>
+        );
+      }
+
     if (!user || user.role !== 'admin') {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center">
@@ -117,30 +126,20 @@ export default function MassMessages() {
     }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       <Header />
-      <div className="max-w-6xl mx-auto space-y-6">
+       <div className="container py-8">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLocation("/")}
-            className="gap-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar
-          </Button>
-        </div>
-
+        <div className="flex flex-col gap-6 sm:flex-row items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <Mail className="h-8 w-8 text-blue-600" />
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
             Mensagens em Massa
           </h1>
           <p className="text-gray-600 mt-2">
             Envie comunicações para diferentes grupos de usuários do sistema
           </p>
+        </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
@@ -315,7 +314,8 @@ export default function MassMessages() {
             </CardContent>
           </Card>
         </div>
-      </div>
+        </div>
+        </div>
     </div>
   );
 }

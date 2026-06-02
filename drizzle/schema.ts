@@ -98,7 +98,7 @@ export type InsertRequest = typeof requests.$inferInsert;
  */
 export const assignments = pgTable("assignments", {
   id: serial("id").primaryKey(),
-  requestId: integer("requestId").notNull(),
+  requestId: integer("requestId").notNull().references(() => requests.id, {onDelete: 'cascade'}),
   userId: integer("userId").notNull(), // Membro da equipe
   isPrimary: integer("isPrimary").default(0).notNull(), // Responsável principal (1) ou co-responsável (0)
   assignedAt: bigint("assignedAt", { mode: "number" }).notNull(), // Unix timestamp em ms
@@ -140,7 +140,7 @@ export type InsertActivityLog = typeof activityLog.$inferInsert;
  */
 export const comments = pgTable("comments", {
   id: serial("id").primaryKey(),
-  requestId: integer("requestId").notNull(),
+  requestId: integer("requestId").notNull().references(() => requests.id, {onDelete: 'cascade'}),
   userId: integer("userId").notNull(), // Quem escreveu o comentário
   content: text("content").notNull(), // Conteúdo do comentário
   createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
@@ -170,7 +170,7 @@ export type InsertEmailConfig = typeof emailConfig.$inferInsert;
  */
 export const attachments = pgTable("attachments", {
   id: serial("id").primaryKey(),
-  requestId: integer("requestId").notNull(), // ID da solicitação
+  requestId: integer("requestId").notNull().references(() => requests.id, {onDelete: 'cascade'}), // ID da solicitação
   userId: integer("userId").notNull(), // Quem fez o upload
   fileName: varchar("fileName", { length: 255 }).notNull(), // Nome original do arquivo
   fileKey: varchar("fileKey", { length: 500 }).notNull(), // Chave no S3
@@ -246,7 +246,7 @@ export const notifications = pgTable("notifications", {
   message: text("message").notNull(), // Mensagem da notificação
   type: notificationTypesEnum("type").default("info").notNull(), // Tipo de notificação
   read: integer("read").default(0).notNull(), // 0 = não lida, 1 = lida
-  requestId: integer("requestId"), // ID da solicitação relacionada (opcional)
+  requestId: integer("requestId").references(()=> departments.id, {onDelete: 'cascade'}), // ID da solicitação relacionada (opcional)
   createdAt: bigint("createdAt", { mode: "number" }).notNull(), // Unix timestamp em ms
 }, (table) => ({
   userIdIdx: index("notifications_userId_idx").on(table.userId),

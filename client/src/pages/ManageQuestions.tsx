@@ -30,6 +30,7 @@ import { Checkbox } from "../components/ui/checkbox";
 import { toast } from "sonner";
 import { Plus, Trash2, Edit, ArrowUp, ArrowDown } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
+import {Loader2} from "lucide-react"
 
 const SERVICE_TYPES = [
   { value: "cobertura_jornalistica", label: "Cobertura Jornalística" },
@@ -45,7 +46,7 @@ const SERVICE_TYPES = [
 ];
 
 export default function ManageQuestions() {
-  const {user} = useAuth()
+  const { user } = useAuth();
   const [selectedService, setSelectedService] = useState<string>(
     "cobertura_jornalistica"
   );
@@ -177,21 +178,30 @@ export default function ManageQuestions() {
     setIsDialogOpen(true);
   };
 
-      if (!user || (user.role !== 'team' && user.role !== 'admin')) {
-        return (
-          <div className="min-h-screen flex flex-col items-center justify-center">
-          <Header />
-            <Card className="w-full max-w-md">
-              <CardHeader>
-                <CardTitle>Acesso Restrito</CardTitle>
-                <CardDescription>
-                  Esta área é restrita aos membros da equipe da Assessoria de Comunicação.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          </div>
-        );
-      }
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+      </div>
+    );
+  }
+
+  if (!user || (user.role !== "team" && user.role !== "admin")) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <Header />
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Acesso Restrito</CardTitle>
+            <CardDescription>
+              Esta área é restrita aos membros da equipe da Assessoria de
+              Comunicação.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">

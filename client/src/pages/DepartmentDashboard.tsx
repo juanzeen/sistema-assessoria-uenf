@@ -67,7 +67,7 @@ type PeriodFilter = "all" | "month" | "quarter" | "year";
 
 export default function DepartmentDashboard() {
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("all");
-  const {user} = useAuth()
+  const { user } = useAuth();
   // Calcular datas baseadas no filtro selecionado
   const dateRange = useMemo(() => {
     const now = new Date();
@@ -210,22 +210,6 @@ export default function DepartmentDashboard() {
     }
   };
 
-        if (!user || (user.role !== 'team' && user.role !== 'admin')) {
-          return (
-            <div className="min-h-screen flex flex-col items-center justify-center">
-            <Header />
-              <Card className="w-full max-w-md">
-                <CardHeader>
-                  <CardTitle>Acesso Restrito</CardTitle>
-                  <CardDescription>
-                    Esta área é restrita aos membros da equipe da Assessoria de Comunicação.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            </div>
-          );
-        }
-
   if (isLoading) {
     return (
       <div className="container py-8">
@@ -234,6 +218,22 @@ export default function DepartmentDashboard() {
           <div className="h-64 bg-muted rounded"></div>
           <div className="h-64 bg-muted rounded"></div>
         </div>
+      </div>
+    );
+  }
+  if (!user || (user.role !== "team" && user.role !== "admin")) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <Header />
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Acesso Restrito</CardTitle>
+            <CardDescription>
+              Esta área é restrita aos membros da equipe da Assessoria de
+              Comunicação.
+            </CardDescription>
+          </CardHeader>
+        </Card>
       </div>
     );
   }

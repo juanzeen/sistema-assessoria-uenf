@@ -12,4 +12,6 @@ export default defineConfig({
   dbCredentials: {
     url: connectionString,
   },
+  schemaFilter: ["public"],
+  tablesFilter: ["*"]
 });
