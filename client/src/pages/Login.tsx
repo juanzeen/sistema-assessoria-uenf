@@ -159,14 +159,15 @@ export default function Login() {
                 "Entrar"
               )}
             </Button>
+            <a href={`http://localhost:${process.env.PORT}/api/oauth/google`}>
             <Button
               type="button"
-              onClick={() => window.location.href = 'http://localhost:3000/api/oauth/google'}
               className="w-full bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
               disabled={loginMutation.isPending}
             >
               Login com Google
             </Button>
+            </a>
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
