@@ -18,9 +18,9 @@ function createAuthContext(userOverrides?: Partial<AuthenticatedUser>): TrpcCont
     lastSignedIn: new Date(),
     passwordHash: "$2b$10$abcdefghijklmnopqrstuvwxyz123456",
     department: "Test Department",
-    emailVerified: true,
-    approvalStatus: "approved",
-    isBlocked: false,
+    emailVerified: 1,
+    approved: 1,
+    blocked: 0,
     ...userOverrides,
   };
 
@@ -46,7 +46,7 @@ describe("Profile Management - updateProfile", () => {
     // Teste apenas valida que a rota aceita os parâmetros corretos
     // A lógica de banco de dados é testada em integração
     const input = { name: "Updated Name" };
-    
+
     // Verificar que a rota não lança erro de validação
     expect(() => {
       caller.auth.updateProfile(input);
@@ -58,7 +58,7 @@ describe("Profile Management - updateProfile", () => {
     const caller = appRouter.createCaller(ctx);
 
     const input = { department: "Updated Department" };
-    
+
     expect(() => {
       caller.auth.updateProfile(input);
     }).not.toThrow();
@@ -68,11 +68,11 @@ describe("Profile Management - updateProfile", () => {
     const ctx = createAuthContext();
     const caller = appRouter.createCaller(ctx);
 
-    const input = { 
+    const input = {
       name: "Updated Name",
-      department: "Updated Department" 
+      department: "Updated Department"
     };
-    
+
     expect(() => {
       caller.auth.updateProfile(input);
     }).not.toThrow();
@@ -81,9 +81,9 @@ describe("Profile Management - updateProfile", () => {
 
 describe("Profile Management - changePassword", () => {
   it("should reject password change for OAuth users", async () => {
-    const ctx = createAuthContext({ 
+    const ctx = createAuthContext({
       loginMethod: "oauth",
-      passwordHash: null 
+      passwordHash: null
     });
     const caller = appRouter.createCaller(ctx);
 
@@ -96,9 +96,9 @@ describe("Profile Management - changePassword", () => {
   });
 
   it("should reject password change when user has no password hash", async () => {
-    const ctx = createAuthContext({ 
+    const ctx = createAuthContext({
       loginMethod: "email",
-      passwordHash: null 
+      passwordHash: null
     });
     const caller = appRouter.createCaller(ctx);
 
@@ -164,7 +164,7 @@ describe("Password Hashing and Verification", () => {
   it("should hash password successfully", async () => {
     const password = "TestPassword123!";
     const hash = await authService.hashPassword(password);
-    
+
     expect(hash).toBeDefined();
     expect(hash).not.toBe(password);
     expect(hash.length).toBeGreaterThan(0);
@@ -174,7 +174,7 @@ describe("Password Hashing and Verification", () => {
     const password = "TestPassword123!";
     const hash = await authService.hashPassword(password);
     const isValid = await authService.verifyPassword(password, hash);
-    
+
     expect(isValid).toBe(true);
   });
 
@@ -183,7 +183,7 @@ describe("Password Hashing and Verification", () => {
     const wrongPassword = "WrongPassword123!";
     const hash = await authService.hashPassword(password);
     const isValid = await authService.verifyPassword(wrongPassword, hash);
-    
+
     expect(isValid).toBe(false);
   });
 
@@ -191,10 +191,10 @@ describe("Password Hashing and Verification", () => {
     const password = "TestPassword123!";
     const hash1 = await authService.hashPassword(password);
     const hash2 = await authService.hashPassword(password);
-    
+
     // Hashes devem ser diferentes devido ao salt
     expect(hash1).not.toBe(hash2);
-    
+
     // Mas ambos devem verificar a mesma senha
     expect(await authService.verifyPassword(password, hash1)).toBe(true);
     expect(await authService.verifyPassword(password, hash2)).toBe(true);
