@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
-import { getLoginUrl } from "@/const";
+import { isJson } from "@/lib/utils"
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -42,7 +42,8 @@ export default function Login() {
       }
     },
     onError: (err) => {
-      setError(err.message);
+        const normalizedError = isJson(err.message) ? JSON.parse(err.message)[0].message : err.message
+        setError(normalizedError);
       // Se o erro for de e-mail não verificado, mostrar opção de reenvio
       if (err.message.includes("e-mail ainda não foi verificado")) {
         setShowResendVerification(true);
@@ -62,7 +63,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-blue-50 to-indigo-100 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Entrar no Sistema</CardTitle>
@@ -158,6 +159,15 @@ export default function Login() {
                 "Entrar"
               )}
             </Button>
+            <a href="/api/oauth/google">
+            <Button
+              type="button"
+              className="w-full bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
+              disabled={loginMutation.isPending}
+            >
+              Login com Google
+            </Button>
+            </a>
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
@@ -176,15 +186,6 @@ export default function Login() {
                 <Link href="/cadastro" className="text-primary hover:underline">
                   Criar conta
                 </Link>
-              </div>
-
-              <div className="text-center">
-                <a
-                  href={getLoginUrl()}
-                  className="text-sm text-muted-foreground hover:text-primary hover:underline"
-                >
-                  Entrar como Administrador/Equipe (OAuth)
-                </a>
               </div>
             </div>
           </form>

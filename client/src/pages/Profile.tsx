@@ -194,7 +194,7 @@ export default function Profile() {
                 <div>
                   <p className="text-sm font-medium">Método de Login</p>
                   <p className="text-sm text-muted-foreground">
-                    {user.loginMethod === "oauth" ? "OAuth Manus" : "E-mail e Senha"}
+                    {user.loginMethod === "google" ? "OAuth Google" : "E-mail e Senha"}
                   </p>
                 </div>
               </div>

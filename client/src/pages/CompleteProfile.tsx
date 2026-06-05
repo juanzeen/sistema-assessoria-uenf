@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { Loader2, CheckCircle2, User, Phone, Briefcase, Building2, UserCheck, AlertCircle } from "lucide-react";
+import {
+  Loader2,
+  CheckCircle2,
+  User,
+  Phone,
+  Briefcase,
+  Building2,
+  UserCheck,
+  AlertCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 
 const FUNCAO_OPTIONS = [
@@ -27,7 +36,7 @@ export default function CompleteProfile() {
       // Usar reload completo para evitar conflito de DOM durante remontagem
       window.location.href = "/";
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Erro ao salvar perfil");
     },
   });
@@ -38,8 +47,7 @@ export default function CompleteProfile() {
       newErrors.name = "Nome deve ter no mínimo 3 caracteres";
     if (!whatsapp.trim() || whatsapp.replace(/\D/g, "").length < 10)
       newErrors.whatsapp = "WhatsApp inválido (mínimo 10 dígitos com DDD)";
-    if (!funcao)
-      newErrors.funcao = "Selecione sua função";
+    if (!funcao) newErrors.funcao = "Selecione sua função";
     if (!setor.trim() || setor.trim().length < 2)
       newErrors.setor = "Informe o setor ao qual está vinculado";
     if (!chefiaName.trim() || chefiaName.trim().length < 3)
@@ -56,7 +64,12 @@ export default function CompleteProfile() {
     completeProfileMutation.mutate({
       name: name.trim(),
       whatsapp: whatsapp.trim(),
-      funcao: funcao as "docente" | "servidor" | "funcionario" | "bolsista" | "estagiario",
+      funcao: funcao as
+        | "docente"
+        | "servidor"
+        | "funcionario"
+        | "bolsista"
+        | "estagiario",
       setor: setor.trim(),
       chefiaImediataName: chefiaName.trim(),
       chefiaImediataEmail: chefiaEmail.trim(),
@@ -69,14 +82,16 @@ export default function CompleteProfile() {
     }`;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-blue-50 to-indigo-100 p-4">
       <div className="w-full max-w-2xl">
         {/* Header */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-600 text-white mb-4">
             <User className="h-8 w-8" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Complete seu Cadastro</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Complete seu Cadastro
+          </h1>
           <p className="text-gray-500 mt-1">
             Preencha seus dados para acessar o sistema e solicitar serviços
           </p>
@@ -88,14 +103,18 @@ export default function CompleteProfile() {
             <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
               <CheckCircle2 className="h-5 w-5 text-white" />
             </div>
-            <span className="text-sm font-medium text-green-700">E-mail verificado</span>
+            <span className="text-sm font-medium text-green-700">
+              E-mail verificado
+            </span>
           </div>
           <div className="h-px w-12 bg-gray-300" />
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-bold">
               2
             </div>
-            <span className="text-sm font-medium text-blue-700">Dados do perfil</span>
+            <span className="text-sm font-medium text-blue-700">
+              Dados do perfil
+            </span>
           </div>
           <div className="h-px w-12 bg-gray-300" />
           <div className="flex items-center gap-2">
@@ -108,17 +127,22 @@ export default function CompleteProfile() {
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="mb-5">
-            <h2 className="text-lg font-semibold text-gray-900">Dados do Perfil</h2>
+            <h2 className="text-lg font-semibold text-gray-900">
+              Dados do Perfil
+            </h2>
             <p className="text-sm text-gray-500 mt-1">
-              Estas informações serão usadas para identificação nas solicitações de serviços da Assessoria de Comunicação UENF.
+              Estas informações serão usadas para identificação nas solicitações
+              de serviços da Assessoria de Comunicação UENF.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-
             {/* Nome completo */}
             <div>
-              <label htmlFor="cp-name" className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="cp-name"
+                className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1"
+              >
                 <User className="h-4 w-4 text-gray-400" />
                 Nome Completo <span className="text-red-500">*</span>
               </label>
@@ -127,20 +151,24 @@ export default function CompleteProfile() {
                 type="text"
                 placeholder="Seu nome completo"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={e => setName(e.target.value)}
                 className={inputClass("name")}
                 autoComplete="name"
               />
               {errors.name && (
                 <p className="flex items-center gap-1 text-xs text-red-500 mt-1">
-                  <AlertCircle className="h-3 w-3" />{errors.name}
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.name}
                 </p>
               )}
             </div>
 
             {/* WhatsApp */}
             <div>
-              <label htmlFor="cp-whatsapp" className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="cp-whatsapp"
+                className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1"
+              >
                 <Phone className="h-4 w-4 text-gray-400" />
                 WhatsApp <span className="text-red-500">*</span>
               </label>
@@ -149,59 +177,73 @@ export default function CompleteProfile() {
                 type="tel"
                 placeholder="(22) 99999-9999"
                 value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
+                onChange={e => setWhatsapp(e.target.value)}
                 className={inputClass("whatsapp")}
                 autoComplete="tel"
               />
               {errors.whatsapp && (
                 <p className="flex items-center gap-1 text-xs text-red-500 mt-1">
-                  <AlertCircle className="h-3 w-3" />{errors.whatsapp}
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.whatsapp}
                 </p>
               )}
             </div>
 
             {/* Função */}
             <div>
-              <label htmlFor="cp-funcao" className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="cp-funcao"
+                className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1"
+              >
                 <Briefcase className="h-4 w-4 text-gray-400" />
                 Função <span className="text-red-500">*</span>
               </label>
               <select
                 id="cp-funcao"
                 value={funcao}
-                onChange={(e) => setFuncao(e.target.value)}
+                onChange={e => setFuncao(e.target.value)}
                 className={inputClass("funcao")}
               >
                 {FUNCAO_OPTIONS.map(opt => (
-                  <option key={opt.value} value={opt.value} disabled={opt.value === ""}>
+                  <option
+                    key={opt.value}
+                    value={opt.value}
+                    disabled={opt.value === ""}
+                  >
                     {opt.label}
                   </option>
                 ))}
               </select>
               {errors.funcao && (
                 <p className="flex items-center gap-1 text-xs text-red-500 mt-1">
-                  <AlertCircle className="h-3 w-3" />{errors.funcao}
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.funcao}
                 </p>
               )}
             </div>
 
             {/* Setor */}
             <div>
-              <label htmlFor="cp-setor" className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="cp-setor"
+                className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1"
+              >
                 <Building2 className="h-4 w-4 text-gray-400" />
-                Setor ao qual está vinculado <span className="text-red-500">*</span>
+                Setor ao qual está vinculado{" "}
+                <span className="text-red-500">*</span>
               </label>
               <textarea
                 id="cp-setor"
                 placeholder="Ex.: Laboratório de Física, Núcleo de Pesquisa, Unidade Administrativa, Projeto de Extensão..."
                 value={setor}
-                onChange={(e) => setSetor(e.target.value)}
+                onChange={e => setSetor(e.target.value)}
                 rows={2}
                 className={`${inputClass("setor")} resize-none`}
               />
               {errors.setor && (
                 <p className="flex items-center gap-1 text-xs text-red-500 mt-1">
-                  <AlertCircle className="h-3 w-3" />{errors.setor}
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.setor}
                 </p>
               )}
             </div>
@@ -214,35 +256,47 @@ export default function CompleteProfile() {
               </label>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="cp-chefia-name" className="text-xs text-gray-500 mb-1 block">Nome</label>
+                  <label
+                    htmlFor="cp-chefia-name"
+                    className="text-xs text-gray-500 mb-1 block"
+                  >
+                    Nome
+                  </label>
                   <input
                     id="cp-chefia-name"
                     type="text"
                     placeholder="Nome da chefia imediata"
                     value={chefiaName}
-                    onChange={(e) => setChefiaName(e.target.value)}
+                    onChange={e => setChefiaName(e.target.value)}
                     className={inputClass("chefiaName")}
                   />
                   {errors.chefiaName && (
                     <p className="flex items-center gap-1 text-xs text-red-500 mt-1">
-                      <AlertCircle className="h-3 w-3" />{errors.chefiaName}
+                      <AlertCircle className="h-3 w-3" />
+                      {errors.chefiaName}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label htmlFor="cp-chefia-email" className="text-xs text-gray-500 mb-1 block">E-mail</label>
+                  <label
+                    htmlFor="cp-chefia-email"
+                    className="text-xs text-gray-500 mb-1 block"
+                  >
+                    E-mail
+                  </label>
                   <input
                     id="cp-chefia-email"
                     type="email"
                     placeholder="email.chefia@uenf.br"
                     value={chefiaEmail}
-                    onChange={(e) => setChefiaEmail(e.target.value)}
+                    onChange={e => setChefiaEmail(e.target.value)}
                     className={inputClass("chefiaEmail")}
                     autoComplete="email"
                   />
                   {errors.chefiaEmail && (
                     <p className="flex items-center gap-1 text-xs text-red-500 mt-1">
-                      <AlertCircle className="h-3 w-3" />{errors.chefiaEmail}
+                      <AlertCircle className="h-3 w-3" />
+                      {errors.chefiaEmail}
                     </p>
                   )}
                 </div>
@@ -251,7 +305,7 @@ export default function CompleteProfile() {
 
             {completeProfileMutation.error && (
               <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
-                <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                 {completeProfileMutation.error.message}
               </div>
             )}
@@ -275,7 +329,8 @@ export default function CompleteProfile() {
             </button>
 
             <p className="text-xs text-center text-gray-400">
-              Ao concluir, você terá acesso imediato a todos os serviços da Assessoria de Comunicação UENF.
+              Ao concluir, você terá acesso imediato a todos os serviços da
+              Assessoria de Comunicação UENF.
             </p>
           </form>
         </div>

@@ -19,7 +19,7 @@ export default function RequestDetail() {
   const [, setLocation] = useLocation();
 
   const requestId = params?.id ? parseInt(params.id) : 0;
-  
+
   const { data: request, isLoading } = trpc.requests.getById.useQuery(
     { id: requestId },
     { enabled: requestId > 0 }
@@ -30,25 +30,21 @@ export default function RequestDetail() {
     { enabled: requestId > 0 }
   );
 
+  const isAllowed = () => {
+    if (user?.id === request?.requesterId) {
+      return true
+    }
+
+    if (user?.role === 'admin' || user?.role === 'team') {
+      return true
+    }
+
+    return false
+  }
+
   const getServiceLabel = (value: string) => {
     return SERVICE_TYPES.find(t => t.value === value)?.label || value;
   };
-
-  if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-      <Header />
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Acesso Restrito</CardTitle>
-            <CardDescription>
-              Você precisa estar autenticado para visualizar esta solicitação.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    );
-  }
 
   if (isLoading) {
     return (
@@ -58,6 +54,23 @@ export default function RequestDetail() {
       </div>
     );
   }
+
+  if (!user || !isAllowed()) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+      <Header />
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Acesso Restrito</CardTitle>
+            <CardDescription>
+              Você não está autorizado a visualizar esta solicitação.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
 
   if (!request) {
     return (
@@ -90,8 +103,8 @@ export default function RequestDetail() {
       <Header />
       <div className="container py-4 md:py-8">
         <div className="max-w-5xl mx-auto w-full">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             onClick={() => setLocation(isTeamMember ? "/equipe/solicitacoes" : "/minhas-solicitacoes")}
             className="mb-6"
           >
@@ -200,7 +213,7 @@ export default function RequestDetail() {
               </CardHeader>
               <CardContent>
                 <AttachmentList requestId={request.id} />
-                
+
                 <div className="mt-6 pt-6 border-t">
                   <h3 className="text-sm font-semibold mb-3">Adicionar Novo Anexo</h3>
                   <FileUpload requestId={request.id} onUploadComplete={() => {

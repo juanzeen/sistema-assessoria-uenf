@@ -1,3 +1,7 @@
+#GCP
+.gcp/
+*.json
+
 # Dependencies
 **/node_modules
 .pnpm-store/

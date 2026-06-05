@@ -15,7 +15,7 @@ import { TeamPerformanceChart } from "@/components/analytics/TeamPerformanceChar
 
 export default function Reports() {
   const { user } = useAuth();
-  
+
   // Estado dos filtros de período
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");
@@ -59,6 +59,14 @@ export default function Reports() {
     setEndDate("");
     setGroupBy('day');
   };
+
+    if (isLoading) {
+      return (
+        <div className="flex items-center justify-center min-h-screen">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+        </div>
+      );
+    }
 
   if (!user || (user.role !== 'team' && user.role !== 'admin')) {
     return (
@@ -219,10 +227,10 @@ export default function Reports() {
                         </thead>
                         <tbody>
                           {teamData.map((member) => {
-                            const completionRate = member.total > 0 
-                              ? Math.round((member.completed / member.total) * 100) 
+                            const completionRate = member.total > 0
+                              ? Math.round((member.completed / member.total) * 100)
                               : 0;
-                            
+
                             return (
                               <tr key={member.userId} className="border-b hover:bg-muted/50">
                                 <td className="py-3 px-4">{member.userName}</td>

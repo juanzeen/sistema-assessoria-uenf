@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Header } from "@/components/Header";
-import { 
-  DndContext, 
-  DragEndEvent, 
-  DragOverlay, 
-  DragStartEvent, 
-  PointerSensor, 
-  useSensor, 
+import {
+  DndContext,
+  DragEndEvent,
+  DragOverlay,
+  DragStartEvent,
+  PointerSensor,
+  useSensor,
   useSensors,
   useDroppable,
   useDraggable
@@ -14,7 +14,7 @@ import {
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Loader2, LayoutGrid, Calendar, User, Search } from "lucide-react";
@@ -48,7 +48,7 @@ function KanbanCard({ request, isDragging }: { request: KanbanRequest; isDraggin
   const serviceLabel = SERVICE_TYPES.find(t => t.value === request.serviceType)?.label || request.serviceType;
   const primaryAssignment = request.assignments?.find(a => a.isPrimary === 1);
 
-  const isOverdue = request.deadline && request.deadline < Date.now() && 
+  const isOverdue = request.deadline && request.deadline < Date.now() &&
     request.status !== 'completed' && request.status !== 'cancelled';
 
   const handleClick = (e: React.MouseEvent) => {
@@ -61,7 +61,7 @@ function KanbanCard({ request, isDragging }: { request: KanbanRequest; isDraggin
   };
 
   return (
-    <Card 
+    <Card
       onClick={handleClick}
       className={`cursor-pointer hover:shadow-lg hover:scale-[1.02] transition-all ${isDragging ? 'opacity-50' : ''}`}
     >
@@ -76,7 +76,7 @@ function KanbanCard({ request, isDragging }: { request: KanbanRequest; isDraggin
       </CardHeader>
       <CardContent className="space-y-2">
         <p className="text-sm line-clamp-2">{request.description}</p>
-        
+
         {primaryAssignment && (
           <div className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
             <User className="h-3 w-3" />
@@ -116,11 +116,11 @@ function DraggableKanbanCard({ request }: { request: KanbanRequest }) {
   );
 }
 
-function DroppableKanbanColumn({ 
-  column, 
+function DroppableKanbanColumn({
+  column,
   requests
-}: { 
-  column: typeof COLUMNS[0]; 
+}: {
+  column: typeof COLUMNS[0];
   requests: KanbanRequest[];
 }) {
   const { setNodeRef, isOver } = useDroppable({
@@ -128,7 +128,7 @@ function DroppableKanbanColumn({
   });
 
   return (
-    <div 
+    <div
       ref={setNodeRef}
       className={`flex flex-col min-w-[280px] max-w-[320px] ${column.color} rounded-lg p-4 transition-all ${
         isOver ? 'ring-2 ring-blue-500 ring-offset-2' : ''
@@ -153,6 +153,7 @@ function DroppableKanbanColumn({
 }
 
 export default function Kanban() {
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -181,7 +182,7 @@ export default function Kanban() {
   // Filtrar solicitações
   const filteredRequests = (requests || []).filter((req: any) => {
     const matchesPriority = priorityFilter === "all" || req.priority === priorityFilter;
-    const matchesSearch = !searchQuery || 
+    const matchesSearch = !searchQuery ||
       req.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       req.id.toString().includes(searchQuery);
     return matchesPriority && matchesSearch;
@@ -199,7 +200,7 @@ export default function Kanban() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    
+
     if (!over) {
       setActiveId(null);
       return;
@@ -210,7 +211,7 @@ export default function Kanban() {
 
     // Encontrar a solicitação
     const request = filteredRequests.find((r: any) => r.id === requestId);
-    
+
     if (request && request.status !== newStatus) {
       // Atualizar status
       updateStatusMutation.mutate({
@@ -231,6 +232,22 @@ export default function Kanban() {
       </div>
     );
   }
+      if (!user || (user.role !== 'team' && user.role !== 'admin')) {
+        return (
+          <div className="min-h-screen flex flex-col items-center justify-center">
+          <Header />
+            <Card className="w-full max-w-md">
+              <CardHeader>
+                <CardTitle>Acesso Restrito</CardTitle>
+                <CardDescription>
+                  Esta área é restrita aos membros da equipe da Assessoria de Comunicação.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        );
+      }
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">

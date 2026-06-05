@@ -1,13 +1,13 @@
-import { eq, desc, and, or, sql, gte, lte, asc } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/mysql2";
-import { 
-  InsertUser, 
-  users, 
-  requests, 
-  InsertRequest, 
-  assignments, 
-  InsertAssignment, 
-  activityLog, 
+import { eq, desc, and, sql, gte, lte, asc } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/node-postgres";
+import {
+  InsertUser,
+  users,
+  requests,
+  InsertRequest,
+  assignments,
+  InsertAssignment,
+  activityLog,
   InsertActivityLog,
   emailConfig,
   InsertEmailConfig,
@@ -111,7 +111,8 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       updateSet.lastSignedIn = new Date();
     }
 
-    await db.insert(users).values(values).onDuplicateKeyUpdate({
+    await db.insert(users).values(values).onConflictDoUpdate({
+      target: users.openId,
       set: updateSet,
     });
   } catch (error) {
@@ -146,7 +147,7 @@ export async function getUserByOpenId(openId: string) {
 export async function getUserById(id: number) {
   const db = await getDb();
   if (!db) return undefined;
-  
+
   const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
@@ -154,7 +155,7 @@ export async function getUserById(id: number) {
 export async function getAllTeamMembers() {
   const db = await getDb();
   if (!db) return [];
-  
+
   return db.select().from(users).where(eq(users.role, "team"));
 }
 
@@ -163,15 +164,15 @@ export async function getAllTeamMembers() {
 export async function createRequest(data: InsertRequest) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(requests).values(data);
-  return result[0].insertId;
+
+  const result = await db.insert(requests).values(data).returning({ id: requests.id });
+  return result[0].id;
 }
 
 export async function getRequestById(id: number) {
   const db = await getDb();
   if (!db) return undefined;
-  
+
   const result = await db.select().from(requests).where(eq(requests.id, id)).limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
@@ -179,7 +180,7 @@ export async function getRequestById(id: number) {
 export async function getRequestsByRequesterId(requesterId: number) {
   const db = await getDb();
   if (!db) return [];
-  
+
   return db.select().from(requests)
     .where(eq(requests.requesterId, requesterId))
     .orderBy(desc(requests.createdAt));
@@ -188,31 +189,31 @@ export async function getRequestsByRequesterId(requesterId: number) {
 export async function getAllRequests() {
   const db = await getDb();
   if (!db) return [];
-  
+
   return db.select().from(requests).orderBy(desc(requests.createdAt));
 }
 
 export async function updateRequestStatus(id: number, status: string, completedAt?: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   const updateData: any = {
     status,
     updatedAt: Date.now()
   };
-  
+
   if (completedAt !== undefined) {
     updateData.completedAt = completedAt;
   }
-  
+
   await db.update(requests).set(updateData).where(eq(requests.id, id));
 }
 
 export async function updateRequestAssignedAt(id: number, assignedAt: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  await db.update(requests).set({ 
+
+  await db.update(requests).set({
     assignedAt,
     updatedAt: Date.now()
   }).where(eq(requests.id, id));
@@ -221,12 +222,12 @@ export async function updateRequestAssignedAt(id: number, assignedAt: number) {
 export async function updateRequest(id: number, data: Partial<{status: string, priority: string, completedAt: number, deadline: number | null}>) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   const updateData: any = {
     ...data,
     updatedAt: Date.now()
   };
-  
+
   await db.update(requests).set(updateData).where(eq(requests.id, id));
 }
 
@@ -235,22 +236,22 @@ export async function updateRequest(id: number, data: Partial<{status: string, p
 export async function createAssignment(data: InsertAssignment) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(assignments).values(data);
-  return result[0].insertId;
+
+  const result = await db.insert(assignments).values(data).returning({ id: assignments.id });
+  return result[0].id;
 }
 
 export async function getAssignmentsByRequestId(requestId: number) {
   const db = await getDb();
   if (!db) return [];
-  
+
   return db.select().from(assignments).where(eq(assignments.requestId, requestId));
 }
 
 export async function getRequestsByAssignedUserId(userId: number) {
   const db = await getDb();
   if (!db) return [];
-  
+
   const result = await db
     .select({
       request: requests,
@@ -260,7 +261,7 @@ export async function getRequestsByAssignedUserId(userId: number) {
     .innerJoin(requests, eq(assignments.requestId, requests.id))
     .where(eq(assignments.userId, userId))
     .orderBy(desc(requests.createdAt));
-  
+
   return result;
 }
 
@@ -269,51 +270,52 @@ export async function getRequestsByAssignedUserId(userId: number) {
 export async function createActivityLog(data: InsertActivityLog) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(activityLog).values(data);
-  return result[0].insertId;
+
+  const result = await db.insert(activityLog).values(data).returning({ id: activityLog.id });
+  return result[0].id;
 }
 
 export async function getActivityLogByRequestId(requestId: number) {
   const db = await getDb();
   if (!db) return [];
-  
+
   return db.select().from(activityLog)
     .where(eq(activityLog.requestId, requestId))
     .orderBy(desc(activityLog.createdAt));
 }
-
 // ============ Email Config ============
 
 export async function getEmailConfigByServiceType(serviceType: string) {
   const db = await getDb();
   if (!db) return undefined;
-  
+
   const result = await db.select().from(emailConfig)
     .where(eq(emailConfig.serviceType, serviceType as any))
     .limit(1);
-  
+
   return result.length > 0 ? result[0] : undefined;
 }
 
 export async function getAllEmailConfigs() {
   const db = await getDb();
   if (!db) return [];
-  
+
   return db.select().from(emailConfig);
 }
 
 export async function upsertEmailConfig(data: InsertEmailConfig) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  await db.insert(emailConfig).values(data).onDuplicateKeyUpdate({
+
+  await db.insert(emailConfig).values(data).onConflictDoUpdate({
+    target: emailConfig.serviceType,
     set: {
       email: data.email,
       description: data.description,
       updatedAt: new Date()
     }
-  });
+  }
+  );
 }
 
 // ============ Statistics ============
@@ -321,7 +323,7 @@ export async function upsertEmailConfig(data: InsertEmailConfig) {
 export async function getRequestStatsByServiceType() {
   const db = await getDb();
   if (!db) return [];
-  
+
   const result = await db
     .select({
       serviceType: requests.serviceType,
@@ -329,14 +331,14 @@ export async function getRequestStatsByServiceType() {
     })
     .from(requests)
     .groupBy(requests.serviceType);
-  
+
   return result;
 }
 
 export async function getRequestStatsByUser(userId: number) {
   const db = await getDb();
   if (!db) return { total: 0, completed: 0, inProgress: 0, pending: 0 };
-  
+
   const result = await db
     .select({
       status: requests.status,
@@ -346,35 +348,35 @@ export async function getRequestStatsByUser(userId: number) {
     .innerJoin(requests, eq(assignments.requestId, requests.id))
     .where(eq(assignments.userId, userId))
     .groupBy(requests.status);
-  
+
   const stats = { total: 0, completed: 0, inProgress: 0, pending: 0 };
-  
+
   for (const row of result) {
     const count = Number(row.count);
     stats.total += count;
-    
+
     if (row.status === 'completed') stats.completed += count;
     else if (row.status === 'in_progress') stats.inProgress += count;
     else if (row.status === 'pending' || row.status === 'assigned') stats.pending += count;
   }
-  
+
   return stats;
 }
 
 export async function getAverageCompletionTime() {
   const db = await getDb();
   if (!db) return null;
-  
+
   const result = await db
     .select({
-      avgTime: sql<number>`AVG(completedAt - createdAt)`,
+      avgTime: sql<number>`AVG("completedAt" - "createdAt")`,
     })
     .from(requests)
     .where(and(
       eq(requests.status, 'completed'),
-      sql`completedAt IS NOT NULL`
+      sql`"completedAt" IS NOT NULL`
     ));
-  
+
   return result[0]?.avgTime ? Number(result[0].avgTime) : null;
 }
 
@@ -383,15 +385,15 @@ export async function getAverageCompletionTime() {
 export async function createAttachment(data: InsertAttachment) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(attachments).values(data);
-  return result[0].insertId;
+
+  const result = await db.insert(attachments).values(data).returning({ id: attachments.id });
+  return result[0].id;
 }
 
 export async function getAttachmentsByRequestId(requestId: number) {
   const db = await getDb();
   if (!db) return [];
-  
+
   return db.select().from(attachments)
     .where(eq(attachments.requestId, requestId))
     .orderBy(desc(attachments.createdAt));
@@ -400,8 +402,17 @@ export async function getAttachmentsByRequestId(requestId: number) {
 export async function deleteAttachment(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db.delete(attachments).where(eq(attachments.id, id));
+}
+
+export async function getAttachmentById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.select().from(attachments).where(eq(attachments.id, id)).limit(1)
+
+  return result.length > 0 ? result[0] : undefined
 }
 
 // ============ Email Templates ============
@@ -409,22 +420,22 @@ export async function deleteAttachment(id: number) {
 export async function createEmailTemplate(data: InsertEmailTemplate) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(emailTemplates).values(data);
-  return Number(result[0].insertId);
+
+  const result = await db.insert(emailTemplates).values(data).returning({ id: emailTemplates.id });
+  return Number(result[0].id);
 }
 
 export async function getAllEmailTemplates() {
   const db = await getDb();
   if (!db) return [];
-  
+
   return await db.select().from(emailTemplates).orderBy(emailTemplates.name);
 }
 
 export async function getEmailTemplateById(id: number) {
   const db = await getDb();
   if (!db) return undefined;
-  
+
   const result = await db.select().from(emailTemplates).where(eq(emailTemplates.id, id)).limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
@@ -432,19 +443,19 @@ export async function getEmailTemplateById(id: number) {
 export async function updateEmailTemplate(id: number, data: Partial<{name: string, subject: string, body: string}>) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   const updateData: any = {
     ...data,
     updatedAt: Date.now()
   };
-  
+
   await db.update(emailTemplates).set(updateData).where(eq(emailTemplates.id, id));
 }
 
 export async function deleteEmailTemplate(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db.delete(emailTemplates).where(eq(emailTemplates.id, id));
 }
 
@@ -453,42 +464,42 @@ export async function deleteEmailTemplate(id: number) {
 export async function getAllUsers() {
   const db = await getDb();
   if (!db) return [];
-  
+
   return await db.select().from(users).orderBy(users.name);
 }
 
 export async function updateUserRole(userId: number, newRole: "user" | "team" | "admin") {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db.update(users).set({ role: newRole, updatedAt: new Date() }).where(eq(users.id, userId));
 }
 
 export async function updateUserDepartment(userId: number, department: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db.update(users).set({ department, updatedAt: new Date() }).where(eq(users.id, userId));
 }
 
 export async function blockUser(userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db.update(users).set({ blocked: 1, updatedAt: new Date() }).where(eq(users.id, userId));
 }
 
 export async function unblockUser(userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db.update(users).set({ blocked: 0, updatedAt: new Date() }).where(eq(users.id, userId));
 }
 
 export async function deleteUser(userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   // Excluir usuário (cuidado: isso pode quebrar referências)
   await db.delete(users).where(eq(users.id, userId));
 }
@@ -731,7 +742,7 @@ export async function getAnalyticsStats(startDate?: number, endDate?: number) {
   // Calcular tempo médio de conclusão (em dias)
   const completedRequests = allRequests.filter(r => r.status === 'completed' && r.completedAt);
   let averageCompletionTime = 0;
-  
+
   if (completedRequests.length > 0) {
     const totalTime = completedRequests.reduce((sum, req) => {
       if (req.completedAt) {
@@ -741,7 +752,7 @@ export async function getAnalyticsStats(startDate?: number, endDate?: number) {
       }
       return sum;
     }, 0);
-    
+
     averageCompletionTime = totalTime / completedRequests.length / (1000 * 60 * 60 * 24); // Converter para dias
   }
 
@@ -978,15 +989,15 @@ export async function getTeamPerformance(startDate?: number, endDate?: number) {
 export async function createMassMessage(data: InsertMassMessage) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(massMessages).values(data);
-  return Number(result[0].insertId);
+
+  const result = await db.insert(massMessages).values(data).returning({ id: massMessages.id });
+  return Number(result[0].id);
 }
 
 export async function getMassMessages(limit: number = 50) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   return db
     .select()
     .from(massMessages)
@@ -997,13 +1008,13 @@ export async function getMassMessages(limit: number = 50) {
 export async function getMassMessageById(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   const result = await db
     .select()
     .from(massMessages)
     .where(eq(massMessages.id, id))
     .limit(1);
-  
+
   return result[0] || null;
 }
 
@@ -1022,10 +1033,10 @@ export async function setUserServicePermissions(
 ) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   // Remover permissões existentes
   await db.delete(userServicePermissions).where(eq(userServicePermissions.userId, userId));
-  
+
   // Adicionar novas permissões
   if (serviceTypes.length > 0) {
     const permissions: InsertUserServicePermission[] = serviceTypes.map(serviceType => ({
@@ -1034,10 +1045,10 @@ export async function setUserServicePermissions(
       grantedAt: Date.now(),
       grantedBy
     }));
-    
+
     await db.insert(userServicePermissions).values(permissions);
   }
-  
+
   return true;
 }
 
@@ -1047,7 +1058,7 @@ export async function setUserServicePermissions(
 export async function getUserServicePermissions(userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   return db
     .select()
     .from(userServicePermissions)
@@ -1064,7 +1075,7 @@ export async function addUserServicePermission(
 ) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   // Verificar se já existe
   const existing = await db
     .select()
@@ -1076,18 +1087,18 @@ export async function addUserServicePermission(
       )
     )
     .limit(1);
-  
+
   if (existing.length > 0) {
     return existing[0];
   }
-  
+
   const result = await db.insert(userServicePermissions).values({
     userId,
     serviceType: serviceType as any,
     grantedAt: Date.now(),
     grantedBy
   });
-  
+
   return result;
 }
 
@@ -1097,7 +1108,7 @@ export async function addUserServicePermission(
 export async function removeUserServicePermission(userId: number, serviceType: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db
     .delete(userServicePermissions)
     .where(
@@ -1106,7 +1117,7 @@ export async function removeUserServicePermission(userId: number, serviceType: s
         eq(userServicePermissions.serviceType, serviceType as any)
       )
     );
-  
+
   return true;
 }
 
@@ -1116,7 +1127,7 @@ export async function removeUserServicePermission(userId: number, serviceType: s
 export async function hasServicePermission(userId: number, serviceType: string): Promise<boolean> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   const result = await db
     .select()
     .from(userServicePermissions)
@@ -1127,7 +1138,7 @@ export async function hasServicePermission(userId: number, serviceType: string):
       )
     )
     .limit(1);
-  
+
   return result.length > 0;
 }
 
@@ -1139,9 +1150,9 @@ export async function hasServicePermission(userId: number, serviceType: string):
 export async function createNotification(data: InsertNotification) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(notifications).values(data);
-  return result[0].insertId;
+
+  const result = await db.insert(notifications).values(data).returning({ id: notifications.id });
+  return result[0].id;
 }
 
 /**
@@ -1150,7 +1161,7 @@ export async function createNotification(data: InsertNotification) {
 export async function getNotificationsByUserId(userId: number, limit: number = 50) {
   const db = await getDb();
   if (!db) return [];
-  
+
   return db
     .select()
     .from(notifications)
@@ -1165,7 +1176,7 @@ export async function getNotificationsByUserId(userId: number, limit: number = 5
 export async function countUnreadNotifications(userId: number): Promise<number> {
   const db = await getDb();
   if (!db) return 0;
-  
+
   const result = await db
     .select({ count: sql<number>`count(*)` })
     .from(notifications)
@@ -1175,7 +1186,7 @@ export async function countUnreadNotifications(userId: number): Promise<number> 
         eq(notifications.read, 0)
       )
     );
-  
+
   return result[0]?.count || 0;
 }
 
@@ -1185,7 +1196,7 @@ export async function countUnreadNotifications(userId: number): Promise<number> 
 export async function markNotificationAsRead(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db
     .update(notifications)
     .set({ read: 1 })
@@ -1198,7 +1209,7 @@ export async function markNotificationAsRead(id: number) {
 export async function markAllNotificationsAsRead(userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db
     .update(notifications)
     .set({ read: 1 })
@@ -1216,7 +1227,7 @@ export async function markAllNotificationsAsRead(userId: number) {
 export async function deleteNotification(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   await db.delete(notifications).where(eq(notifications.id, id));
 }
 
@@ -1228,13 +1239,13 @@ export async function deleteNotification(id: number) {
 export async function notifyTeamNewRequest(requestId: number, requesterName: string, serviceType: string) {
   const db = await getDb();
   if (!db) return;
-  
+
   // Buscar todos os membros da equipe
   const teamMembers = await getAllUsers();
   const team = teamMembers.filter(u => u.role === "team" || u.role === "admin");
-  
+
   const now = Date.now();
-  
+
   for (const member of team) {
     await createNotification({
       userId: member.id,
@@ -1251,7 +1262,7 @@ export async function notifyTeamNewRequest(requestId: number, requesterName: str
 // Notificar responsável sobre atribuição
 export async function notifyUserAssignment(userId: number, requestId: number, serviceType: string) {
   const now = Date.now();
-  
+
   await createNotification({
     userId,
     title: "Solicitação Atribuída",
@@ -1266,16 +1277,16 @@ export async function notifyUserAssignment(userId: number, requestId: number, se
 // Notificar solicitante sobre mudança de status
 export async function notifyRequesterStatusChange(userId: number, requestId: number, newStatus: string) {
   const now = Date.now();
-  
+
   const statusMessages: Record<string, string> = {
     assigned: "Sua solicitação foi atribuída a um responsável",
     in_progress: "Sua solicitação está em andamento",
     completed: "Sua solicitação foi concluída",
     cancelled: "Sua solicitação foi cancelada",
   };
-  
+
   const message = statusMessages[newStatus] || `Status da sua solicitação alterado para ${newStatus}`;
-  
+
   await createNotification({
     userId,
     title: "Status Atualizado",
@@ -1290,7 +1301,7 @@ export async function notifyRequesterStatusChange(userId: number, requestId: num
 // Notificar solicitante sobre novo comentário da equipe
 export async function notifyRequesterNewComment(userId: number, requestId: number, commenterName: string) {
   const now = Date.now();
-  
+
   await createNotification({
     userId,
     title: "Novo Comentário",
@@ -1306,12 +1317,12 @@ export async function notifyRequesterNewComment(userId: number, requestId: numbe
 export async function notifyTeamNewComment(requestId: number, requesterName: string) {
   const db = await getDb();
   if (!db) return;
-  
+
   // Buscar responsáveis atribuídos
   const assignments = await getAssignmentsByRequestId(requestId);
-  
+
   const now = Date.now();
-  
+
   for (const assignment of assignments) {
     await createNotification({
       userId: assignment.userId,
@@ -1328,7 +1339,7 @@ export async function notifyTeamNewComment(requestId: number, requesterName: str
 // Notificar solicitante sobre aprovação de cadastro
 export async function notifyUserApproval(userId: number) {
   const now = Date.now();
-  
+
   await createNotification({
     userId,
     title: "Cadastro Aprovado",
@@ -1343,16 +1354,16 @@ export async function notifyUserApproval(userId: number) {
 // Notificar solicitante sobre mudança de prioridade
 export async function notifyRequesterPriorityChange(userId: number, requestId: number, newPriority: string) {
   const now = Date.now();
-  
+
   const priorityMessages: Record<string, string> = {
     low: "baixa",
     medium: "média",
     high: "alta",
     urgent: "urgente",
   };
-  
+
   const priorityText = priorityMessages[newPriority] || newPriority;
-  
+
   await createNotification({
     userId,
     title: "Prioridade Alterada",
@@ -1375,8 +1386,8 @@ export async function notifyRequesterPriorityChange(userId: number, requestId: n
 export async function createServiceQuestion(data: InsertServiceQuestion) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  const [result] = await db.insert(serviceQuestions).values(data);
-  return result.insertId;
+  const [result] = await db.insert(serviceQuestions).values(data).returning({ id: serviceQuestions.id });
+  return result.id;
 }
 
 /**
@@ -1482,11 +1493,11 @@ export async function getRequestAnswers(requestId: number) {
 export async function listDepartments(activeOnly: boolean = false) {
   const db = await getDb();
   if (!db) return [];
-  
+
   if (activeOnly) {
     return await db.select().from(departments).where(eq(departments.active, 1)).orderBy(asc(departments.name));
   }
-  
+
   return await db.select().from(departments).orderBy(asc(departments.name));
 }
 
@@ -1506,8 +1517,8 @@ export async function getDepartmentById(id: number) {
 export async function createDepartment(department: InsertDepartment) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  const result = await db.insert(departments).values(department);
-  return result[0].insertId;
+  const result = await db.insert(departments).values(department).returning({ id: departments.id });
+  return result[0].id;
 }
 
 /**
@@ -1525,10 +1536,10 @@ export async function updateDepartment(id: number, data: Partial<InsertDepartmen
 export async function toggleDepartmentStatus(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
+
   const dept = await getDepartmentById(id);
   if (!dept) throw new Error("Department not found");
-  
+
   await db.update(departments).set({ active: dept.active === 1 ? 0 : 1 }).where(eq(departments.id, id));
 }
 
@@ -1554,7 +1565,7 @@ export async function getDepartmentMetrics(startDate?: number, endDate?: number)
   if (!db) throw new Error("Database not available");
 
   const conditions = [];
-  
+
   if (startDate) {
     conditions.push(gte(requests.createdAt, startDate));
   }
@@ -1626,7 +1637,7 @@ export async function getDepartmentMetrics(startDate?: number, endDate?: number)
   // Processar solicitações
   allRequests.forEach(request => {
     const deptName = request.userDepartment || 'Sem Departamento';
-    
+
     if (!metrics[deptName]) {
       metrics[deptName] = {
         departmentName: deptName,

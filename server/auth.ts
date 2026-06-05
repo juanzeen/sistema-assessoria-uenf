@@ -34,10 +34,16 @@ export function generateToken(userId: number, email: string): string {
 /**
  * Verifica e decodifica token JWT
  */
-export function verifyToken(token: string): { userId: number; email: string } | null {
+export function verifyToken(token: string): { sub: string; name: string } | { userId: number; email: string } | null {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as { userId: number; email: string };
-    return decoded;
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (!decoded.sub) {
+      return decoded as {userId: number, email: string}
+    }
+    if (decoded.sub) {
+      return decoded as {sub: string, name: string};
+    }
+    return null
   } catch (error) {
     return null;
   }
@@ -106,19 +112,19 @@ export function validatePasswordStrength(password: string): { valid: boolean; me
   if (password.length < 8) {
     return { valid: false, message: "A senha deve ter no mínimo 8 caracteres" };
   }
-  
+
   if (!/[A-Z]/.test(password)) {
     return { valid: false, message: "A senha deve conter pelo menos uma letra maiúscula" };
   }
-  
+
   if (!/[a-z]/.test(password)) {
     return { valid: false, message: "A senha deve conter pelo menos uma letra minúscula" };
   }
-  
+
   if (!/[0-9]/.test(password)) {
     return { valid: false, message: "A senha deve conter pelo menos um número" };
   }
-  
+
   return { valid: true };
 }
 

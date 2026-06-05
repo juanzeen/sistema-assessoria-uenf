@@ -255,7 +255,7 @@ export default function ManageUsers() {
                   {teamMembers.map((member) => (
                     <div
                       key={member.id}
-                      className="flex items-center justify-between p-4 border rounded-lg"
+                      className="flex flex-col md:flex-row items-center justify-between p-4 border rounded-lg"
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
@@ -273,7 +273,7 @@ export default function ManageUsers() {
                           </p>
                         )}
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Dialog
                           open={isDepartmentDialogOpen && selectedUserId === member.id}
                           onOpenChange={(open) => {
@@ -408,7 +408,7 @@ export default function ManageUsers() {
                   {regularUsers.map((regularUser) => (
                     <div
                       key={regularUser.id}
-                      className="flex items-center justify-between p-4 border rounded-lg"
+                      className="flex flex-col md:flex-row items-center justify-between p-4 border rounded-lg"
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
@@ -429,7 +429,7 @@ export default function ManageUsers() {
                           </p>
                         )}
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Dialog
                           open={isDepartmentDialogOpen && selectedUserId === regularUser.id}
                           onOpenChange={(open) => {

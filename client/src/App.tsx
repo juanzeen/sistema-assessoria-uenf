@@ -4,7 +4,6 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { AccessibilityProvider } from "./contexts/AccessibilityContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -26,7 +25,6 @@ import MassMessages from "./pages/MassMessages";
 import Calendar from "./pages/Calendar";
 import Kanban from "./pages/Kanban";
 import ManageQuestions from "./pages/ManageQuestions";
-import Accessibility from "./pages/Accessibility";
 import Search from "./pages/Search";
 import DepartmentDashboard from "./pages/DepartmentDashboard";
 import CompleteProfile from "./pages/CompleteProfile";
@@ -60,8 +58,12 @@ function ProfileCompletionGuard() {
     const u = meData as any;
     // Apenas solicitantes (role=user) precisam completar o perfil
     if (u.role !== "user") return;
+
     // Se já completou o perfil, não redirecionar
-    if (u.profileCompleted === 1 || u.profileCompleted === true) return;
+    // Verificação robusta para aceitar 1 (número), "1" (string) ou true (boolean)
+    const isComplete = Number(u.profileCompleted) === 1 || u.profileCompleted === true;
+    if (isComplete) return;
+
     // Se já está em rota pública/auth, não redirecionar
     if (PUBLIC_ROUTES.some((r) => location.startsWith(r))) return;
     // Redirecionar para completar perfil
@@ -88,7 +90,6 @@ function Router() {
 
         {/* Rotas para usuários */}
         <Route path="/perfil" component={Profile} />
-        <Route path="/preferencias" component={Accessibility} />
         <Route path="/busca" component={Search} />
         <Route path="/nova-solicitacao" component={NewRequest} />
         <Route path="/minhas-solicitacoes" component={MyRequests} />
@@ -121,12 +122,10 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light" switchable>
-        <AccessibilityProvider>
           <TooltipProvider>
             <Toaster />
             <Router />
           </TooltipProvider>
-        </AccessibilityProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

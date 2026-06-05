@@ -15,7 +15,7 @@ export default function MyRequests() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { data: requests, isLoading } = trpc.requests.myRequests.useQuery();
-  
+
   const [filters, setFilters] = useState<RequestFiltersState>({
     searchTerm: "",
     status: "",
@@ -25,7 +25,7 @@ export default function MyRequests() {
     dateTo: "",
     assignedTo: "",
   });
-  
+
   const isTeamMember = user && (user.role === 'team' || user.role === 'admin');
 
   const getServiceLabel = (value: string) => {
@@ -49,7 +49,7 @@ export default function MyRequests() {
 
   // Aplicar filtros nas solicitações
   const filteredRequests = requests ? applyFilters(requests, filters) : [];
-  
+
   // Ordenar por prioridade
   const sortedRequests = filteredRequests.sort(
     (a, b) => PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority]
@@ -60,7 +60,7 @@ export default function MyRequests() {
       <Header />
       <div className="container py-8">
         <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col gap-5 sm:flex-row items-center justify-between mb-8">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
                 Minhas Solicitações
@@ -93,13 +93,13 @@ export default function MyRequests() {
               </div>
               <div className="grid gap-6">
                 {sortedRequests.map((request) => (
-                  <Card 
-                    key={request.id} 
+                  <Card
+                    key={request.id}
                     className="hover:shadow-lg transition-shadow cursor-pointer"
                     onClick={() => setLocation(`/solicitacao/${request.id}`)}
                   >
                     <CardHeader>
-                      <div className="flex items-start justify-between">
+                      <div className="flex flex-wrap items-start justify-between">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <CardTitle className="text-xl">
@@ -132,7 +132,7 @@ export default function MyRequests() {
                             {request.description}
                           </p>
                         </div>
-                        
+
                         {request.assignments && request.assignments.length > 0 && (
                           <div className="flex items-center gap-2 text-sm">
                             <User className="h-4 w-4 text-gray-400" />

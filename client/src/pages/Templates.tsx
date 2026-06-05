@@ -16,7 +16,7 @@ export default function Templates() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
-  
+
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -87,7 +87,7 @@ export default function Templates() {
 
   const handleUpdate = () => {
     if (!selectedTemplate) return;
-    
+
     if (!name.trim() || !subject.trim() || !body.trim()) {
       toast.error("Preencha todos os campos");
       return;
@@ -107,16 +107,12 @@ export default function Templates() {
     }
   };
 
-  if (!user) {
-    return null;
-  }
-
   // Apenas equipe e admin podem acessar
-  if (user.role !== "team" && user.role !== "admin") {
+  if (!user || (user.role !== "team" && user.role !== "admin")) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex items-center justify-center">
       <Header />
-        <Card className="max-w-md">
+        <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Acesso Restrito</CardTitle>
             <CardDescription>
@@ -133,9 +129,9 @@ export default function Templates() {
       <Header />
       <div className="container py-8">
         <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col gap-5 sm:flex-row items-center justify-between mb-8">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+              <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
                 Templates de E-mail
               </h1>
               <p className="text-gray-600 dark:text-gray-400 mt-2">

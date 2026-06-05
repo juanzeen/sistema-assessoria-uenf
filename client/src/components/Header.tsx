@@ -18,7 +18,7 @@ import {
 import { NotificationBell } from "./NotificationBell";
 
 import { ThemeToggle } from "./ThemeToggle";
-import { useState, useCallback, useMemo, memo, useEffect } from "react";
+import { useState, useCallback, useMemo, memo } from "react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigationShortcuts, useActionShortcuts } from "@/hooks/useKeyboardShortcuts";
 
@@ -98,35 +98,35 @@ export const Header = memo(() => {
       label: "Solicitações",
       show: true,
       shortcut: "Alt+2"
-    },
-    {
-      href: "/equipe/calendario",
-      icon: Calendar,
-      label: "Calendário",
-      show: isTeamOrAdmin,
-      shortcut: "Alt+3"
-    },
-    {
-      href: "/equipe/kanban",
-      icon: LayoutGrid,
-      label: "Kanban",
-      show: isTeamOrAdmin,
-      shortcut: "Alt+4"
-    },
-    {
-      href: "/equipe/relatorios",
-      icon: BarChart3,
-      label: "Relatórios",
-      show: isTeamOrAdmin,
-      shortcut: "Alt+5"
-    },
-    {
-      href: "/equipe/configuracoes",
-      icon: Settings,
-      label: "Configurações",
-      show: isTeamOrAdmin,
-      shortcut: "Alt+6"
-    },
+     },
+     {
+       href: "/equipe/calendario",
+       icon: Calendar,
+       label: "Calendário",
+       show: isTeamOrAdmin,
+       shortcut: "Alt+3"
+     },
+     {
+       href: "/equipe/kanban",
+       icon: LayoutGrid,
+       label: "Kanban",
+       show: isTeamOrAdmin,
+       shortcut: "Alt+4"
+     },
+     {
+       href: "/equipe/relatorios",
+       icon: BarChart3,
+       label: "Relatórios",
+       show: isTeamOrAdmin,
+       shortcut: "Alt+5"
+     },
+     {
+       href: "/equipe/configuracoes",
+       icon: Settings,
+       label: "Configurações",
+       show: isTeamOrAdmin,
+       shortcut: "Alt+6"
+     },
   ], [isTeamOrAdmin]);
 
   // Memoizar links visíveis para evitar filtrar a cada render
@@ -157,7 +157,7 @@ export const Header = memo(() => {
           </Link>
         </div>
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-2">
+         <nav className="hidden md:flex items-center gap-2">
           {visibleLinks.map((link) => (
             <NavLink
               key={link.href}
@@ -165,7 +165,6 @@ export const Header = memo(() => {
               icon={link.icon}
               label={link.label}
               isActive={location === link.href}
-              shortcut={link.shortcut}
             />
           ))}
         </nav>
@@ -221,8 +220,8 @@ export const Header = memo(() => {
       </div>
 
       {/* Menu Mobile */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t bg-background">
+       {mobileMenuOpen && (
+        <div className="border-t bg-background">
           {/* Busca Mobile */}
           <div className="container pt-4 pb-2">
             <Link href="/busca" onClick={() => setMobileMenuOpen(false)} className="block">
@@ -246,7 +245,7 @@ export const Header = memo(() => {
             ))}
           </nav>
         </div>
-      )}
+       )}
     </header>
   );
 });

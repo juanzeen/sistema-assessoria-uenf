@@ -16,7 +16,7 @@ import { RequestFilters, applyFilters, type RequestFiltersState } from "@/compon
 export default function TeamRequests() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  
+
   const { data: allRequests, isLoading: loadingAll, refetch: refetchAll } = trpc.requests.all.useQuery();
   const { data: myAssignments, isLoading: loadingMy, refetch: refetchMy } = trpc.requests.myAssignments.useQuery();
   const { data: teamMembers } = trpc.team.members.useQuery();
@@ -53,7 +53,7 @@ export default function TeamRequests() {
 
   if (!user || (user.role !== 'team' && user.role !== 'admin')) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-20">
       <Header />
         <Card className="w-full max-w-md">
           <CardHeader>
@@ -74,17 +74,17 @@ export default function TeamRequests() {
   const pendingRequests = filteredRequests
     .filter(r => r.status === 'pending')
     .sort((a, b) => PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority]);
-  
+
   const activeRequests = filteredRequests
     .filter(r => ['assigned', 'in_progress'].includes(r.status))
     .sort((a, b) => PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority]);
-  
+
   const completedRequests = filteredRequests
     .filter(r => r.status === 'completed')
     .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
 
   const renderRequestCard = (request: typeof filteredRequests[0], showAssignButton = false) => (
-    <Card 
+    <Card
       key={request.id}
       className="hover:shadow-lg transition-shadow cursor-pointer"
       onClick={() => setLocation(`/equipe/solicitacao/${request.id}`)}
@@ -159,7 +159,7 @@ export default function TeamRequests() {
       <Header />
       <div className="container py-8">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col gap-6 sm:flex-row items-center justify-between mb-8">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
                 Gerenciamento de Solicitações
@@ -183,7 +183,7 @@ export default function TeamRequests() {
           />
 
           <Tabs defaultValue="pending" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
               <TabsTrigger value="pending">
                 Pendentes ({pendingRequests.length})
               </TabsTrigger>
