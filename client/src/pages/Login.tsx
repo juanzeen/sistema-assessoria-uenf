@@ -159,7 +159,7 @@ export default function Login() {
                 "Entrar"
               )}
             </Button>
-            <a href={`http://localhost:${process.env.PORT}/api/oauth/google`}>
+            <a href="/api/oauth/google">
             <Button
               type="button"
               className="w-full bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
