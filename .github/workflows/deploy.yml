@@ -7,9 +7,9 @@ on:
 
 env:
   PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
-  REGION: us-central1 # Altere para sua região
+  REGION: us-east1 # Altere para sua região
   SERVICE_NAME: sistema-assessoria-uenf
-  ARTIFACT_REPOSITORY: cloud-run-source-deploy # Nome do seu repositório no Artifact Registry
+  ARTIFACT_REPOSITORY: cloud-run-source-deploy
 
 jobs:
   deps-install:
